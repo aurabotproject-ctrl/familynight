@@ -1,3 +1,4 @@
 #lang{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99;padding:8px 14px;border-radius:999px;border:2px solid #fff8;background:#160b2e;color:#fff;font:600 1rem system-ui,sans-serif;cursor:pointer}
 html[lang=ko]{--font:"Permanent Marker","Jua",sans-serif}
 html[lang=ko] body{word-break:keep-all}
+.langpick{display:flex;gap:10px}.langpick button{font:600 1.1rem system-ui,'Jua',sans-serif;padding:8px 20px;border-radius:999px;border:3px solid #fff6;background:#0006;color:#fff;cursor:pointer}.langpick button.on{background:var(--gold);color:var(--edge);border-color:var(--gold)}

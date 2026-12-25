@@ -27,6 +27,16 @@
     const r = document.getElementById('resume'); if (r) r.onclick = () => Fake.host(true);
     return wire();
   }
+  if (game === 'boom') {
+    document.title = 'Two Rooms and a Boom';
+    if (room) return Boom.join(room);
+    app().innerHTML = `<main class="home enter"><div id="art" class="spy-art"></div><h1 class="title">TWO ROOMS<br><span>AND A BOOM</span></h1><p class="note">Keep the President away from the Bomber. 6–20 players.</p>
+      <button class="btn big" id="host">💣 Host a game</button>${Boom.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+    Boom.landing(() => document.getElementById('art'));
+    document.getElementById('host').onclick = () => { UI.stayAwake(); Boom.host(false); };
+    const r = document.getElementById('resume'); if (r) r.onclick = () => Boom.host(true);
+    return wire();
+  }
   if (game === 'mafia') {
     app().innerHTML = '<main class="splash"><p class="loading-text">Loading the town…</p><div class="bar"><i></i></div></main>';
     await Promise.race([Art.preload(), new Promise(r => setTimeout(r, 6000))]);
@@ -38,8 +48,9 @@
     return wire();
   }
   document.title = 'Family Game Night';
-  app().innerHTML = `<main class="home enter"><h1 class="title">FAMILY<br><span>GAME NIGHT</span></h1><p class="note">Pick tonight’s game.</p><div class="games">
+  app().innerHTML = `<main class="home enter"><h1 class="title">FAMILY<br><span>GAME NIGHT</span></h1><p class="note">Pick tonight’s game.</p><div class="langpick"><button data-lang="en">English</button><button data-lang="ko">한국어</button></div><div class="games">
     <a class="game" href="?game=mafia"><img src="images/logo.jpg" alt=""><h2>Mafia</h2><p>Secret roles · 4+ players</p></a>
     <a class="game" href="?game=spyfall"><em>🕵️</em><img class="spy-art" src="images/spy/landing.jpg" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"><h2>Spyfall</h2><p>Find the spy · 3–12 players</p></a>
-    <a class="game" href="?game=fake"><em>🎨</em><h2>Fake Artist</h2><p>Draw and bluff · 3–12 players</p></a></div></main>`;
+    <a class="game" href="?game=fake"><i class="tile fa-landing"></i><h2>Fake Artist</h2><p>Draw and bluff · 3–12 players</p></a>
+    <a class="game" href="?game=boom"><i class="tile boom-tile"></i><h2>Two Rooms and a Boom</h2><p>Two teams, two rooms · 6–20 players</p></a></div></main>`;
 })();

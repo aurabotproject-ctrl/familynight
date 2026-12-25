@@ -1,11 +1,25 @@
 # Family Game Night
 
-Mafia, Spyfall and Fake Artist. Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
+Mafia, Spyfall, Fake Artist and Two Rooms and a Boom, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
 
 A phone-based Mafia party game. The narrator hosts on a computer; players scan a QR code. No server or accounts needed.
 
 ## Fake Artist Goes to New York
 3–12 players, one sheet of paper, one pen colour each. Host on the TV, scan to join, take a face photo. Hold the button to see the word; the Fake Artist sees only the category. Each player adds one line, twice round. Vote on phones. A caught Fake can still win by guessing the word. Paste your own `Category: Word` lines in the lobby. Art: see `FAKE-ARTIST-PROMPTS.md` (pictures go in `images/fake/`).
+
+## Two Rooms and a Boom
+6–20 players and two separate rooms (or two ends of the house). Put the TV where both rooms can hear it.
+
+1. Host on the TV. Players scan, take a face photo and join.
+2. Choose **On phones** or **Playing cards**, 3 or 5 rounds, and whether to use the Doctor, Engineer and Spies.
+3. **Deal roles**, send everyone to their room, then start the timer. The app picks a first leader for each room; a room can replace them by more than half pointing at someone else.
+4. To share cards, show each other your phone screens (or playing cards). **Show colour only** shows just your team colour. A Spy's colour lies.
+5. When time is up, each leader sends hostages across.
+6. After the last swap, answer the Doctor and Engineer questions honestly, then **Reveal**.
+
+With playing cards, the TV shows which cards to pull. With fewer than 6 phones joined, it runs as a timer and cheat sheet, and you set the head count yourself. **Print role cards** prints a paper set.
+
+Based on the game by Alan Gerding and Sean McCoy (Tuesday Knight Games). This is an unofficial version for home play. The art is in `images/boom/`; `BOOM-PROMPTS.md` has the prompts if you want to replace any.
 
 ## Put it on GitHub Pages
 1. On github.com create a new **public** repository, for example `mafia-night`.

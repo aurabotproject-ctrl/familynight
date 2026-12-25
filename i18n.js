@@ -1,7 +1,5 @@
 /* English / Korean switch. The game code stays in English; this translates what is on screen. */
 (function () {
-  const q = new URLSearchParams(location.search), game = q.get('game') || (q.get('join') ? 'mafia' : '');
-  if (game === 'mafia') return; // Mafia isn't translated yet.
   const KO = Object.fromEntries(`FAMILY|패밀리
 GAME NIGHT|게임 나이트
 Pick tonight’s game.|오늘 밤 게임을 골라요.
@@ -193,6 +191,8 @@ Candy Factory|사탕 공장`.split('\n').map(l => l.split('|')));
     [/^End the round with no accusation\?$/, () => '지목 없이 라운드를 끝낼까요?'],
     [/^Connection problem: (.+)\. Retrying…$/, m => `연결 문제: ${m[1]}. 다시 시도 중…`],
   ];
+  Object.assign(KO, window.KO_EXTRA);
+  RULES.unshift(...(window.KO_RULES || []));
   let lang = 'en';
   try { lang = localStorage.getItem('lang') || (navigator.language.startsWith('ko') ? 'ko' : 'en'); } catch { }
   function t(s) {
@@ -211,15 +211,17 @@ Candy Factory|사탕 공장`.split('\n').map(l => l.split('|')));
   }
   function walk() {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n; (n = w.nextNode());) if (!n.parentElement.closest('.sp-person b, #lang, script')) swap(n, 'nodeValue');
+    for (let n; (n = w.nextNode());) if (!n.parentElement.closest('.sp-person b, .nm, .chips b, .card b, .roster b, #lang, .langpick, script')) swap(n, 'nodeValue');
     document.querySelectorAll('[placeholder]').forEach(e => swap(e, 'placeholder'));
     document.querySelectorAll('[title]').forEach(e => swap(e, 'title'));
   }
   for (const f of ['alert', 'confirm']) { const real = window[f].bind(window); window[f] = s => real(t(s)); }
   const btn = document.createElement('button');
   btn.id = 'lang'; btn.type = 'button';
-  const apply = () => { document.documentElement.lang = lang; btn.textContent = lang === 'ko' ? 'English' : '한국어'; walk(); };
-  btn.onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; try { localStorage.setItem('lang', lang); } catch { } apply(); };
+  const apply = () => { document.documentElement.lang = lang; btn.textContent = lang === 'ko' ? 'English' : '한국어'; document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang)); walk(); };
+  const set = l => { lang = l; try { localStorage.setItem('lang', lang); } catch { } apply(); };
+  btn.onclick = () => set(lang === 'ko' ? 'en' : 'ko');
+  document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) set(b.dataset.lang); });
   document.body.appendChild(btn);
   new MutationObserver(walk).observe(document.body, { childList: true, subtree: true, characterData: true });
   apply();
