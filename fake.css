@@ -1,0 +1,12 @@
+.fa-av{position:relative;display:block;width:120px;aspect-ratio:1;container-type:inline-size;border:5px solid;border-radius:18px;overflow:hidden;background:#ffffff1a}
+.fa-av em{position:absolute;inset:auto 0 0;font-style:normal;font-size:40cqw;text-align:center}
+/* bodies.png is one sheet, 4 across and 2 down. Face positions come from HOLES in fake.js. */
+.fa-av{aspect-ratio:3/4}
+.fa-av .face{position:absolute;left:var(--x);top:var(--y);width:calc(var(--w)*1%);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}
+.fa-av .body{position:absolute;inset:0;background-image:url(images/fake/bodies.png);background-size:400% 200%}
+.fake [aria-pressed=true]{outline:4px solid var(--gold);border-radius:16px}
+.fake textarea{font:inherit;width:100%;box-sizing:border-box;border-radius:12px;padding:8px}
+.fake .sp-play>.sp-person{margin:auto}
+/* scenes.jpg: top half is the background, bottom half is the landing picture. */
+body.fake::before{content:"";position:fixed;z-index:-1;top:0;left:50%;transform:translateX(-50%);width:max(100vw,134vh);aspect-ratio:4/3;background:url(images/fake/scenes.jpg) top/100% 200%}
+.fa-landing{display:block;aspect-ratio:4/3;background:url(images/fake/scenes.jpg) bottom/100% 200%}
