@@ -10,3 +10,11 @@
 /* scenes.jpg: top half is the background, bottom half is the landing picture. */
 body.fake::before{content:"";position:fixed;z-index:-1;top:0;left:50%;transform:translateX(-50%);width:max(100vw,134vh);aspect-ratio:4/3;background:url(images/fake/scenes.jpg) top/100% 200%}
 .fa-landing{display:block;aspect-ratio:4/3;background:url(images/fake/scenes.jpg) bottom/100% 200%}
+/* The shared drawing: a white sheet on the TV and on phones. */
+.fa-paper{display:block;width:min(100%,66vh);aspect-ratio:4/3;margin:0 auto;background:#fff;border:5px solid var(--edge);border-radius:14px;box-sizing:border-box}
+.fa-paper path{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.fa-paper.mine{width:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.fa-stage{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;margin-bottom:12px}
+.fa-stage .fa-paper{width:min(100%,88vh);margin:0}
+.fa-stage aside{display:flex;flex-direction:column;align-items:center;gap:10px;width:300px}
+.fa-tools{display:flex;gap:12px;width:100%}

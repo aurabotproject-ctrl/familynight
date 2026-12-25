@@ -11,6 +11,12 @@ window.Fake = (function () {
   const avatar = p => { const [x, y, w] = HOLES[p.body]; return `<span class="fa-av" style="border-color:${INK[p.ink][1]};--x:${x}%;--y:${y}%;--w:${w}"><em>${ICONS[p.body]}</em>${/^data:image\/jpeg;base64,[\w+/=]+$/.test(p.face) ? `<img class="face" src="${p.face}" alt="">` : ''}<i class="body" style="background-position:${(p.body % 4) * 100 / 3}% ${p.body < 4 ? 0 : 100}%"></i></span>`; };
   const person = (p, attrs = 'disabled') => `<button class="sp-person" ${attrs}>${avatar(p)}<b>${esc(p.name)}</b><small>${INK[p.ink][0]} pen${p.score ? ` · ★ ${p.score}` : ''}</small></button>`;
 
+  /* ---------- The shared drawing ---------- */
+  // A line is a flat list [x1, y1, x2, y2, …] on a 1000 × 750 sheet, so it looks the same on every screen.
+  const path = pts => pts && pts.length > 1 ? `M${pts[0]} ${pts[1]}L${pts.length > 2 ? pts.slice(2).join(' ') : `${pts[0]} ${pts[1]}`}` : '';
+  const sheet = (strokes, live, ink) => `<svg class="fa-paper" viewBox="0 0 1000 750" role="img" aria-label="The drawing">${strokes.map(s => `<path d="${path(s.pts)}" stroke="${INK[s.ink][1]}"/>`).join('')}<path class="live" d="${path(live)}" stroke="${INK[ink || 0][1]}"/></svg>`;
+  const clean = pts => Array.isArray(pts) && pts.length > 1 && pts.length <= 1200 && pts.length % 2 === 0 && pts.every(n => Number.isInteger(n) && n >= 0 && n <= 1000) ? pts : null;
+
   /* ---------- Host (TV) ---------- */
   let g, peer, status = 'Connecting…';
   const conns = new Map();
@@ -22,6 +28,7 @@ window.Fake = (function () {
     g = (resume && store.get(KEY)) || { code: rand(5, 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'), players: [], phase: 'lobby', secs: 20, extra: '', used: [], order: [], votes: {} };
     document.addEventListener('click', hostClick);
     setInterval(() => { const t = document.getElementById('clock'); if (t) t.textContent = left(); }, 500);
+    g.strokes ||= []; g.round ||= 0;
     open(); update();
     window.addEventListener('beforeunload', () => peer && peer.destroy());
   }
@@ -63,7 +70,12 @@ window.Fake = (function () {
       p.face = String(m.face || '').slice(0, 80000);
       c.pid = id; conns.set(id, c); return update();
     }
-    if (m.type === 'done' && g.phase === 'draw' && c.pid === current().pid && m.turn === g.turn) return next();
+    if ((m.type === 'stroke' || m.type === 'done') && g.phase === 'draw' && c.pid === current().pid && m.round === g.round && m.turn === g.turn) {
+      if (m.type === 'done') { g.live = clean(m.pts) || g.live; return next(); }
+      g.live = clean(m.pts); store.set(KEY, g);
+      // Only redraw the new line, so the TV does not rebuild while someone is drawing.
+      return document.querySelector('.fa-paper .live')?.setAttribute('d', path(g.live));
+    }
     if (m.type === 'vote' && g.phase === 'vote' && g.order.includes(c.pid) && g.order.includes(m.id) && m.id !== c.pid) {
       g.votes[c.pid] = m.id;
       return voters().every(id => g.votes[id]) ? count() : update();
@@ -73,16 +85,19 @@ window.Fake = (function () {
   function start() {
     const order = shuffle(g.players.filter(p => conns.has(p.pid)).map(p => p.pid));
     if (order.length < 3) return;
-    const all = [...WORDS, ...g.extra.split('\n')].map(s => s.trim()).filter(s => /^[^:]+:.*\S/.test(s));
-    let pool = all.filter(s => !g.used.includes(s));
-    if (!pool.length) { g.used = []; pool = all; }
+    const name = s => s.slice(s.indexOf(':') + 1).trim().toLowerCase();
+    const all = [...new Map([...WORDS, ...(window.FAKE_WORDS || []), ...g.extra.split('\n')].map(s => s.trim()).filter(s => /^[^:]+:.*\S/.test(s)).map(s => [name(s), s])).values()];
+    let used = [...new Set([...(store.get('fake-used') || []), ...g.used.map(name)])];
+    let pool = all.filter(s => !used.includes(name(s)));
+    if (!pool.length) { used = []; g.used = []; pool = all; }
     const pick = shuffle(pool)[0], i = pick.indexOf(':');
-    g.used.push(pick);
-    Object.assign(g, { cat: pick.slice(0, i).replace(/^category\s*/i, '') || pick.slice(0, i), word: pick.slice(i + 1).trim(), order, fake: shuffle(order)[0], turn: 0, votes: {}, guess: '', phase: 'draw', end: Date.now() + g.secs * 1000 });
-    flash('Grab your pens', 'Check your phone', 'night'); update();
+    g.used.push(pick); store.set('fake-used', [...used, name(pick)]);
+    Object.assign(g, { cat: pick.slice(0, i).replace(/^category\s*/i, '') || pick.slice(0, i), word: pick.slice(i + 1).trim(), order, fake: shuffle(order)[0], turn: 0, votes: {}, guess: '', phase: 'draw', strokes: [], live: null, round: g.round + 1, end: Date.now() + g.secs * 1000 });
+    flash('Get ready to draw', 'Check your phone', 'night'); update();
   }
   function next() {
-    g.turn++; g.end = Date.now() + g.secs * 1000;
+    if (g.live) g.strokes.push({ ink: current().ink, pts: g.live });
+    g.live = null; g.turn++; g.end = Date.now() + g.secs * 1000;
     if (g.turn >= g.order.length * 2) { g.phase = 'vote'; flash('Who is faking?', 'Vote on your phone', 'night'); }
     update();
   }
@@ -99,17 +114,17 @@ window.Fake = (function () {
     flash(fakeWins ? 'The Fake wins!' : 'Artists win!', g.word, fakeWins ? 'blood' : 'save'); confetti(); update();
   }
   function view(p) {
-    const base = { phase: g.phase, me: p };
+    const base = { phase: g.phase, me: p, round: g.round };
     if (g.phase === 'lobby' || !g.order.includes(p.pid)) return { ...base, waiting: true };
     const fake = p.pid === g.fake;
-    return { ...base, fake, cat: g.cat, word: fake && g.phase !== 'over' ? null : g.word, turn: g.turn, mine: g.phase === 'draw' && current().pid === p.pid, voted: g.votes[p.pid], others: g.phase === 'vote' ? g.order.filter(id => id !== p.pid).map(by) : [], fakeWins: g.fakeWins, why: g.why, guess: g.guess };
+    return { ...base, fake, cat: g.cat, strokes: g.strokes, live: g.phase === 'draw' && current().pid === p.pid ? g.live : null, word: fake && g.phase !== 'over' ? null : g.word, turn: g.turn, mine: g.phase === 'draw' && current().pid === p.pid, voted: g.votes[p.pid], others: g.phase === 'vote' ? g.order.filter(id => id !== p.pid).map(by) : [], fakeWins: g.fakeWins, why: g.why, guess: g.guess };
   }
   function update() {
     store.set(KEY, g);
     for (const p of g.players) { const c = conns.get(p.pid); if (c && c.open) c.send({ type: 'view', view: view(p) }); }
     render();
   }
-  const left = () => { const s = Math.ceil((g.end - Date.now()) / 1000); return s > 0 ? String(s) : 'Pens up!'; };
+  const left = () => { const s = Math.ceil((g.end - Date.now()) / 1000); return s > 0 ? String(s) : 'Time’s up!'; };
 
   function screen() {
     if (g.phase === 'lobby') {
@@ -124,12 +139,12 @@ window.Fake = (function () {
     const players = `<div class="sp-people">${g.order.map(by).filter(Boolean).map(p => person(p)).join('')}</div>`;
     if (g.phase === 'draw') {
       const p = current();
-      return `<h2>Category: ${esc(g.cat)}</h2><h1 id="clock">${left()}</h1>${person(p)}<p class="note"><b style="color:${INK[p.ink][1]};background:#fff;padding:0 8px">${esc(p.name)}</b> draws one line. Lap ${Math.floor(g.turn / g.order.length) + 1} of 2.</p><button class="btn big" data-fa="next">Next artist</button>${players}`;
+      return `<div class="fa-stage">${sheet(g.strokes, g.live, p.ink)}<aside><h2>Category: ${esc(g.cat)}</h2><h1 id="clock">${left()}</h1>${person(p)}<p class="note"><b style="color:${INK[p.ink][1]};background:#fff;padding:0 8px">${esc(p.name)}</b> draws one line. Lap ${Math.floor(g.turn / g.order.length) + 1} of 2.</p><button class="btn big" data-fa="next">Next artist</button></aside></div>${players}`;
     }
-    if (g.phase === 'vote') return `<h1>Who is the Fake?</h1><p class="note">Talk it out, then vote on your phone. ${Object.keys(g.votes).length} of ${voters().length} voted.</p>${players}<button class="btn ghost" data-fa="count">Count votes now</button>`;
+    if (g.phase === 'vote') return `<h1>Who is the Fake?</h1><p class="note">Talk it out, then vote on your phone. ${Object.keys(g.votes).length} of ${voters().length} voted.</p>${sheet(g.strokes)}${players}<button class="btn ghost" data-fa="count">Count votes now</button>`;
     const f = by(g.fake);
-    if (g.phase === 'guess') return `<h1>Caught!</h1>${f ? person(f) : ''}${g.guess ? `<p class="note">Guess: <b>${esc(g.guess)}</b> · Word: <b>${esc(g.word)}</b></p><button class="btn big" data-fa="right">Close enough: Fake wins</button><button class="btn ghost" data-fa="wrong">Wrong: artists win</button>` : '<p class="note">Fake Artist, type your guess on your phone.</p><button class="btn ghost" data-fa="wrong">No guess: artists win</button>'}`;
-    return `<h1>${g.fakeWins ? 'The Fake Artist wins!' : 'The artists win!'}</h1><p class="note">${esc(g.why)}</p>${f ? person(f) : ''}<p class="note">was the Fake. The word was <b>${esc(g.word)}</b>.</p>${players}<button class="btn big" data-fa="lobby">Next round</button>`;
+    if (g.phase === 'guess') return `<h1>Caught!</h1>${sheet(g.strokes)}${f ? person(f) : ''}${g.guess ? `<p class="note">Guess: <b>${esc(g.guess)}</b> · Word: <b>${esc(g.word)}</b></p><button class="btn big" data-fa="right">Close enough: Fake wins</button><button class="btn ghost" data-fa="wrong">Wrong: artists win</button>` : '<p class="note">Fake Artist, type your guess on your phone.</p><button class="btn ghost" data-fa="wrong">No guess: artists win</button>'}`;
+    return `<h1>${g.fakeWins ? 'The Fake Artist wins!' : 'The artists win!'}</h1><p class="note">${esc(g.why)}</p>${sheet(g.strokes)}${f ? person(f) : ''}<p class="note">was the Fake. The word was <b>${esc(g.word)}</b>.</p>${players}<button class="btn big" data-fa="lobby">Next round</button>`;
   }
   function render() {
     if (!g) return;
@@ -160,6 +175,7 @@ window.Fake = (function () {
 
   /* ---------- Player (phone) ---------- */
   let code, me, link, conn, v, retry, refused = false;
+  let draft = { key: '', pts: [] }, drawing = null;   // my line this turn, and the finger drawing it
   function join(room) {
     code = room.toUpperCase().replace(/[^A-Z0-9]/g, '');
     me = store.get('fake-player') || { pid: rand(20, 'abcdefghijklmnopqrstuvwxyz0123456789'), name: '', face: '' };
@@ -199,12 +215,17 @@ window.Fake = (function () {
     p.on('error', again);
   }
   function show() {
+    const key = `${v.round}:${v.turn}`;
+    if (drawing !== null && v.mine && key === draft.key) return;   // don't rebuild under a moving finger
+    drawing = null;
+    if (v.mine && draft.key !== key) draft = { key, pts: v.live ? [...v.live] : [] };
     let inner;
     if (v.waiting) inner = `${person(v.me)}${Face.button}<h2>You’re in!</h2><p class="note">Watch the TV and wait for the next round.</p>`;
-    else if (v.phase === 'over') inner = `<h2>${v.fakeWins === v.fake ? '🏆 You won!' : 'You lost this one.'}</h2><p class="note">${esc(v.why)} The word was <b>${esc(v.word)}</b>.</p>`;
+    else if (v.phase === 'over') inner = `<h2>${v.fakeWins === v.fake ? '🏆 You won!' : 'You lost this one.'}</h2><p class="note">${esc(v.why)} The word was <b>${esc(v.word)}</b>.</p>${sheet(v.strokes)}`;
     else {
       inner = `${person(v.me)}<p class="note">Category: <b>${esc(v.cat)}</b></p><div id="secret" hidden><h1>${v.fake ? '🤫 You are the Fake Artist' : esc(v.word)}</h1></div><button class="btn ghost" id="hold">👁 Hold to see your word</button>`;
-      if (v.mine) inner += '<h2>Your turn: draw one line</h2><button class="btn big" id="done">Done</button>';
+      if (v.mine) inner = `<h2>Your turn: draw one line</h2>${sheet(v.strokes, draft.pts, v.me.ink)}<div class="fa-tools"><button class="btn ghost" id="redo" ${draft.pts.length ? '' : 'disabled'}>Redo line</button><button class="btn" id="done" ${draft.pts.length ? '' : 'disabled'}>Done</button></div>` + inner.slice(person(v.me).length);
+      if (v.phase === 'vote' || v.phase === 'guess') inner += sheet(v.strokes);
       if (v.phase === 'vote') inner += `<h2>${v.voted ? 'Vote in. Tap to change.' : 'Who is the Fake?'}</h2><div class="sp-people">${v.others.map(p => person(p, `data-vote="${esc(p.pid)}" ${v.voted === p.pid ? 'aria-pressed="true"' : ''}`)).join('')}</div>`;
       if (v.phase === 'guess') inner += v.fake && !v.guess ? '<form id="g"><input id="word" maxlength="30" placeholder="What was the word?" required><button class="btn big">Guess</button></form>' : '<h2>Watch the TV</h2>';
     }
@@ -221,9 +242,40 @@ window.Fake = (function () {
       b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => $('secret').hidden = true;
       b.oncontextmenu = e => e.preventDefault();
     }
-    if ($('done')) $('done').onclick = () => conn.send({ type: 'done', turn: v.turn });
+    if ($('done')) pad($('done'), $('redo'));
     if ($('g')) $('g').onsubmit = e => { e.preventDefault(); conn.send({ type: 'guess', text: $('word').value }); };
     document.querySelectorAll('[data-vote]').forEach(el => el.onclick = () => conn.send({ type: 'vote', id: el.dataset.vote }));
+  }
+  function pad(done, redo) {
+    const svg = app().querySelector('.fa-paper'), line = svg.querySelector('.live');
+    let sent = 0;
+    const send = type => { if (conn && conn.open) conn.send({ type, round: v.round, turn: v.turn, pts: draft.pts }); };
+    const paint = () => { line.setAttribute('d', path(draft.pts)); done.disabled = redo.disabled = !draft.pts.length; };
+    const add = e => {
+      const r = svg.getBoundingClientRect(), p = draft.pts;
+      const at = (n, max) => Math.round(Math.max(0, Math.min(max, n)));
+      const x = at((e.clientX - r.left) / r.width * 1000, 1000), y = at((e.clientY - r.top) / r.height * 750, 750);
+      if (p.length && Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) < 5) return;
+      p.push(x, y);
+      if (p.length > 1100) draft.pts = p.filter((_, i) => (i >> 1) % 2 === 0 || i >= p.length - 2);   // very long line: thin it out
+    };
+    svg.classList.add('mine');
+    svg.onpointerdown = e => {
+      if (drawing !== null || draft.pts.length) return;   // one line only
+      e.preventDefault(); drawing = e.pointerId; svg.setPointerCapture(e.pointerId); add(e); paint();
+    };
+    svg.onpointermove = e => {
+      if (e.pointerId !== drawing) return;
+      add(e); paint();
+      if (Date.now() - sent > 80) { sent = Date.now(); send('stroke'); }
+    };
+    svg.onpointerup = svg.onpointercancel = e => {
+      if (e.pointerId !== drawing) return;
+      drawing = null; send('stroke'); show();
+    };
+    svg.oncontextmenu = e => e.preventDefault();
+    redo.onclick = () => { draft.pts = []; paint(); send('stroke'); };
+    done.onclick = () => send('done');
   }
   return { host, join, hasSaved: () => !!store.get(KEY) };
 })();

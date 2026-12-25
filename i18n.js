@@ -69,6 +69,9 @@ Category:|주제:
 👁 Hold to see your word|👁 누르고 있으면 단어 보기
 Your turn: draw one line|내 차례: 선 하나 그리기
 Done|완료
+Redo line|다시 그리기
+Get ready to draw|그릴 준비하세요
+Time’s up!|시간 끝!
 Vote in. Tap to change.|투표 완료. 눌러서 변경할 수 있어요.
 What was the word?|단어가 뭐였을까요?
 Guess|추측하기
