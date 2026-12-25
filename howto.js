@@ -235,6 +235,36 @@
     }
   };
 
+  const tile = (icon, x, y, w, d = 0, label = '', color = 'gold') => emo(icon, x + w * .2, y, w * .6, d) + (label ? tag(label, x, y + w * .7, w, d + .2, color) : '');
+  GAMES.coyote = {
+    en: 'Coyote Chaos', ko: '코요테 대소동', scenes: [
+      [() => emo('🐺', 36, 6, 30, 0, 'float') + emo('👢', 6, 30, 18, .6, 'nudge') + emo('👏', 76, 30, 18, 1) + big(L('Stomp, stomp, GO!', '쿵, 쿵, 짝!'), 14, 56, 72, 1.3),
+        'Coyote Chaos is a memory and rhythm game. Remember the moves, keep the beat and try not to laugh.',
+        '코요테 대소동은 기억력과 박자 게임이에요. 동작을 외우고, 박자를 지키고, 웃음을 참아 보세요.'],
+      [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('3–10 players', '3–10명'), 12, 62, 40, 1.4, 'gold'),
+        'Scan the code, put your face on a character and type your name. The host picks the card packs and the speed of the beat.',
+        'QR 코드를 찍고, 캐릭터에 얼굴을 넣고 이름을 입력하세요. 방장이 카드 팩과 박자 속도를 골라요.'],
+      [() => tile('👢', 4, 16, 28, 0, L('Stomp', '쿵')) + tile('👢', 36, 16, 28, .7, L('Stomp', '쿵')) + tile('👏', 68, 16, 28, 1.4, L('Do your card!', '내 카드!'), 'red'),
+        'The beat goes stomp, stomp, clap. On the clap, one player does one card: say the word and do the move.',
+        '박자는 쿵, 쿵, 짝! ‘짝’에 한 사람이 카드 한 장을 해요. 말하고 동작하기.'],
+      [() => tile('🐔', 4, 8, 28, 0, '1. ' + L('Grandma', '할머니')) + tile('💅', 36, 8, 28, 1, '2. ' + L('Dad', '아빠'), 'blue') + tile('🫰', 68, 8, 28, 2, '3. ' + L('Mia', '지아'), 'green') + emo('➡️', 43, 52, 14, 2.6, 'nudge'),
+        'Go along the line, one card for each player, in turn. The TV shows whose turn it is.',
+        '줄을 따라 한 사람이 한 장씩 차례대로 해요. TV가 누구 차례인지 알려줘요.'],
+      [() => phone(36, 3, 28, `<b>${L('Pick 1 new card', '새 카드 1장 고르기')}</b><div class="ht-row">🐒</div><div class="ht-row ht-pick">🦖</div><div class="ht-row">🤫</div>`) + tag(L('Then choose where it goes', '그다음 넣을 곳 고르기'), 20, 66, 60, 1.6),
+        'Get through the whole line with no mistakes and the next player draws 3 cards, keeps 1, and places it on their phone.',
+        '실수 없이 줄을 끝내면 다음 사람이 카드 3장 중 1장을 골라 휴대폰에서 원하는 곳에 넣어요.'],
+      [() => tile('🐺', 6, 10, 38, 0, L('Coyote: changes the rules', '코요테: 규칙 바꾸기')) + tile('🎯', 56, 10, 38, 1.2, L('Attack: one player or card', '공격: 한 사람 또는 카드'), 'red'),
+        'Coyote cards change the rules, like whispering every blue card. Attack cards stick to a player or a card, like doing it with T-Rex arms.',
+        '코요테 카드는 규칙을 바꿔요 (예: 파랑 카드는 속삭이기). 공격 카드는 사람이나 카드에 붙어요 (예: 티라노 팔로 하기).'],
+      [() => big('💥', 34, 4, 32) + tag('❌ ⚪ ⚪', 6, 44, 26, .6) + tag('❌ ❌ ⚪', 37, 44, 26, 1.2) + tag('❌ ❌ ❌ ' + L('OUT', '탈락'), 68, 44, 30, 1.8, 'red'),
+        'Wrong, late or off the beat? Press OOPS on the TV, or own up on your phone. You get a strike and the same line starts again. Three strikes and you are out.',
+        '틀리거나 늦거나 박자를 놓쳤나요? TV에서 ‘틀렸다’를 누르거나 휴대폰에서 자백하세요. 실수 1번을 받고 같은 줄을 다시 해요. 3번이면 탈락!'],
+      [() => emo('🏆', 34, 6, 32) + tag(L('Last one standing wins', '마지막 생존자 승리'), 4, 56, 44, .8, 'gold') + tag(L('Or play as one team', '또는 한 팀으로 협동'), 52, 56, 44, 1.4, 'blue'),
+        'The last player standing wins. In team play you share 3 strikes and win by beating a long line together. Have fun!',
+        '마지막까지 남은 사람이 승리! 협동 모드에서는 실수 3번을 함께 쓰고, 긴 줄을 같이 성공하면 승리해요. 재미있게 하세요!']
+    ]
+  };
+
   const G = GAMES[game === 'spy' ? 'spyfall' : game];
   if (!G) return;
 

@@ -1,5 +1,11 @@
 /* Korean text for Two Rooms and a Boom and Mafia. English on the left, Korean on the right. */
-window.KO_EXTRA = Object.fromEntries(`Two Rooms and a Boom|투 룸 앤 붐
+window.KO_EXTRA = Object.fromEntries(`Coyote Chaos|코요테 대소동
+COYOTE|코요테
+CHAOS|대소동
+Stomp, stomp, don’t mess up! 3–10 players.|쿵, 쿵, 틀리면 안 돼! 3–10명.
+🐺 Host a game|🐺 방 만들기
+Stomp, clap, remember · 3–10 players|쿵쿵짝 기억력 게임 · 3–10명
+Two Rooms and a Boom|투 룸 앤 붐
 Texas Hold’em|텍사스 홀덤
 TEXAS HOLD’EM|텍사스 홀덤
 TEXAS|텍사스

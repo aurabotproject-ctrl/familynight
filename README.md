@@ -1,6 +1,6 @@
 # Family Game Night
 
-Mafia, Spyfall, Fake Artist, Two Rooms and a Boom and Texas Hold’em, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
+Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em and Coyote Chaos, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
 
 A phone-based Mafia party game. The narrator hosts on a computer; players scan a QR code. No server or accounts needed.
 
@@ -36,6 +36,17 @@ Based on the game by Alan Gerding and Sean McCoy (Tuesday Knight Games). This is
 **🏆 Hands** and **📜 Rules** are on every phone and on the TV, at any time. A late joiner is dealt in on the next hand. If a phone drops, rejoin with the same name to get the same seat, chips and cards; the TV can also check or fold for that player under **Phone not working?**
 
 Pictures go in `images/poker/`; see `POKER-PROMPTS.md`. The game plays fine without them, using simple placeholders. To check the rules code: the hand ranking, betting and side pots are all in `poker-engine.js`.
+
+## Coyote Chaos
+3–10 players. A stomp-stomp-clap memory game, inspired by Coyote (Exploding Kittens). This is an unofficial version for home play.
+
+1. Host on the TV (turn the sound up). Players scan, take a face photo and join.
+2. Choose **Last one standing** or **Team play**, the card packs (Party, Gen Z, K-fun), blank cards, and the beat speed. The **Beat** button turns the drums on or off; with it off, tap **Next card** yourself.
+3. **Start the game**, learn the line, then **Start the round** (the first player can also start from their phone). On each clap, the named player does the card.
+4. Mistake? Press **OOPS!** on the TV or **I messed up** on a phone, choose who, and replay.
+5. Clean round? Press **Nailed it!** The next player picks 1 of 3 cards on their phone and taps where it goes.
+
+Card words are in `coyote-cards.js`. Pictures go in `images/coyote/`; see `COYOTE-PROMPTS.md`. It plays fine with emoji until you add them.
 
 ## Put it on GitHub Pages
 1. On github.com create a new **public** repository, for example `mafia-night`.

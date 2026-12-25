@@ -48,6 +48,16 @@
     const r = document.getElementById('resume'); if (r) r.onclick = () => Poker.host(true);
     return wire();
   }
+  if (game === 'coyote') {
+    document.title = 'Coyote Chaos';
+    if (room) return Coyote.join(room);
+    app().innerHTML = `<main class="home enter"><div id="art" class="spy-art"></div><h1 class="title">COYOTE<br><span>CHAOS</span></h1><p class="note">Stomp, stomp, don’t mess up! 3–10 players.</p>
+      <button class="btn big" id="host">🐺 Host a game</button>${howto}${Coyote.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+    Coyote.landing(() => document.getElementById('art'));
+    document.getElementById('host').onclick = () => { UI.stayAwake(); Coyote.host(false); };
+    const r = document.getElementById('resume'); if (r) r.onclick = () => Coyote.host(true);
+    return wire();
+  }
   if (game === 'mafia') {
     app().innerHTML = '<main class="splash"><p class="loading-text">Loading the town…</p><div class="bar"><i></i></div></main>';
     await Promise.race([Art.preload(), new Promise(r => setTimeout(r, 6000))]);
@@ -64,5 +74,6 @@
     <a class="game" href="?game=spyfall"><em>🕵️</em><img class="spy-art" src="images/spy/landing.jpg" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"><h2>Spyfall</h2><p>Find the spy · 3–12 players</p></a>
     <a class="game" href="?game=fake"><i class="tile fa-landing"></i><h2>Fake Artist</h2><p>Draw and bluff · 3–12 players</p></a>
     <a class="game" href="?game=boom"><i class="tile boom-tile"></i><h2>Two Rooms and a Boom</h2><p>Two teams, two rooms · 6–20 players</p></a>
-    <a class="game" href="?game=poker"><i class="tile poker-tile"></i><h2>Texas Hold’em</h2><p>Chips and bluffs · 2–10 players</p></a></div></main>`;
+    <a class="game" href="?game=poker"><i class="tile poker-tile"></i><h2>Texas Hold’em</h2><p>Chips and bluffs · 2–10 players</p></a>
+    <a class="game" href="?game=coyote"><i class="tile coyote-tile"></i><h2>Coyote Chaos</h2><p>Stomp, clap, remember · 3–10 players</p></a></div></main>`;
 })();
