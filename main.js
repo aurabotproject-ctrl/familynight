@@ -7,13 +7,14 @@
   UI.ambience('dusk');
   const back = '<a class="link" href="./">← All games</a>';
   const joinForm = () => `<form id="j"><input id="c" maxlength="5" placeholder="Room code" autocomplete="off" required><button class="btn ghost">Join</button></form>${back}`;
+  const howto = '<button class="btn ht-open ht-inline"><span class="ht-en">▶ Watch how to play</span><span class="ht-ko">▶ 게임 방법 보기</span></button>';
   const wire = () => document.getElementById('j').onsubmit = e => { e.preventDefault(); location.search = `?game=${game}&join=` + encodeURIComponent(document.getElementById('c').value.trim()); };
 
   if (game === 'spyfall') {
     document.title = 'Spyfall';
     if (room) return Spy.join(room);
     app().innerHTML = `<main class="home enter"><img class="spy-art" src="images/spy/landing.jpg" alt="" onerror="this.remove()"><h1 class="title">SPY<br><span>FALL</span></h1><p class="note">Everyone knows where you are. Except one.</p>
-      <button class="btn big" id="host">🕵️ Host a game</button>${Spy.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+      <button class="btn big" id="host">🕵️ Host a game</button>${howto}${Spy.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
     document.getElementById('host').onclick = () => { UI.stayAwake(); Spy.host(false); };
     const r = document.getElementById('resume'); if (r) r.onclick = () => Spy.host(true);
     return wire();
@@ -22,7 +23,7 @@
     document.title = 'Fake Artist';
     if (room) return Fake.join(room);
     app().innerHTML = `<main class="home enter"><i class="spy-art fa-landing"></i><h1 class="title">FAKE<br><span>ARTIST</span></h1><p class="note">Goes to New York. One of you is bluffing.</p>
-      <button class="btn big" id="host">🎨 Host a game</button>${Fake.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+      <button class="btn big" id="host">🎨 Host a game</button>${howto}${Fake.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
     document.getElementById('host').onclick = () => { UI.stayAwake(); Fake.host(false); };
     const r = document.getElementById('resume'); if (r) r.onclick = () => Fake.host(true);
     return wire();
@@ -31,7 +32,7 @@
     document.title = 'Two Rooms and a Boom';
     if (room) return Boom.join(room);
     app().innerHTML = `<main class="home enter"><div id="art" class="spy-art"></div><h1 class="title">TWO ROOMS<br><span>AND A BOOM</span></h1><p class="note">Keep the President away from the Bomber. 6–20 players.</p>
-      <button class="btn big" id="host">💣 Host a game</button>${Boom.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+      <button class="btn big" id="host">💣 Host a game</button>${howto}${Boom.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
     Boom.landing(() => document.getElementById('art'));
     document.getElementById('host').onclick = () => { UI.stayAwake(); Boom.host(false); };
     const r = document.getElementById('resume'); if (r) r.onclick = () => Boom.host(true);
@@ -42,7 +43,7 @@
     await Promise.race([Art.preload(), new Promise(r => setTimeout(r, 6000))]);
     if (room) return Player.start(room);
     app().innerHTML = `<main class="home enter">${Art.html('landing', 'hero float')}<h1 class="title">MAFIA<br><span>NIGHT</span></h1><p class="note">Trust no one. Not even your mum.</p>
-      <button class="btn big" id="host">🎩 Host a game</button>${Host.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+      <button class="btn big" id="host">🎩 Host a game</button>${howto}${Host.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
     document.getElementById('host').onclick = () => { UI.stayAwake(); Host.start(false); };
     const r = document.getElementById('resume'); if (r) r.onclick = () => Host.start(true);
     return wire();

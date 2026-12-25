@@ -1,0 +1,318 @@
+/* "How to play" animations. Opens only when someone presses the button.
+   To change the wording, edit the SCENES lists below: each scene is [picture, English, Korean]. */
+(function () {
+  const q = new URLSearchParams(location.search);
+  const game = q.get('game') || (q.get('join') ? 'mafia' : '');
+
+  /* ---------- picture pieces ----------
+     Every picture is drawn on a 100 x 76 board. x, y and w are board units, d is the delay in seconds. */
+  const L = (en, ko) => `<span class="ht-en">${en}</span><span class="ht-ko">${ko}</span>`;
+  const at = (x, y, w, inner, cls = 'pop', d = 0, style = '') =>
+    `<div class="ht-a ${cls}" style="left:${x}em;top:${y}em;width:${w}em;--d:${d}s;${style}">${inner}</div>`;
+  const pic = (src, x, y, w, d = 0, cls = 'pop') => at(x, y, w, `<img class="ht-card" src="images/${src}" alt="">`, cls, d);
+  const emo = (e, x, y, size, d = 0, cls = 'pop') => at(x, y, size, `<span class="ht-emo" style="font-size:${size * .8}em">${e}</span>`, cls, d);
+  const tag = (text, x, y, w, d = 0, color = '', cls = 'pop') => at(x, y, w, `<div class="ht-tag ${color}">${text}</div>`, cls, d);
+  const big = (text, x, y, w, d = 0, cls = 'stamp') => at(x, y, w, `<div class="ht-big">${text}</div>`, cls, d);
+  const half = (sheet, bottom, x, y, w, d = 0, cls = 'pop') =>
+    at(x, y, w, `<i class="ht-half" style="background-image:url(images/${sheet});background-position:0 ${bottom ? 100 : 0}%"></i>`, cls, d);
+  const phone = (x, y, w, inner, d = 0, cls = 'rise') => at(x, y, w, `<div class="ht-phone">${inner}</div>`, cls, d);
+  const qr = () => `<svg class="ht-qr" viewBox="0 0 9 9"><rect width="9" height="9" fill="#fff"/><path fill="#160b2e" d="M1 1h3v3H1zM5 1h3v3H5zM1 5h3v3H1zM5 5h1v1H5zM7 5h1v2H7zM5 7h2v1H5zM6 6h1v1H6z"/><path fill="#fff" d="M2 2h1v1H2zM6 2h1v1H6zM2 6h1v1H2z"/></svg>`;
+  const tv = (x, y, w, inner, d = 0) => at(x, y, w, `<div class="ht-tv">${inner}</div>`, 'pop', d);
+
+  /* Characters with a face hole, from your own art sheets. A cartoon face fills the hole. */
+  const FACES = ['😀', '😄', '😊', '🙂', '😁', '😎', '🤓', '😋'];
+  const SHEETS = {
+    spy: { url: 'images/spy/bodies.jpg', ratio: '1/1.33', y: [37, 32, 36, 34, 32, 35, 32, 31], size: 46 },
+    fake: { url: 'images/fake/bodies.png', ratio: '3/4', y: [39, 39, 39, 40, 38, 39, 38, 39], size: 47 },
+    boom: { url: 'images/boom/roles.webp', ratio: '3/4', y: [36, 36, 36, 36, 36, 36, 36, 36], size: 47 }
+  };
+  function who(kind, i, x, y, w, d = 0, cls = 'pop', face = FACES[i]) {
+    const s = SHEETS[kind];
+    return at(x, y, w, `<span class="ht-who" style="aspect-ratio:${s.ratio}"><em style="top:${s.y[i]}%;width:${s.size}%;height:auto;font-size:${w * s.size / 100 * .92}em">${face}</em><i style="background-image:url(${s.url});background-position:${(i % 4) * 100 / 3}% ${i < 4 ? 0 : 100}%"></i></span>`, cls, d);
+  }
+
+  const scanScene = url => tv(6, 6, 52, `<b>${L('Scan to join', 'QR을 찍고 참가')}</b>${qr()}`) +
+    phone(68, 12, 24, `<span class="ht-scan">${qr()}<i></i></span><b>${url}</b>`, .5) + emo('👉', 56, 34, 11, 1, 'nudge');
+  const photoScene = () => phone(36, 3, 28, `<span class="ht-face">😄</span><b>📸</b><div class="ht-input">${L('Grandma', '할머니')}</div><div class="ht-btn">${L('Join game', '게임 참가')}</div>`) +
+    at(33, 8, 34, '<div class="ht-flash"></div>', 'flash', 1) + emo('✅', 68, 48, 13, 1.8);
+  /* A phone whose secret appears only while the button is held. */
+  const holdPhone = (x, secret, d = 0) => phone(x, 3, 28,
+    `<div class="ht-peek"><span class="ht-cover">❓</span><span class="ht-secret">${secret}</span></div><div class="ht-btn ht-press">👁 ${L('Hold', '누르기')}</div>`, d) +
+    emo('👆', x + 15, 56, 12, .4, 'press');
+
+  /* The line drawing for Fake Artist: one stroke per pen. */
+  const STROKES = [['#e5243b', 'M14 58 H70 q14 0 14 -18'], ['#1d6fe0', 'M62 46 C70 12 22 6 20 34 C18 58 54 58 54 38'], ['#1a9e55', 'M54 38 C52 22 32 24 33 36 C34 46 46 44 44 36'],
+    ['#7b2cbf', 'M84 40 C92 38 90 22 92 16'], ['#f57c00', 'M80 39 C78 30 72 24 74 16'], ['#111', 'M76 46 q4 5 9 0']];
+  const paper = (n, x = 14, y = 4, w = 72, stagger = 1) => at(x, y, w, `<svg class="ht-paper" viewBox="0 0 100 66">${STROKES.slice(0, n).map(([c, p], i) =>
+    `<path d="${p}" stroke="${c}" pathLength="1" style="animation-delay:${(.4 + i * stagger).toFixed(2)}s"/>`).join('')}</svg>`, 'fade');
+
+  /* ---------- the four games ---------- */
+  const GAMES = {
+    mafia: {
+      en: 'Mafia', ko: '마피아', scenes: [
+        [() => pic('logo.jpg', 6, 8, 32) + pic('role-civilian.jpg', 44, 10, 24, .5) + emo('⚔️', 68, 30, 9, .9) + pic('role-mafia.jpg', 76, 10, 22, 1.2) + tag(L('Town', '시민 팀'), 44, 50, 24, 1.5, 'blue') + tag(L('Mafia', '마피아'), 76, 50, 22, 1.7, 'red'),
+          'Mafia is a secret-role game. The Town tries to find the Mafia. The Mafia tries not to get caught.',
+          '마피아는 비밀 역할 게임이에요. 시민 팀은 마피아를 찾고, 마피아는 들키지 않아야 해요.'],
+        [() => scanScene(L('Your name', '내 이름')) + tag(L('4+ players and 1 narrator', '참가자 4명 이상 + 사회자 1명'), 6, 62, 56, 1.4, 'gold'),
+          'The narrator hosts on the big screen and does not play. Everyone else scans the code and types a name. You need 4 or more players for 1 Mafia, 6 or more for 2 (one extra if the first vote waits until after night 2).',
+          '사회자는 큰 화면에서 방을 만들고, 게임에는 참여하지 않아요. 나머지는 QR 코드를 찍고 이름을 입력하세요. 마피아 1명은 4명 이상, 2명은 6명 이상이 필요해요. (첫 투표를 둘째 밤 이후로 하면 1명 더 필요해요.)'],
+        [() => holdPhone(36, '<img class="ht-card" src="images/role-investigator.jpg" alt="">') + emo('🤫', 10, 24, 18, .8) + emo('🙈', 72, 24, 18, 1.1),
+          'Hold the button to see your secret role. Let go to hide it. Never show anyone!',
+          '버튼을 누르고 있으면 내 비밀 역할이 보여요. 손을 떼면 숨겨져요. 아무에게도 보여주지 마세요!'],
+        [() => ['mafia', 'medic', 'investigator', 'civilian'].map((r, i) => pic(`role-${r}.jpg`, 2 + i * 24.5, 4, 22, i * .9) +
+          tag([L('Mafia', '마피아'), L('Medic', '의료진'), L('Investigator', '탐정'), L('Civilian', '시민')][i], 2 + i * 24.5, 39, 22, i * .9 + .3, ['red', 'green', 'gold', 'blue'][i]) +
+          emo(['🔪', '🩹', '🔍', '🗳️'][i], 7 + i * 24.5, 50, 12, i * .9 + .5)).join(''),
+          'Mafia: removes someone at night. Medic: saves someone. Investigator: checks if someone is Mafia. Civilians: no night power, just sharp eyes.',
+          '마피아: 밤에 한 명을 제거해요. 의료진: 한 명을 살려요. 탐정: 한 명이 마피아인지 조사해요. 시민: 밤 능력은 없지만 잘 관찰해야 해요.'],
+        [() => pic('night.jpg', 30, 2, 40) + emo('🌙', 8, 8, 16, .4, 'float') + emo('😴', 8, 36, 16, .8) + emo('😴', 76, 36, 16, 1) + big('💤', 72, 8, 20, 1.2, 'float'),
+          'Night falls. Everyone closes their eyes. The narrator reads the script aloud and wakes one role at a time.',
+          '밤이 됐어요. 모두 눈을 감아요. 사회자가 대본을 소리 내어 읽으며 역할을 한 명씩 깨워요.'],
+        [() => pic('role-mafia.jpg', 6, 6, 30) + phone(46, 4, 26, `<b>${L('Who do you eliminate?', '누구를 제거할까요?')}</b><div class="ht-row">🧑 ${L('Dad', '아빠')}</div><div class="ht-row ht-pick">👧 ${L('Mia', '지아')}</div><div class="ht-row">👵 ${L('Grandma', '할머니')}</div>`, .4) + emo('🎯', 78, 24, 16, 2.2),
+          'First the Mafia wake and silently pick someone on their phone. If there are two Mafia, they must pick the same person.',
+          '먼저 마피아가 눈을 뜨고 휴대폰에서 조용히 한 명을 골라요. 마피아가 2명이면 같은 사람을 골라야 해요.'],
+        [() => pic('role-medic.jpg', 5, 6, 30) + pic('saved.jpg', 40, 6, 30, 1) + tag(L('Self: once per game', '자기 자신: 게임당 1번'), 72, 14, 26, 1.8, 'green') + tag(L('Not the same person twice in a row', '같은 사람 연속 금지'), 72, 34, 26, 2.4, 'gold'),
+          'Next the Medic picks someone to save. They may save themselves only once per game, and not the same person two nights in a row (unless the narrator turns that rule on).',
+          '다음은 의료진이 살릴 사람을 골라요. 자기 자신은 게임당 한 번만 살릴 수 있고, 같은 사람을 이틀 연속 살릴 수 없어요. (사회자가 옵션을 켜면 가능해요.)'],
+        [() => pic('role-investigator.jpg', 6, 6, 30) + emo('🔍', 38, 24, 16, .6, 'sweep') + tag('🔪 ' + L('MAFIA!', '마피아!'), 60, 18, 34, 1.6, 'red') + tag('✔ ' + L('Not Mafia', '마피아 아님'), 60, 34, 34, 2.4, 'green'),
+          'Last, the Investigator checks one person. Their phone secretly says: Mafia, or not Mafia.',
+          '마지막으로 탐정이 한 명을 조사해요. 휴대폰에 그 사람이 마피아인지 아닌지 몰래 알려줘요.'],
+        [() => pic('morning.jpg', 5, 4, 32) + emo('📖', 41, 24, 18, .6) + pic('death.jpg', 63, 4, 32, 1.6, 'flip'),
+          'Morning! The narrator tells a silly story about the night, then reveals who is out — or whether the Medic saved them.',
+          '아침이에요! 사회자가 지난밤 이야기를 재미있게 들려준 뒤, 누가 탈락했는지 (또는 의료진이 살렸는지) 공개해요.'],
+        [() => pic('vote.jpg', 6, 3, 36) + big(L('Who is it?', '누구야?'), 46, 12, 50, .5) + tag('🗳️ ' + L('Vote out loud', '소리 내어 투표'), 50, 36, 42, 1.2, 'gold') + tag('⚖️ ' + L('Hung vote: nobody goes', '동점이면 아무도 안 나가요'), 48, 50, 46, 2),
+          'Day time: talk, accuse, bluff and vote. The narrator taps whoever was voted out. In a hung vote, nobody leaves. (If the first vote is set for after night 2, skip voting the first morning.)',
+          '낮에는 토론하고, 의심하고, 속이고, 투표해요. 사회자가 탈락한 사람을 눌러요. 동점이면 아무도 나가지 않아요. (첫 투표를 둘째 밤 이후로 설정했다면 첫 아침에는 투표가 없어요.)'],
+        [() => pic('death.jpg', 34, 2, 32) + emo('🤐', 8, 24, 20, .6) + emo('🚫', 72, 24, 20, 1),
+          'If you are out, you are a ghost. No talking, no voting, no spoilers. Then night falls again.',
+          '탈락하면 유령이 돼요. 말하기, 투표, 스포일러는 금지! 그리고 다시 밤이 찾아와요.'],
+        [() => pic('win-town.jpg', 8, 2, 34) + pic('win-mafia.jpg', 58, 2, 34, 1.2) + tag(L('All Mafia out', '마피아 모두 탈락'), 6, 56, 38, .5, 'blue') + tag(L('Mafia ≥ everyone else', '마피아 수 ≥ 나머지'), 56, 56, 38, 1.7, 'red'),
+          'The Town wins when every Mafia is out. The Mafia win when they are equal to, or outnumber, everyone else. Have fun!',
+          '마피아가 모두 탈락하면 시민 팀 승리! 마피아 수가 나머지와 같거나 더 많아지면 마피아 승리! 재미있게 하세요!']
+      ]
+    },
+
+    spyfall: {
+      en: 'Spyfall', ko: '스파이폴', scenes: [
+        [() => pic('spy/landing.jpg', 8, 4, 84) + big('🕵️ ❓', 30, 62, 40, 1),
+          'Everyone knows where you are… except one person: the Spy! Find the Spy before the Spy finds out the place.',
+          '모두가 장소를 알아요… 딱 한 명, 스파이만 빼고! 스파이가 장소를 알아내기 전에 스파이를 찾으세요.'],
+        [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('3–12 players', '3–12명'), 12, 62, 40, 1.4, 'gold'),
+          '3 to 12 players. Scan the code, take a face photo and type your name. The host picks a round of 6, 8 or 10 minutes, and can add family places.',
+          '3명에서 12명까지. QR 코드를 찍고 얼굴 사진과 이름을 넣으세요. 방장은 라운드 시간(6, 8, 10분)을 고르고, 우리 가족 장소를 추가할 수도 있어요.'],
+        [() => holdPhone(8, `<i class="ht-half" style="background-image:url(images/spy/locs-1.jpg);background-position:0 0"></i><b>${L('Pirate Ship', '해적선')}</b>`) +
+          holdPhone(64, `<span class="ht-emo" style="font-size:12em">🕵️</span><b>${L('You are the SPY', '당신은 스파이')}</b>`, .6),
+          'Hold to peek. Everyone sees the same place. One player only sees “You are the SPY”. Keep it secret!',
+          '버튼을 눌러 몰래 확인하세요. 모두 같은 장소를 보지만, 한 명에게는 “당신은 스파이”만 보여요. 비밀로 하세요!'],
+        [() => who('spy', 2, 8, 24, 24) + who('spy', 3, 68, 24, 24, .2) +
+          tag(L('Is it cold where we are?', '여기 추워?'), 6, 6, 40, .6, 'bubble') + tag(L('Only if you forget your hat…', '모자 안 쓰면…'), 52, 6, 44, 2.2, 'bubble') + emo('➡️', 43, 36, 14, 3.4, 'nudge'),
+          'The first player is named on the TV. They ask anyone a question about the place. Whoever answers asks the next question.',
+          'TV에 첫 번째 질문자가 나와요. 아무에게나 장소에 대해 질문하세요. 대답한 사람이 다음 질문을 해요.'],
+        [() => tag(L('“I was at the ship with my parrot!”', '“앵무새랑 배에 있었어!”'), 4, 8, 44, 0, 'bubble') + big('😬', 12, 30, 28, .8) + tag(L('Too obvious!', '너무 티 나요!'), 10, 58, 34, 1.2, 'red') +
+          tag(L('“Um… it’s nice here.”', '“음… 여기 좋네.”'), 52, 8, 44, 1.8, 'bubble') + big('🤨', 60, 30, 28, 2.4) + tag(L('Too vague!', '너무 애매해요!'), 62, 58, 30, 2.8, 'gold'),
+          'Tip: say enough to show you know the place, but not so much that the Spy can work it out. Very vague answers look suspicious!',
+          '팁: 장소를 안다는 걸 보여줄 만큼만 말하세요. 너무 자세하면 스파이가 눈치채고, 너무 애매하면 의심받아요!'],
+        [() => who('spy', 0, 40, 4, 22, 0, 'shake', '😰') + emo('👉', 18, 16, 16, .8, 'nudge') + emo('👈', 68, 16, 16, 1, 'nudge') + tag(L('Right → family wins', '맞으면 → 가족 승리'), 6, 56, 42, 1.8, 'green') + tag(L('Wrong → Spy wins', '틀리면 → 스파이 승리'), 52, 56, 42, 2.4, 'red'),
+          'Think you found the Spy? Everyone else must agree, then tap them on the TV. Right: the family wins. Wrong: the Spy wins. You only get one accusation!',
+          '스파이를 찾은 것 같나요? 지목된 사람 빼고 모두 동의하면 TV에서 그 사람을 누르세요. 맞으면 가족 승리, 틀리면 스파이 승리! 기회는 한 번뿐이에요.'],
+        [() => phone(8, 3, 34, `<b>${L('Location list', '장소 목록')}</b><div class="ht-row">🏖️ ${L('Beach', '해변')}</div><div class="ht-row ht-pick">🏴‍☠️ ${L('Pirate Ship', '해적선')}</div><div class="ht-row">🎪 ${L('Circus', '서커스')}</div><div class="ht-row">🏫 ${L('School', '학교')}</div>`) +
+          big('🕵️💡', 48, 10, 46, 1.8) + tag(L('Right → Spy wins', '정답 → 스파이 승리'), 50, 36, 42, 2.4, 'red') + tag(L('Wrong → family wins', '오답 → 가족 승리'), 50, 50, 42, 3, 'green'),
+          'The Spy can guess the place at any time from the list on their phone. Guessing reveals the Spy and ends the round.',
+          '스파이는 언제든 휴대폰의 장소 목록에서 정답을 추측할 수 있어요. 추측하는 순간 정체가 드러나고 라운드가 끝나요.'],
+        [() => big('⏰ 0:00', 20, 8, 60) + tag(L('No agreement → Spy escapes', '의견이 안 모이면 → 스파이 탈출'), 16, 36, 68, 1.2, 'red') + tag('★ ' + L('Spy win +2 · Family win +1 each', '스파이 승리 +2 · 가족 승리 각 +1'), 12, 54, 76, 2, 'gold'),
+          'When time runs out, vote. If you can’t all agree, the Spy escapes and wins. A winning Spy gets 2 points; otherwise everyone else gets 1.',
+          '시간이 끝나면 투표하세요. 의견이 모이지 않으면 스파이가 탈출해서 이겨요. 스파이가 이기면 2점, 지면 나머지 모두 1점씩!']
+      ]
+    },
+
+    fake: {
+      en: 'Fake Artist', ko: '가짜 화가', scenes: [
+        [() => half('fake/scenes.jpg', 1, 10, 4, 80) + big('🎨 ❓', 30, 63, 40, 1),
+          'Everyone draws one picture together. But one of you is a Fake Artist who doesn’t know what it is!',
+          '모두 함께 그림 하나를 그려요. 그런데 한 명은 무엇을 그리는지 모르는 가짜 화가예요!'],
+        [() => scanScene('📸 + ' + L('name', '이름')) + emo('📄', 8, 58, 13, 1.2) + emo('🖍️', 24, 58, 13, 1.5) + tag(L('3–12 players', '3–12명'), 40, 61, 30, 1.8, 'gold'),
+          '3 to 12 players. Scan and join with a face photo. Put one real sheet of paper on the table, and give each player the pen colour shown for them.',
+          '3명에서 12명까지. QR 코드를 찍고 얼굴 사진과 함께 참가하세요. 진짜 종이 한 장을 테이블에 놓고, 각자 화면에 나온 색 펜을 준비하세요.'],
+        [() => holdPhone(8, `<span class="ht-emo" style="font-size:10em">🐌</span><b>${L('Snail', '달팽이')}</b>`) + holdPhone(64, `<span class="ht-emo" style="font-size:10em">🤫</span><b>${L('You are the Fake', '당신은 가짜')}</b>`, .6) + tag(L('Category: Animals', '주제: 동물'), 37, 24, 26, 1.2, 'gold'),
+          'Everyone sees the category. Hold the button to see the secret word. The Fake Artist sees no word, only the category.',
+          '주제는 모두에게 보여요. 버튼을 누르고 있으면 비밀 단어가 보여요. 가짜 화가는 단어 없이 주제만 알아요.'],
+        [() => paper(6) + who('fake', 0, 2, 50, 14, .2) + who('fake', 1, 84, 50, 14, .4) + emo('✏️', 44, 58, 12, .2, 'float'),
+          'Take turns. Draw just ONE line (one stroke, pen down to pen up), then tap Done. Go around twice. The TV shows whose turn it is.',
+          '차례대로 선을 딱 하나만 그려요 (펜을 대고 뗄 때까지). 그리고 완료를 누르세요. 모두 두 바퀴! 누구 차례인지는 TV에 나와요.'],
+        [() => paper(3, 24, 4, 52, .2) + tag(L('Too clear: Fake learns the word', '너무 뚜렷하면 가짜가 눈치채요'), 4, 50, 44, 1.2, 'red') + tag(L('Too vague: you look fake', '너무 애매하면 가짜로 의심'), 52, 50, 44, 2, 'gold'),
+          'Tip: draw enough to prove you know the word, but don’t make it easy. The Fake is watching and copying! No talking about the word.',
+          '팁: 단어를 안다는 걸 보여주되 너무 쉽게 그리지 마세요. 가짜 화가가 보고 따라 해요! 단어를 말하면 안 돼요.'],
+        [() => [0, 1, 2, 3].map(i => who('fake', i, 4 + i * 24, 20, 21, i * .2, i === 2 ? 'shake' : 'pop', i === 2 ? '😅' : FACES[i])).join('') +
+          emo('🗳️', 55, 3, 12, 1.4, 'drop') + emo('🗳️', 58, 52, 12, 2, 'drop') + big('❓', 5, 52, 20, .8) + tag(L('Tie or wrong pick → Fake wins', '동점이거나 틀리면 → 가짜 승리'), 8, 66, 84, 2.6, 'red'),
+          'Discuss, then vote on your phone for the Fake. If the votes tie, or point at the wrong person, the Fake Artist wins.',
+          '토론한 뒤 휴대폰으로 가짜 화가에게 투표하세요. 동점이거나 다른 사람을 지목하면 가짜 화가의 승리예요.'],
+        [() => who('fake', 2, 8, 12, 26, 0, 'shake', '😮') + tag(L('Caught!', '들켰다!'), 8, 52, 26, .6, 'red') + phone(46, 6, 30, `<b>${L('What was the word?', '단어가 뭐였을까요?')}</b><div class="ht-input ht-type">${L('Snail?', '달팽이?')}</div><div class="ht-btn">${L('Guess', '추측하기')}</div>`, .8) + big('✨', 78, 20, 20, 2.6),
+          'Caught? There’s one last chance: the Fake types a guess. If it’s right (the host decides if it’s close enough), the Fake still wins!',
+          '들켰나요? 마지막 기회가 있어요. 가짜 화가가 단어를 추측해요. 맞히면 (방장이 정답 인정 여부를 결정해요) 가짜 화가의 역전승!'],
+        [() => big('🏆', 34, 4, 32) + tag(L('Fake wins: +2', '가짜 승리: +2점'), 10, 40, 36, 1, 'red') + tag(L('Artists win: +1 each', '화가 승리: 각 +1점'), 54, 40, 36, 1.5, 'blue'),
+          'A winning Fake Artist gets 2 points. If the artists win, they get 1 point each. Then play another round!',
+          '가짜 화가가 이기면 2점, 화가들이 이기면 각자 1점! 그리고 한 판 더!']
+      ]
+    },
+
+    boom: {
+      en: 'Two Rooms and a Boom', ko: '투 룸 앤 붐', scenes: [
+        [() => who('boom', 0, 8, 10, 26) + big('⚡', 40, 26, 20, 1) + who('boom', 4, 66, 10, 26, .5) + tag(L('Blue: protect the President', '파랑: 대통령을 지켜라'), 3, 50, 44, 1.2, 'blue') + tag(L('Red: deliver the Bomber', '빨강: 폭탄범을 보내라'), 53, 50, 44, 1.6, 'red'),
+          'Two teams, two rooms! Red wins if the Bomber ends the game in the same room as the President. Blue wins if they are kept apart.',
+          '두 팀, 두 방! 게임이 끝날 때 폭탄범이 대통령과 같은 방에 있으면 빨강 팀 승리, 떨어져 있으면 파랑 팀 승리예요.'],
+        [() => half('boom/rooms.jpg', 0, 3, 6, 44) + half('boom/rooms.jpg', 1, 53, 6, 44, .4) + tag(L('Room A', '방 A'), 10, 42, 30, .8, 'gold') + tag(L('Room B', '방 B'), 60, 42, 30, 1, 'blue') + emo('📺', 43, 52, 14, 1.4) + tag(L('6–20 players', '6–20명'), 30, 67, 40, 1.8),
+          '6 to 20 players in two separate rooms (or two ends of the house). Put the TV where both rooms can hear it. Scan, take a photo and join.',
+          '6명에서 20명까지, 방 두 개(또는 집의 양쪽 끝)로 나눠요. TV는 두 방에서 모두 들리는 곳에 두세요. QR 코드를 찍고 사진과 함께 참가하세요.'],
+        [() => holdPhone(36, `<span class="ht-inner" style="background:#1657b8"><span class="ht-emo" style="font-size:9em">🎩</span><b>${L('President', '대통령')}</b></span>`) + emo('🤫', 10, 22, 18, .8) + tag(L('Playing cards work too', '트럼프 카드도 가능'), 68, 30, 30, 1.6, 'gold'),
+          'The app deals secret roles and sends you to a room. Hold the button to see your card. (You can also use real playing cards: the TV shows which ones.)',
+          '앱이 비밀 역할을 나눠주고 방을 정해줘요. 버튼을 누르고 있으면 내 카드가 보여요. (진짜 트럼프 카드로도 할 수 있어요. TV가 어떤 카드인지 알려줘요.)'],
+        [() => who('boom', 1, 4, 4, 22) + tag(L('Doctor: must card share with the President, or Blue loses', '의사: 대통령과 카드 공유를 못 하면 파랑 패배'), 2, 36, 28, .5, 'blue') +
+          who('boom', 5, 38, 4, 22, 1) + tag(L('Engineer: must card share with the Bomber, or Red loses', '기술자: 폭탄범과 카드 공유를 못 하면 빨강 패배'), 36, 36, 28, 1.5, 'red') +
+          who('boom', 3, 74, 4, 22, 2) + tag(L('Gambler: guesses who wins', '도박사: 승자 맞히기'), 72, 36, 26, 2.5),
+          'Special roles: the Doctor (Blue) and the Engineer (Red) must each find their leader character. The Gambler joins if the numbers are uneven. Everyone else is a team Agent who helps.',
+          '특별 역할: 의사(파랑)는 대통령을, 기술자(빨강)는 폭탄범을 꼭 찾아야 해요. 인원이 안 맞으면 도박사가 들어와요. 나머지는 자기 팀을 돕는 요원이에요.'],
+        [() => who('boom', 2, 8, 12, 24) + who('boom', 6, 68, 12, 24, .3) + phone(36, 6, 13, '<span class="ht-inner" style="background:#1657b8">&nbsp;</span>', 1, 'slide-r') + phone(51, 6, 13, '<span class="ht-inner" style="background:#b01a45">&nbsp;</span>', 1, 'slide-l') + big('🤝', 38, 38, 24, 1.8) + tag(L('Show card, or colour only', '카드 전체 또는 색깔만'), 22, 62, 56, 2.4, 'gold'),
+          'To “card share”, two players show each other their screens. Or show only your team colour. Talk, bluff and make friends!',
+          '“카드 공유”는 두 사람이 서로 화면을 보여주는 거예요. 팀 색깔만 보여줄 수도 있어요. 대화하고, 속이고, 동맹을 맺으세요!'],
+        [() => who('boom', 7, 36, 3, 28) + tag(L('Real team: BLUE', '진짜 팀: 파랑'), 4, 18, 30, .8, 'blue') + tag(L('Colour shows: RED', '보이는 색: 빨강'), 66, 18, 30, 1.4, 'red') + big('🥸', 40, 48, 20, 2),
+          'Optional Spies (10+ players): their colour shows the OTHER team. So don’t trust a colour share too much!',
+          '스파이(선택, 10명 이상): 색깔이 반대 팀으로 보여요. 그러니 색깔만 보고 믿지 마세요!'],
+        [() => who('boom', 0, 30, 4, 22, 0, 'pop', '😎') + big('👑', 33, 0, 16, 1, 'drop') + emo('👉', 6, 20, 14, 1.4, 'nudge') + emo('👉', 14, 38, 14, 1.8, 'nudge') + emo('👈', 56, 30, 14, 2.2, 'nudge') + tag(L('More than half = new leader', '절반 넘게 = 새 리더'), 16, 62, 68, 2.6, 'gold'),
+          'Each room has a leader, first picked by the app. To replace them, more than half of the room must point at the same new person (on their phones).',
+          '방마다 리더가 있고, 처음엔 앱이 정해요. 방 사람의 절반이 넘게 휴대폰에서 같은 사람을 지목하면 리더가 바뀌어요.'],
+        [() => half('boom/moments.jpg', 1, 27, 2, 46) + emo('➡️', 76, 14, 16, .6, 'nudge') + emo('⬅️', 8, 14, 16, .8, 'nudge') + tag('⏱ 3 → 2 → 1 ' + L('min', '분'), 30, 41, 40, 1.2, 'gold') +
+          tag(L('Up to 10 players: 1 each time', '10명 이하: 매번 1명'), 4, 55, 44, 1.8) + tag(L('11+ players: 2, then 1, 1', '11명 이상: 2명, 1명, 1명'), 52, 55, 44, 2.4),
+          'When the timer ends, each leader picks hostages to send to the other room (never themselves). There are 3 rounds of 3, 2 and 1 minutes, or choose 5 rounds. The screen always shows how many to send.',
+          '시간이 끝나면 각 리더는 상대 방으로 보낼 인질을 골라요 (리더 자신은 안 돼요). 3분, 2분, 1분의 3라운드이고 5라운드도 고를 수 있어요. 보낼 인원은 화면에 항상 나와요.'],
+        [() => big('✋', 40, 4, 20) + tag(L('Did the Doctor card share?', '의사가 카드 공유를 했나요?'), 14, 30, 72, .8, 'blue') + tag(L('Did the Engineer card share?', '기술자가 카드 공유를 했나요?'), 14, 46, 72, 1.6, 'red') + tag('💥 ' + L('Reveal!', '공개!'), 32, 63, 36, 2.6, 'gold'),
+          'After the last swap, everyone freezes. Answer the Doctor and Engineer questions honestly (the Gambler places a bet), then press Reveal.',
+          '마지막 교환이 끝나면 모두 멈춰요. 의사와 기술자 질문에 솔직히 답하고 (도박사는 승자를 고르고) 공개 버튼을 누르세요.'],
+        [() => half('boom/endings.jpg', 0, 4, 4, 44) + half('boom/endings.jpg', 1, 52, 4, 44, 1.2) + tag(L('Same room + Engineer done: KABOOM, Red wins', '같은 방 + 기술자 성공: 쾅! 빨강 승리'), 4, 40, 44, .6, 'red') + tag(L('No boom + Doctor done: Blue wins', '폭발 없음 + 의사 성공: 파랑 승리'), 52, 40, 44, 1.8, 'blue') + tag(L('Both fail: nobody wins', '둘 다 실패: 승자 없음'), 26, 62, 48, 2.6),
+          'Red wins if the Bomber is with the President and the Engineer succeeded. Otherwise Blue wins, if the Doctor succeeded. If neither happens, nobody wins!',
+          '폭탄범이 대통령과 같은 방이고 기술자가 성공했으면 빨강 승리. 아니라면 의사가 성공했을 때 파랑 승리. 둘 다 아니면 승자 없음!']
+      ]
+    }
+  };
+
+  const G = GAMES[game === 'spy' ? 'spyfall' : game];
+  if (!G) return;
+
+  /* ---------- player ---------- */
+  const isKo = () => document.documentElement.lang === 'ko';
+  const say = (en, ko) => isKo() ? ko : en;
+  let box, i = 0, paused = false, voice = false, timer, started = 0, remaining = 0, done = false, opener, run = 0;
+  const speech = window.speechSynthesis;
+
+  const secondsFor = text => Math.max(7, Math.min(18, text.length * (isKo() ? .13 : .068) + 2));
+  function stopClock() { clearTimeout(timer); run++; if (speech) speech.cancel(); }
+  function startClock(ms) {
+    remaining = ms; started = Date.now();
+    clearTimeout(timer); timer = setTimeout(next, ms);
+  }
+  /* With the voice on, the next scene waits until the sentence has been read out. */
+  function narrate(text) {
+    const id = ++run;
+    clearTimeout(timer);
+    speech.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[“”→≥]/g, ' '));
+    u.lang = isKo() ? 'ko-KR' : 'en-US'; u.rate = .95;
+    u.onend = () => { if (id === run && !paused) startClock(1200); };
+    speech.speak(u);
+    // Safety net for devices with no voice installed.
+    startClock(secondsFor(text) * 2000);
+  }
+
+  function show(n) {
+    stopClock();
+    i = n; done = false; paused = false;
+    const [art, en, ko] = G.scenes[i], text = say(en, ko);
+    box.classList.remove('paused', 'done');
+    box.querySelector('.ht-title').textContent = `${say(G.en, G.ko)} · ${say('How to play', '게임 방법')}`;
+    box.querySelector('.ht-world').innerHTML = art();
+    box.querySelector('.ht-caption').textContent = text;
+    box.querySelector('.ht-count').textContent = `${i + 1} / ${G.scenes.length}`;
+    box.querySelector('.ht-dots').innerHTML = G.scenes.map((_, k) => `<button data-h="go" data-n="${k}" class="${k < i ? 'seen' : k === i ? 'now' : ''}" aria-label="${k + 1}"><i></i></button>`).join('');
+    const ms = secondsFor(text) * 1000;
+    box.style.setProperty('--len', ms + 'ms');
+    labels();
+    voice && speech ? narrate(text) : startClock(ms);
+  }
+  function labels() {
+    const set = (h, t, label) => { const b = box.querySelector(`[data-h="${h}"]`); b.textContent = t; b.setAttribute('aria-label', label); b.title = label; };
+    set('prev', '⏮', say('Back', '이전'));
+    set('pause', done ? '↻' : paused ? '▶' : '⏸', done ? say('Watch again', '다시 보기') : paused ? say('Play', '재생') : say('Pause', '일시정지'));
+    set('next', i === G.scenes.length - 1 ? '✔' : '⏭', i === G.scenes.length - 1 ? say('Finish', '끝') : say('Next', '다음'));
+    set('voice', voice ? '🔊' : '🔇', say('Read aloud', '읽어주기'));
+    set('close', '✕', say('Close', '닫기'));
+    box.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === document.documentElement.lang));
+  }
+  function next() {
+    if (i < G.scenes.length - 1) return show(i + 1);
+    stopClock(); done = true; box.classList.add('done'); labels();
+  }
+  function togglePause() {
+    if (done) return show(0);
+    paused = !paused;
+    box.classList.toggle('paused', paused);
+    if (paused) { remaining = Math.max(500, remaining - (Date.now() - started)); clearTimeout(timer); if (speech) speech.pause(); }
+    else if (voice && speech) show(i);
+    else startClock(remaining);
+    labels();
+  }
+  function open() {
+    if (box) return;
+    opener = document.activeElement;
+    box = document.createElement('div');
+    box.id = 'howto';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.tabIndex = -1;
+    box.innerHTML = `<div class="ht-top"><b class="ht-title"></b><span class="ht-langs"><button data-lang="en">English</button><button data-lang="ko">한국어</button></span>
+      ${speech ? '<button data-h="voice"></button>' : '<button data-h="voice" hidden></button>'}<button data-h="close"></button></div>
+      <div class="ht-dots"></div><div class="ht-screen"><div class="ht-world" aria-hidden="true"></div></div>
+      <p class="ht-caption" aria-live="polite"></p>
+      <div class="ht-controls"><button data-h="prev"></button><button data-h="pause" class="main"></button><button data-h="next"></button><span class="ht-count"></span></div>`;
+    document.body.appendChild(box);
+    document.body.classList.add('ht-lock');
+    show(0);
+    box.focus();
+  }
+  function close() {
+    stopClock();
+    box.remove(); box = null;
+    document.body.classList.remove('ht-lock');
+    opener?.focus?.();
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('.ht-open')) return open();
+    const b = box && e.target.closest('#howto [data-h]');
+    if (!b) return;
+    switch (b.dataset.h) {
+      case 'close': return close();
+      case 'prev': return show(Math.max(0, i - 1));
+      case 'next': return i === G.scenes.length - 1 ? close() : next();
+      case 'go': return show(+b.dataset.n);
+      case 'pause': return togglePause();
+      case 'voice': voice = !voice; return show(i);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (!box) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft') show(Math.max(0, i - 1));
+    else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); togglePause(); }
+  });
+  // Changing language restarts the current scene in the new one.
+  new MutationObserver(() => box && show(i)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+  /* The small button that stays on screen inside a game (hidden where a big one is already showing). */
+  const pill = document.createElement('button');
+  pill.id = 'ht-pill'; pill.type = 'button'; pill.className = 'ht-open';
+  pill.innerHTML = '❓ ' + L('How to play', '게임 방법');
+  document.body.appendChild(pill);
+  document.body.classList.add('has-howto');
+  // Games reset the body classes, so put ours back when they do.
+  new MutationObserver(() => {
+    if (!document.body.classList.contains('has-howto')) document.body.classList.add('has-howto');
+    if (box && !document.body.classList.contains('ht-lock')) document.body.classList.add('ht-lock');
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();

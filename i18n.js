@@ -53,7 +53,7 @@ But can they guess the word?|과연 단어를 맞힐까요?
 The Fake wins!|가짜의 승리!
 Artists win!|화가들 승리!
 Pens up!|펜 내려놓기!
-Put your face in the circle. Drag to move.|원 안에 얼굴을 맞추고 끌어서 옮기세요.
+Put your face in the circle. Drag to move, pinch to resize.|원 안에 얼굴을 맞추세요. 끌어서 옮기고 두 손가락으로 크기를 바꿔요.
 📸 Take photo|📸 사진 찍기
 Your name|이름
 Join game|게임 참가
@@ -211,7 +211,7 @@ Candy Factory|사탕 공장`.split('\n').map(l => l.split('|')));
   }
   function walk() {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n; (n = w.nextNode());) if (!n.parentElement.closest('.sp-person b, .nm, .chips b, .card b, .roster b, #lang, .langpick, script')) swap(n, 'nodeValue');
+    for (let n; (n = w.nextNode());) if (!n.parentElement.closest('.sp-person b, .nm, .chips b, .card b, .roster b, #lang, .langpick, #howto, .ht-open, #facefix, [data-face], script')) swap(n, 'nodeValue');
     document.querySelectorAll('[placeholder]').forEach(e => swap(e, 'placeholder'));
     document.querySelectorAll('[title]').forEach(e => swap(e, 'title'));
   }

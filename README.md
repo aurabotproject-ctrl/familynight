@@ -4,6 +4,9 @@ Mafia, Spyfall, Fake Artist and Two Rooms and a Boom, in English or Korean (pick
 
 A phone-based Mafia party game. The narrator hosts on a computer; players scan a QR code. No server or accounts needed.
 
+## How to play animations
+Open a game and press **Watch how to play** (or the yellow **❓ How to play** button once you are in a room, on the TV or a phone). It follows the English / Korean switch, and 🔇 turns on a read-aloud voice if the device has one. It only plays when someone presses the button. To change the wording, edit `howto.js`.
+
 ## Fake Artist Goes to New York
 3–12 players, one sheet of paper, one pen colour each. Host on the TV, scan to join, take a face photo. Hold the button to see the word; the Fake Artist sees only the category. Each player adds one line, twice round. Vote on phones. A caught Fake can still win by guessing the word. Paste your own `Category: Word` lines in the lobby. Art: see `FAKE-ARTIST-PROMPTS.md` (pictures go in `images/fake/`).
 

@@ -360,31 +360,15 @@ window.Boom = (function () {
   function form(problem = '') {
     key = '';
     app().innerHTML = `<main class="join"><h2>Two Rooms · room ${esc(code)}</h2>${problem ? `<div class="warn">${esc(problem)}</div>` : ''}
-      <p class="note">Put your face in the circle. Drag to move.</p><canvas id="cam" width="240" height="240"></canvas>
+      <p class="note">Put your face in the circle. Drag to move, pinch to resize.</p><canvas id="cam" width="240" height="240"></canvas>
       <input id="zoom" type="range" min="1" max="4" step="0.05" value="1" aria-label="Zoom">
       <label class="btn ghost">📸 Take photo<input id="file" type="file" accept="image/*" capture="user" hidden></label>
       <form id="f"><input id="name" maxlength="14" placeholder="Your name" required value="${esc(me.name)}"><button class="btn big">Join game</button></form></main>`;
-    const $ = id => document.getElementById(id), c = $('cam'), x = c.getContext('2d');
-    let img = null, dx = 0, dy = 0, at = null;
-    const draw = () => {
-      x.clearRect(0, 0, 240, 240);
-      if (!img) return;
-      const s = Math.max(240 / img.width, 240 / img.height) * $('zoom').value, w = img.width * s, h = img.height * s;
-      const mx = (w - 240) / 2, my = (h - 240) / 2;
-      dx = Math.max(-mx, Math.min(mx, dx)); dy = Math.max(-my, Math.min(my, dy));
-      x.drawImage(img, -mx + dx, -my + dy, w, h);
-    };
-    const load = src => { const i = new Image(); i.onload = () => { img = i; dx = dy = 0; draw(); }; i.src = src; };
-    if (me.face) load(me.face);
-    $('file').onchange = e => e.target.files[0] && load(URL.createObjectURL(e.target.files[0]));
-    $('zoom').oninput = draw;
-    c.onpointerdown = e => { at = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); };
-    c.onpointermove = e => { if (!at) return; const k = 240 / c.clientWidth; dx += (e.clientX - at[0]) * k; dy += (e.clientY - at[1]) * k; at = [e.clientX, e.clientY]; draw(); };
-    c.onpointerup = c.onpointercancel = () => at = null;
+    const $ = id => document.getElementById(id), pic = Face.picker($('cam'), $('zoom'), $('file'), me.face);
     $('f').onsubmit = e => {
       e.preventDefault();
-      if (!img) return alert('Take a photo first!');
-      me.name = $('name').value.trim(); me.face = c.toDataURL('image/jpeg', 0.8); store.set('boom-player', me);
+      if (!pic.ready()) return alert('Take a photo first!');
+      me.name = $('name').value.trim(); me.face = pic.save(); store.set('boom-player', me);
       refused = false; UI.stayAwake(); app().innerHTML = '<main><p class="note">Connecting… keep the TV screen open.</p></main>'; connect();
     };
   }
@@ -415,7 +399,7 @@ window.Boom = (function () {
       <div class="bm-buttons"><button class="btn ghost" data-hold="colour">🎨 Show colour only</button><button class="btn big" data-hold="full">👁 Show my card</button></div>`;
   }
   function phone() {
-    if (v.waiting) return `${person(v.me)}<h2>You’re in!</h2><p class="note">Watch the TV and wait for the next round.</p>`;
+    if (v.waiting) return `${person(v.me)}${Face.button}<h2>You’re in!</h2><p class="note">Watch the TV and wait for the next round.</p>`;
     if (v.phase === 'over') {
       const role = v.me.role, won = role && (role === 'gambler' ? v.bet === v.winner : ROLES[role].team === v.winner);
       return `<h2>${v.winner === 'red' ? 'The Red Team wins!' : v.winner === 'blue' ? 'The Blue Team wins!' : 'Nobody wins!'}</h2>${role ? `<p class="note">${won ? '🏆 You won!' : 'You lost this one.'}</p>${roleCard(v.me, role, v.me.flavor)}` : ''}<p class="note">${v.why}</p>`;
@@ -437,6 +421,12 @@ window.Boom = (function () {
     const open = [...document.querySelectorAll('details[open]')].map(d => d.dataset.key);
     app().innerHTML = `<header><span class="brand">TWO ROOMS</span><span class="nm">${esc(v.me.name)}</span></header><main class="join">${html}</main>`;
     open.forEach(k => { const d = document.querySelector(`details[data-key="${k}"]`); if (d) d.open = true; });
+    const fix = app().querySelector('[data-face]');
+    if (!fix) Face.close();   // the round has started
+    else fix.onclick = () => Face.editor(app().querySelector('.sp-person > span'), me.face, face => {
+      me.face = face; store.set('boom-player', me);
+      if (conn && conn.open) conn.send({ type: 'hello', pid: me.pid, name: me.name, face });
+    });
     // Buzz on big moments only, never based on a player's role.
     const moment = v.phase + v.round;
     if (moment !== seen) { seen = moment; if (['round', 'hostage', 'swap', 'over'].includes(v.phase)) navigator.vibrate?.([200, 100, 200]); }

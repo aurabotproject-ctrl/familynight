@@ -169,31 +169,15 @@ window.Fake = (function () {
   }
   function form(problem = '') {
     app().innerHTML = `<main class="join"><h2>Fake Artist · room ${esc(code)}</h2>${problem ? `<div class="warn">${esc(problem)}</div>` : ''}
-      <p class="note">Put your face in the circle. Drag to move.</p><canvas id="cam" width="240" height="240"></canvas>
+      <p class="note">Put your face in the circle. Drag to move, pinch to resize.</p><canvas id="cam" width="240" height="240"></canvas>
       <input id="zoom" type="range" min="1" max="4" step="0.05" value="1" aria-label="Zoom">
       <label class="btn ghost">📸 Take photo<input id="file" type="file" accept="image/*" capture="user" hidden></label>
       <form id="f"><input id="name" maxlength="14" placeholder="Your name" required value="${esc(me.name)}"><button class="btn big">Join game</button></form></main>`;
-    const $ = id => document.getElementById(id), c = $('cam'), x = c.getContext('2d');
-    let img = null, dx = 0, dy = 0, at = null;
-    const draw = () => {
-      x.clearRect(0, 0, 240, 240);
-      if (!img) return;
-      const s = Math.max(240 / img.width, 240 / img.height) * $('zoom').value, w = img.width * s, h = img.height * s;
-      const mx = (w - 240) / 2, my = (h - 240) / 2;
-      dx = Math.max(-mx, Math.min(mx, dx)); dy = Math.max(-my, Math.min(my, dy));
-      x.drawImage(img, -mx + dx, -my + dy, w, h);
-    };
-    const load = src => { const i = new Image(); i.onload = () => { img = i; dx = dy = 0; draw(); }; i.src = src; };
-    if (me.face) load(me.face);
-    $('file').onchange = e => e.target.files[0] && load(URL.createObjectURL(e.target.files[0]));
-    $('zoom').oninput = draw;
-    c.onpointerdown = e => { at = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); };
-    c.onpointermove = e => { if (!at) return; const k = 240 / c.clientWidth; dx += (e.clientX - at[0]) * k; dy += (e.clientY - at[1]) * k; at = [e.clientX, e.clientY]; draw(); };
-    c.onpointerup = c.onpointercancel = () => at = null;
+    const $ = id => document.getElementById(id), pic = Face.picker($('cam'), $('zoom'), $('file'), me.face);
     $('f').onsubmit = e => {
       e.preventDefault();
-      if (!img) return alert('Take a photo first!');
-      me.name = $('name').value.trim(); me.face = c.toDataURL('image/jpeg', 0.8); store.set('fake-player', me);
+      if (!pic.ready()) return alert('Take a photo first!');
+      me.name = $('name').value.trim(); me.face = pic.save(); store.set('fake-player', me);
       refused = false; UI.stayAwake(); app().innerHTML = '<main><p class="note">Connecting… keep the TV screen open.</p></main>'; connect();
     };
   }
@@ -216,7 +200,7 @@ window.Fake = (function () {
   }
   function show() {
     let inner;
-    if (v.waiting) inner = `${person(v.me)}<h2>You’re in!</h2><p class="note">Watch the TV and wait for the next round.</p>`;
+    if (v.waiting) inner = `${person(v.me)}${Face.button}<h2>You’re in!</h2><p class="note">Watch the TV and wait for the next round.</p>`;
     else if (v.phase === 'over') inner = `<h2>${v.fakeWins === v.fake ? '🏆 You won!' : 'You lost this one.'}</h2><p class="note">${esc(v.why)} The word was <b>${esc(v.word)}</b>.</p>`;
     else {
       inner = `${person(v.me)}<p class="note">Category: <b>${esc(v.cat)}</b></p><div id="secret" hidden><h1>${v.fake ? '🤫 You are the Fake Artist' : esc(v.word)}</h1></div><button class="btn ghost" id="hold">👁 Hold to see your word</button>`;
@@ -225,6 +209,12 @@ window.Fake = (function () {
       if (v.phase === 'guess') inner += v.fake && !v.guess ? '<form id="g"><input id="word" maxlength="30" placeholder="What was the word?" required><button class="btn big">Guess</button></form>' : '<h2>Watch the TV</h2>';
     }
     app().innerHTML = `<header><span class="brand">FAKE ARTIST</span><span>${esc(v.me.name)}</span></header><main class="join">${inner}</main>`;
+    const fix = app().querySelector('[data-face]');
+    if (!fix) Face.close();   // the round has started
+    else fix.onclick = () => Face.editor(app().querySelector('.sp-person > span'), me.face, face => {
+      me.face = face; store.set('fake-player', me);
+      if (conn && conn.open) conn.send({ type: 'hello', pid: me.pid, name: me.name, face });
+    });
     const $ = id => document.getElementById(id), b = $('hold');
     if (b) {
       b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); $('secret').hidden = false; };

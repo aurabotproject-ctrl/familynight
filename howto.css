@@ -1,0 +1,109 @@
+/* How to play: the buttons */
+html:not([lang=ko]) .ht-ko,html[lang=ko] .ht-en{display:none}
+#ht-pill{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:19;padding:8px 14px;border-radius:999px;border:2px solid var(--edge);background:var(--gold);color:var(--edge);font:400 1rem var(--font);box-shadow:0 4px 0 var(--edge);cursor:pointer}
+body:has(.ht-inline) #ht-pill{display:none}
+body.has-howto main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.btn.ht-inline{background:var(--gold);color:var(--edge);text-shadow:none}
+body.ht-lock{overflow:hidden}
+
+/* The player */
+#howto{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#5b2d91,#160b2e 70%);text-align:center;outline:0}
+#howto button{font:400 1rem var(--font);color:#fff;background:var(--panel);border:3px solid var(--edge);border-radius:14px;cursor:pointer}
+.ht-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:100%;max-width:1000px}
+.ht-title{flex:1;min-width:11em;text-align:left;color:var(--gold);font-size:1.2rem}
+.ht-langs{display:flex;gap:4px}
+#howto .ht-top button{padding:6px 10px}
+#howto .ht-langs button.on{background:var(--gold);color:var(--edge)}
+.ht-dots{display:flex;gap:4px;width:100%;max-width:1000px}
+#howto .ht-dots button{flex:1;height:18px;padding:5px 0;background:none;border:0;border-radius:0}
+.ht-dots i{display:block;height:8px;border-radius:9px;background:#fff3;overflow:hidden}
+.ht-dots .seen i{background:var(--gold)}
+.ht-dots .now i{background:linear-gradient(var(--gold),var(--gold)) left/0 100% no-repeat #fff3;animation:ht-fill var(--len) linear forwards}
+.ht-screen{flex:1;min-height:0;width:100%;max-width:1000px;container-type:size;display:grid;place-items:center}
+.ht-world{position:relative;font-size:min(1cqw,1.3cqh);width:100em;height:76em;flex:none}
+.ht-caption{width:100%;max-width:900px;min-height:4.6em;max-height:34vh;overflow:auto;background:#0c0520cc;border:3px solid var(--edge);border-radius:18px;padding:10px 14px;font-size:clamp(1rem,2.6vh,1.7rem);line-height:1.45}
+html[lang=ko] .ht-caption{word-break:keep-all}
+.ht-controls{display:flex;gap:12px;align-items:center;justify-content:center;width:100%;position:relative}
+#howto .ht-controls button{width:64px;height:50px;font-size:1.4rem}
+#howto .ht-controls button.main{width:90px;background:var(--pink)}
+.ht-count{position:absolute;right:4px;color:var(--muted);font-size:.9rem}
+
+/* Pieces on the board */
+.ht-a{position:absolute;display:flex;flex-direction:column;align-items:center;animation-delay:var(--d);animation-fill-mode:both}
+.ht-a.pop{animation-name:ht-pop;animation-duration:.6s;animation-timing-function:cubic-bezier(.2,1.5,.4,1)}
+.ht-a.rise{animation:ht-rise .7s var(--d) both}
+.ht-a.fade{animation:ht-fade .6s var(--d) both}
+.ht-a.stamp{animation:stamp .6s var(--d) both}
+.ht-a.flip{animation:ht-flip .7s var(--d) both}
+.ht-a.drop{animation:ht-drop .8s var(--d) both}
+.ht-a.float{animation:ht-fade .5s var(--d) both,float 3s var(--d) ease-in-out infinite}
+.ht-a.nudge{animation:ht-fade .4s var(--d) both,ht-nudge 1s var(--d) ease-in-out infinite}
+.ht-a.shake{animation:ht-fade .4s var(--d) both,shake .9s calc(var(--d) + 1s) 3}
+.ht-a.sweep{animation:ht-fade .4s var(--d) both,ht-sweep 2.4s var(--d) ease-in-out infinite}
+.ht-a.press{animation:ht-press 3.2s 1s ease-in-out infinite}
+.ht-a.flash{animation:ht-flash .7s var(--d) both;pointer-events:none}
+.ht-a.slide-r{animation:ht-slide-r .9s var(--d) both}
+.ht-a.slide-l{animation:ht-slide-l .9s var(--d) both}
+.ht-card{display:block;width:100%;height:auto;border-radius:2.2em;border:.5em solid var(--edge);box-shadow:0 1em 2em #0008}
+.ht-half{display:block;width:100%;aspect-ratio:4/3;background-size:100% 200%;border-radius:2em;border:.5em solid var(--edge)}
+.ht-emo{display:block;font-style:normal;line-height:1.15}
+/* em sizes below are relative to the board unit, so text sets its size on the inner box */
+.ht-tag{width:100%;font-size:3.5em;line-height:1.25;background:var(--panel);border:.15em solid var(--edge);border-radius:.6em;padding:.25em .4em;box-shadow:0 .15em 0 var(--edge)}
+.ht-tag.red{background:#b01a45}.ht-tag.blue{background:#1657b8}.ht-tag.green{background:#0c7d70}.ht-tag.gold{background:var(--gold);color:var(--edge)}
+.ht-tag.bubble{background:#fff;color:var(--edge);border-radius:1.2em 1.2em 1.2em .1em}
+.ht-big{font-size:9em;line-height:1.1;white-space:nowrap;text-shadow:.06em .06em 0 var(--edge)}
+.ht-phone{width:100%;min-height:52em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5em;padding:2em 1.5em;background:#160b2e;border:1em solid #05020d;border-radius:4em;box-shadow:0 1em 2em #000a,0 0 0 .3em #fff5}
+.ht-phone b{display:block;font-size:2.8em;line-height:1.2}
+.ht-a>.ht-phone:has(>.ht-inner){min-height:28em;padding:.5em}
+.ht-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:24em;flex:1;border-radius:2em}
+.ht-tv{width:100%;display:flex;flex-direction:column;align-items:center;gap:2em;padding:3em;background:var(--panel);border:1.2em solid #05020d;border-radius:2.5em;box-shadow:0 0 0 .3em #fff5}
+.ht-tv b{font-size:4em}
+.ht-tv .ht-qr{width:56%}
+.ht-qr{display:block;width:100%;border:.8em solid #fff;border-radius:1em}
+.ht-scan{position:relative;display:block;width:80%}
+.ht-scan i{position:absolute;left:0;right:0;height:.6em;background:var(--green);box-shadow:0 0 1.5em var(--green);animation:ht-line 1.6s ease-in-out infinite alternate}
+.ht-btn{font-size:2.8em;width:92%;background:var(--pink);border:.15em solid var(--edge);border-radius:.6em;padding:.25em}
+.ht-input{font-size:2.8em;width:92%;background:#fff;color:#111;border-radius:.5em;padding:.25em}
+.ht-type{overflow:hidden;white-space:nowrap;animation:ht-type 1.4s 2s steps(8) both}
+.ht-row{font-size:2.7em;width:96%;background:var(--panel);border:.15em solid var(--edge);border-radius:.5em;padding:.2em}
+.ht-pick{animation:ht-pick .5s 1.8s both}
+.ht-face{font-size:13em;line-height:1;border:.05em dashed var(--gold);border-radius:50%;padding:.05em}
+.ht-flash{width:100%;height:56em;border-radius:4em;background:#fff;opacity:0}
+.ht-peek{position:relative;width:100%;height:33em}
+.ht-peek>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em}
+.ht-cover{font-size:14em;animation:ht-cover 3.2s 1s infinite}
+.ht-secret{opacity:0;animation:ht-secret 3.2s 1s infinite}
+.ht-secret .ht-card{width:auto;height:100%}
+.ht-press{animation:ht-btn 3.2s 1s infinite}
+.ht-who{position:relative;display:block;width:100%;overflow:hidden;border-radius:2em}
+.ht-who i{position:absolute;inset:0;background-size:400% 200%}
+/* The art sheets have solid holes, so the face sits on top. */
+.ht-who em{position:absolute;z-index:1;left:50%;transform:translate(-50%,-50%);font-style:normal;line-height:1;white-space:nowrap}
+.ht-paper{width:100%;background:#fffdf4;border-radius:2em;border:.6em solid var(--edge);box-shadow:0 1em 2em #0008;transform:rotate(-1deg)}
+.ht-paper path{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;animation:ht-draw .9s ease-in-out both}
+
+#howto.paused *{animation-play-state:paused!important}
+#howto.done .ht-dots i{background:var(--gold)}
+
+@keyframes ht-fill{to{background-size:100% 100%}}
+@keyframes ht-pop{from{opacity:0;transform:scale(.3)}}
+@keyframes ht-rise{from{opacity:0;transform:translateY(20em)}}
+@keyframes ht-fade{from{opacity:0}}
+@keyframes ht-flip{from{opacity:0;transform:perspective(900px) rotateY(90deg)}}
+@keyframes ht-drop{from{opacity:0;transform:translateY(-18em)}70%{transform:translateY(1.5em)}}
+@keyframes ht-nudge{50%{transform:translateX(3em)}}
+@keyframes ht-sweep{50%{transform:translate(9em,-6em) rotate(20deg)}}
+@keyframes ht-press{0%,15%,85%,100%{transform:translate(2em,3em)}30%,70%{transform:none}}
+@keyframes ht-cover{0%,25%,75%,100%{opacity:1}32%,68%{opacity:0}}
+@keyframes ht-secret{0%,25%,75%,100%{opacity:0}32%,68%{opacity:1}}
+@keyframes ht-btn{0%,25%,75%,100%{filter:none;transform:none}32%,68%{filter:brightness(1.4);transform:scale(.93)}}
+@keyframes ht-flash{0%,100%{opacity:0}30%{opacity:1}}
+@keyframes ht-line{from{top:0}to{top:100%}}
+@keyframes ht-type{from{width:0}}
+@keyframes ht-pick{to{background:var(--gold);color:var(--edge);transform:scale(1.08)}}
+@keyframes ht-slide-r{from{opacity:0;transform:translateX(-20em) rotate(-20deg)}}
+@keyframes ht-slide-l{from{opacity:0;transform:translateX(20em) rotate(20deg)}}
+@keyframes ht-draw{from{stroke-dashoffset:1;opacity:0}5%{opacity:1}to{stroke-dashoffset:0}}
+@media (orientation:portrait){.ht-tag{font-size:4em;padding:.2em .25em}.ht-phone b,.ht-row,.ht-btn,.ht-input{font-size:3.4em}}
+/* Someone who asked their device for less motion still sees every picture, just without movement. */
+@media (prefers-reduced-motion:reduce){.ht-secret{opacity:1}.ht-cover{opacity:0}.ht-dots .now i{background:var(--gold)}}

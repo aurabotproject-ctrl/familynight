@@ -1,0 +1,10 @@
+#cam{cursor:grab}
+#facefix{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#5b2d91,#160b2e 70%);text-align:center;overflow:auto}
+#facefix h2{font-size:1.5rem}
+.ff-stage{display:flex;justify-content:center;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ff-stage *{pointer-events:none}
+/* The same character, just bigger. */
+#facefix .ff-stage>*{width:min(84vw,40vh);height:auto;flex:none}
+#facefix input[type=range]{width:min(84vw,360px)}
+.ff-buttons{display:flex;gap:10px;width:100%;max-width:420px}
+.ff-buttons .btn{flex:1;font-size:1.2rem}
