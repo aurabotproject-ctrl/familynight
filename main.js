@@ -38,6 +38,16 @@
     const r = document.getElementById('resume'); if (r) r.onclick = () => Boom.host(true);
     return wire();
   }
+  if (game === 'poker') {
+    document.title = 'Texas Hold’em';
+    if (room) return Poker.join(room);
+    app().innerHTML = `<main class="home enter"><div id="art" class="spy-art"></div><h1 class="title">TEXAS<br><span>HOLD’EM</span></h1><p class="note">Best poker face wins. 2–10 players.</p>
+      <button class="btn big" id="host">🃏 Host a game</button>${howto}${Poker.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+    Poker.landing(() => document.getElementById('art'));
+    document.getElementById('host').onclick = () => { UI.stayAwake(); Poker.host(false); };
+    const r = document.getElementById('resume'); if (r) r.onclick = () => Poker.host(true);
+    return wire();
+  }
   if (game === 'mafia') {
     app().innerHTML = '<main class="splash"><p class="loading-text">Loading the town…</p><div class="bar"><i></i></div></main>';
     await Promise.race([Art.preload(), new Promise(r => setTimeout(r, 6000))]);
@@ -53,5 +63,6 @@
     <a class="game" href="?game=mafia"><img src="images/logo.jpg" alt=""><h2>Mafia</h2><p>Secret roles · 4+ players</p></a>
     <a class="game" href="?game=spyfall"><em>🕵️</em><img class="spy-art" src="images/spy/landing.jpg" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"><h2>Spyfall</h2><p>Find the spy · 3–12 players</p></a>
     <a class="game" href="?game=fake"><i class="tile fa-landing"></i><h2>Fake Artist</h2><p>Draw and bluff · 3–12 players</p></a>
-    <a class="game" href="?game=boom"><i class="tile boom-tile"></i><h2>Two Rooms and a Boom</h2><p>Two teams, two rooms · 6–20 players</p></a></div></main>`;
+    <a class="game" href="?game=boom"><i class="tile boom-tile"></i><h2>Two Rooms and a Boom</h2><p>Two teams, two rooms · 6–20 players</p></a>
+    <a class="game" href="?game=poker"><i class="tile poker-tile"></i><h2>Texas Hold’em</h2><p>Chips and bluffs · 2–10 players</p></a></div></main>`;
 })();

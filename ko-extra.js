@@ -1,5 +1,12 @@
 /* Korean text for Two Rooms and a Boom and Mafia. English on the left, Korean on the right. */
 window.KO_EXTRA = Object.fromEntries(`Two Rooms and a Boom|투 룸 앤 붐
+Texas Hold’em|텍사스 홀덤
+TEXAS HOLD’EM|텍사스 홀덤
+TEXAS|텍사스
+HOLD’EM|홀덤
+Chips and bluffs · 2–10 players|칩과 눈치 싸움 · 2–10명
+Best poker face wins. 2–10 players.|최고의 포커페이스가 이겨요. 2–10명.
+🃏 Host a game|🃏 방 만들기
 Two teams, two rooms · 6–20 players|두 팀, 두 방 · 6–20명
 TWO ROOMS|투 룸
 AND A BOOM|앤 붐
@@ -310,6 +317,7 @@ a lipstick kiss on the window|창문의 립스틱 자국`.split('\n').map(l => l
 (function () {
   const K = s => window.KO_EXTRA[s] || s;
   window.KO_RULES = [
+    [/^Poker · room (\w+)$/, m => `포커 · 방 ${m[1]}`],
     [/^Room ([AB])$/, m => `${m[1]}방`],
     [/^Round (\d+) of (\d+)$/, m => `${m[2]}라운드 중 ${m[1]}라운드`],
     [/^Round (\d+)$/, m => `${m[1]}라운드`],

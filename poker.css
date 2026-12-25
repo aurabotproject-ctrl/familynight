@@ -1,0 +1,137 @@
+/* Texas Hold'em */
+.host.poker{background:linear-gradient(#160b2e40,#160b2e80) fixed,var(--pk-room,url(images/bg-host.jpg)) center/cover fixed var(--bg)}
+.host.poker main{max-width:1800px;padding:6px 10px 20px;gap:8px}
+.host.poker header{flex-wrap:wrap}
+.host.poker .lobby{max-width:1200px}
+
+/* cards: size everything from --w */
+.pk-c{--w:44px;position:relative;display:inline-block;flex:none;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.13);background:#fffdf6;color:#171233;border:2px solid var(--edge);box-shadow:0 3px 6px #0007;font-family:system-ui,sans-serif;font-style:normal;text-align:left;overflow:hidden}
+.pk-c i{position:absolute;left:7%;top:3%;font-style:normal;font-weight:800;font-size:calc(var(--w)*.42);line-height:1;text-align:center;letter-spacing:-.06em}
+.pk-c u{display:block;text-decoration:none;font-size:.82em}
+.pk-c em{position:absolute;right:6%;bottom:2%;font-style:normal;font-size:calc(var(--w)*.64);line-height:1}
+.pk-c.r{color:#d4143c}
+.pk-c.back{background:repeating-linear-gradient(45deg,#ff3d6e 0 5px,#7b2cbf 5px 10px) center/cover;border-color:#fff}
+.pk-c.slot{background:#0002;border:2px dashed #fff4;box-shadow:none}
+.pk-c.glow{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold)}
+.pk-c.dim{filter:brightness(.55)}
+.pk-c.flip{animation:pk-flip .6s both}
+
+/* chips */
+.pk-chips{--c:26px;display:inline-flex;gap:2px;align-items:flex-end}
+.pk-stack{display:flex;flex-direction:column-reverse}
+.pk-stack i{display:block;width:var(--c);height:calc(var(--c)*.42);margin-top:calc(var(--c)*-.14);border-radius:50%;border:2px dashed #fff;background:#888;box-shadow:0 calc(var(--c)*.12) 0 #0009}
+.pk-stack .d1{background:#e9e9f2;border-color:#7b7b9a}.pk-stack .d5{background:#d4143c}.pk-stack .d10{background:#1d6fe0}.pk-stack .d25{background:#1a9e55}.pk-stack .d100{background:#14121f}.pk-stack .d500{background:#7b2cbf;border-color:var(--gold)}
+
+/* the TV table: all sizes are in cqw, so it fits any screen */
+.pk-wrap{width:min(100%,calc((100vh - 215px)*1.75));min-width:min(100%,640px);container-type:inline-size}
+.pk-table{position:relative;width:100%;height:57cqw}
+.pk-felt{position:absolute;inset:11% 8%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#1fae7a,#0c6b50 70%,#084a39);border:1.6cqw solid #6a3515;box-shadow:0 0 0 .35cqw var(--gold),0 1.6cqw 3cqw #000a,inset 0 0 4cqw #0008;display:grid;place-items:center}
+.pk-emblem{width:30%;max-height:70%;object-fit:contain;opacity:.18}
+.pk-table .pk-street,.pk-table .pk-board,.pk-table .pk-pot,.pk-table .pk-result,.pk-table .pk-middle{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center}
+.pk-table .pk-street{top:35%;font-size:1.4cqw;color:#d8fff0}
+.pk-table .pk-board{top:40%;display:flex;gap:.6cqw}
+.pk-table .pk-board .pk-c{--w:5cqw}
+.pk-table .pk-pot{top:53.5%;background:#0009;border-radius:99px;padding:.2cqw 1.4cqw;font-size:2cqw}
+.pk-table .pk-pot b{color:var(--gold)}
+.pk-table .pk-middle{top:60%}
+.pk-table .pk-result{top:53%;background:#0c0520f0;border:.3cqw solid var(--gold);border-radius:1.4cqw;padding:.4cqw 1.4cqw;font-size:1.7cqw;z-index:6;animation:stamp .5s both;animation-name:pk-pop}
+.pk-result b{color:var(--gold)}.pk-result small{color:var(--muted)}
+.pk-table .pk-chips{--c:2.4cqw}
+.pk-seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:13cqw;z-index:2}
+.pk-fig{position:relative}
+.pk-seat .sf{width:8.2cqw;border-radius:1cqw;border:.25cqw solid transparent}
+.pk-seat .sf.stand em{font-size:2.4cqw}
+.pk-hole{position:absolute;right:-3.2cqw;bottom:-.6cqw;display:flex}
+.pk-hole .pk-c{--w:2.8cqw}
+.pk-hole .pk-c+.pk-c{margin-left:-.9cqw;transform:rotate(10deg)}
+.pk-hole.up{right:-5.6cqw;bottom:-1cqw}.pk-hole.up .pk-c{--w:3.8cqw}.pk-hole.up .pk-c+.pk-c{margin-left:-.5cqw}
+.pk-hole.dealt .pk-c{animation:pk-deal .5s both}.pk-hole.dealt .pk-c+.pk-c{animation-delay:.25s}
+.pk-plate{position:relative;margin-top:-.4cqw;min-width:9cqw;max-width:13cqw;background:#0c0520f2;border:.2cqw solid #fff5;border-radius:.9cqw;padding:.1cqw .7cqw;display:flex;flex-direction:column;align-items:center;line-height:1.25;font-size:1.55cqw;z-index:3}
+.pk-plate>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-plate>span{color:var(--gold)}
+.pk-plate .pk-handname{color:var(--green);font-size:1.3cqw;white-space:nowrap}
+.pk-badges{display:flex;gap:4px;justify-content:center}
+.pk-plate .pk-badges{position:absolute;left:-1.6cqw;top:-1.2cqw;flex-direction:column}
+.pk-btn{display:grid;place-items:center;min-width:24px;height:24px;padding:0 3px;border-radius:99px;background:var(--blue);color:var(--edge);font:700 .8rem system-ui,sans-serif;border:2px solid var(--edge)}
+.pk-btn.d{background:#fff}
+.pk-table .pk-btn{min-width:1.8cqw;height:1.8cqw;font-size:.85cqw}
+.pk-say{position:absolute;top:-1cqw;z-index:5;white-space:nowrap;background:#fff;color:var(--edge);border:.18cqw solid var(--edge);border-radius:99px;padding:0 .8cqw;font-size:1.45cqw;animation:pk-pop .3s both}
+.pk-say.raise,.pk-say.bet{background:var(--gold)}.pk-say.allin{background:var(--pink);color:#fff}.pk-say.fold{background:#8c86a8}.pk-say.call{background:var(--green)}
+.pk-seat.turn .pk-plate{border-color:var(--gold);animation:ring 1s infinite}
+.pk-seat.turn .sf{border-color:var(--gold);animation:float 1.2s ease-in-out infinite}
+.pk-seat.folded .sf,.pk-seat.out .sf{filter:grayscale(1) brightness(.55)}
+.pk-seat.won{z-index:4}.pk-seat.won .sf{border-color:var(--gold);box-shadow:0 0 2.4cqw var(--gold);animation:wiggle .7s infinite}
+.pk-seat.won .pk-say{background:var(--gold);font-size:1.7cqw}
+.pk-bet{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;font-size:1.6cqw;z-index:3}
+.pk-bet>b{background:#000b;border-radius:99px;padding:0 .7cqw;color:var(--gold);margin-top:.3cqw}
+.pk-fly{position:absolute;transform:translate(-50%,-50%);z-index:7;pointer-events:none;animation:pk-fly .65s ease-in both}
+.pk-actions{display:flex;gap:12px;width:100%;max-width:620px;justify-content:center;align-items:stretch}
+.pk-actions .btn{flex:1;font-size:1.3rem}
+
+/* lobby, endings */
+.pk-scene{display:block;width:100%;max-width:520px;aspect-ratio:4/3;border-radius:16px;background-size:100% 200%;font-style:normal}
+.pk-scene.stand{display:grid;place-items:center;aspect-ratio:3/1;font-size:3.5rem;background:linear-gradient(135deg,#0c6b50,#7b2cbf)}
+.pk-dealer{width:110px;align-self:center}
+.poker .sp-person:disabled{color:inherit}
+.poker .panel .sf,.poker .pk-standings .sf{width:90px}
+.poker .panel .sp-people small{max-width:110px}
+.pk-standings{list-style:none;display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.pk-standings li{display:flex;flex-direction:column;align-items:center;background:var(--panel);border:4px solid var(--edge);border-radius:18px;padding:10px}
+.pk-mini{list-style:none;width:100%}.pk-mini li{display:flex;justify-content:space-between;padding:6px 10px;border-bottom:1px solid #fff2}
+.pk-guide{display:flex;gap:10px;width:100%;max-width:420px}.pk-guide .btn{flex:1;font-size:1.1rem}
+
+/* phones */
+.phone.poker main{gap:10px;padding-bottom:90px}
+.pk-me{display:flex;gap:12px;align-items:center;justify-content:center;width:100%}
+.pk-me .sf{width:64px;border-radius:12px}.pk-me .sf.stand em{font-size:1.4rem}
+.pk-me>div:last-child{display:flex;flex-wrap:wrap;gap:4px 14px;text-align:left}
+.pk-me b{color:var(--gold)}.pk-me .pk-badges b{color:var(--edge)}
+.phone .pk-board{display:flex;gap:6px;justify-content:center;background:#0c6b50;border:4px solid #6a3515;border-radius:18px;padding:8px;width:100%}
+.phone .pk-board .pk-c{--w:min(15vw,56px)}
+.pk-mine{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+.pk-two{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:4px 20px}
+.pk-two>span{display:flex;gap:10px;justify-content:center}
+.pk-two .pk-c{--w:min(26vw,108px)}
+.pk-mine .open,.pk-mine.open .closed{display:none}
+.pk-mine.open .pk-two>.open{display:flex}.pk-mine.open .pk-best.open{display:block}
+.pk-mine.folded .pk-two{opacity:.45}
+.pk-turn{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pk-turn h2{animation:wiggle 1.4s ease-in-out infinite}
+.pk-raise{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--panel);border:4px solid var(--edge);border-radius:20px;padding:10px}
+.pk-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+.pk-quick button,.pk-slide button{font:inherit;color:#fff;background:#160b2e;border:3px solid var(--edge);border-radius:12px;padding:8px 2px;cursor:pointer}
+.pk-slide{display:flex;gap:10px;align-items:center;width:100%}.pk-slide input{flex:1;min-width:0;width:auto!important;padding:0!important;border:0!important;accent-color:var(--gold)}
+.pk-slide button{width:44px;font-size:1.4rem;flex:none}
+#pk-pile{min-height:28px}
+.btn.pk-fold{background:#5b5b6e}.btn.pk-call{background:#1a9e55}
+
+/* In a hand, phones keep the bottom of the screen clear for betting: the language switch moves up into the header. */
+.phone.poker.ingame #ht-pill{display:none}
+.phone.poker.ingame #lang{top:8px;bottom:auto;right:auto;left:50%;transform:translateX(-50%);padding:4px 10px;font-size:.85rem}
+.phone.poker.ingame main{padding-bottom:24px}
+.phone.poker .pk-turn~*{margin-top:4px}
+.pk-guide+.ht-open{max-width:420px;font-size:1.1rem}
+
+/* the guide */
+#pk-help{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#5b2d91,#160b2e 70%)}
+.pk-help-top{display:flex;gap:8px;width:100%;max-width:640px}
+.pk-help-top button{flex:1;font:400 1.1rem var(--font);color:#fff;background:var(--panel);border:3px solid var(--edge);border-radius:14px;padding:8px;cursor:pointer}
+.pk-help-top button.on{background:var(--gold);color:var(--edge)}.pk-help-top button:last-child{flex:0 0 56px}
+.pk-help-body{overflow:auto;width:100%;max-width:640px;display:flex;flex-direction:column;gap:10px;padding-bottom:60px}
+.pk-help-body>*{flex:none}
+.pk-help-body ol:not(.pk-ranks){padding-left:1.4em}.pk-help-body dt{color:var(--gold);margin-top:6px}
+.pk-ranks{list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:8px}
+.pk-ranks li{counter-increment:r;background:var(--panel);border:3px solid var(--edge);border-radius:16px;padding:8px 10px;text-align:center}
+.pk-ranks li.mine{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.pk-ranks h3::before{content:counter(r) ". "}.pk-ranks small{color:var(--green)}
+.pk-ex{display:flex;gap:5px;justify-content:center;margin:4px 0}.pk-ex .pk-c{--w:40px}
+
+@keyframes pk-flip{from{transform:rotateY(90deg) scale(1.3)}}
+@keyframes pk-deal{from{opacity:0;transform:translateY(-6cqw) rotate(-180deg)}}
+@keyframes pk-pop{from{opacity:0;scale:.5}}
+@keyframes pk-fly{from{left:var(--x0);top:var(--y0)}to{left:var(--x1);top:var(--y1);opacity:.6}}
+/* menu tile */
+.poker-tile{background:url(images/poker/moments.jpg) top/100% 200%}
+/* all-in picture inside the title card */
+.flash .pk-scene{position:relative;width:min(80vw,64vh);max-width:none;margin-top:1vh;border:4px solid var(--edge)}
+.flash:has(.pk-scene) h1{font-size:min(11vw,13vh)}

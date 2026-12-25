@@ -1,6 +1,6 @@
 # Family Game Night
 
-Mafia, Spyfall, Fake Artist and Two Rooms and a Boom, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
+Mafia, Spyfall, Fake Artist, Two Rooms and a Boom and Texas Hold’em, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
 
 A phone-based Mafia party game. The narrator hosts on a computer; players scan a QR code. No server or accounts needed.
 
@@ -23,6 +23,19 @@ Open a game and press **Watch how to play** (or the yellow **❓ How to play** b
 With playing cards, the TV shows which cards to pull. With fewer than 6 phones joined, it runs as a timer and cheat sheet, and you set the head count yourself. **Print role cards** prints a paper set.
 
 Based on the game by Alan Gerding and Sean McCoy (Tuesday Knight Games). This is an unofficial version for home play. The art is in `images/boom/`; `BOOM-PROMPTS.md` has the prompts if you want to replace any.
+
+## Texas Hold’em
+2–10 players. The TV is the table and the dealer; each phone is a player’s hand. **Play chips only.**
+
+1. Host on the TV. Players scan, take a face photo and join.
+2. Choose starting chips, blinds, how often the blinds double, a turn timer and whether players can buy back in.
+3. **Deal the cards.** Phones: hold your cards to peek (or tap **Keep cards face up**). On your turn, Fold, Check, Call, Bet, Raise or All in.
+4. After a hand, press **Next hand** on the TV or on any player’s phone. Winners of a folded pot can choose to show their cards.
+5. **Finish and crown a winner** shows the standings.
+
+**🏆 Hands** and **📜 Rules** are on every phone and on the TV, at any time. A late joiner is dealt in on the next hand. If a phone drops, rejoin with the same name to get the same seat, chips and cards; the TV can also check or fold for that player under **Phone not working?**
+
+Pictures go in `images/poker/`; see `POKER-PROMPTS.md`. The game plays fine without them, using simple placeholders. To check the rules code: the hand ranking, betting and side pots are all in `poker-engine.js`.
 
 ## Put it on GitHub Pages
 1. On github.com create a new **public** repository, for example `mafia-night`.

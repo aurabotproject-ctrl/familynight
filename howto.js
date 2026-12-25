@@ -24,12 +24,17 @@
   const SHEETS = {
     spy: { url: 'images/spy/bodies.jpg', ratio: '1/1.33', y: [37, 32, 36, 34, 32, 35, 32, 31], size: 46 },
     fake: { url: 'images/fake/bodies.png', ratio: '3/4', y: [39, 39, 39, 40, 38, 39, 38, 39], size: 47 },
-    boom: { url: 'images/boom/roles.webp', ratio: '3/4', y: [36, 36, 36, 36, 36, 36, 36, 36], size: 47 }
+    boom: { url: 'images/boom/roles.webp', ratio: '3/4', y: [36, 36, 36, 36, 36, 36, 36, 36], size: 47 },
+    poker: { url: 'images/poker/lobby.webp', ratio: '3/4', y: [42, 44, 43, 43, 36, 37, 38, 39], size: 48 }
   };
   function who(kind, i, x, y, w, d = 0, cls = 'pop', face = FACES[i]) {
     const s = SHEETS[kind];
     return at(x, y, w, `<span class="ht-who" style="aspect-ratio:${s.ratio}"><em style="top:${s.y[i]}%;width:${s.size}%;height:auto;font-size:${w * s.size / 100 * .92}em">${face}</em><i style="background-image:url(${s.url});background-position:${(i % 4) * 100 / 3}% ${i < 4 ? 0 : 100}%"></i></span>`, cls, d);
   }
+
+  /* Little playing cards for the poker pictures: 'As Kh', '?' is face down. */
+  const hand = (cards, x, y, w, d = 0, cls = 'pop') => at(x, y, w, `<span class="ht-hand">${cards.split(' ').map(c => c === '?' ? '<i class="bk"></i>' : `<i class="${'hd'.includes(c[1]) ? 'r' : ''}">${c[0] === 'T' ? '10' : c[0]}<u>${{ s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]]}</u></i>`).join('')}</span>`, cls, d);
+  const ranks = (list, from) => list.map(([en, ko, cards], i) => tag(`${from + i}. ` + L(en, ko), 3, 3 + i * 14.5, 44, i * .5, i ? '' : 'gold') + hand(cards, 50, 2 + i * 14.5, 47, i * .5 + .2)).join('');
 
   const scanScene = url => tv(6, 6, 52, `<b>${L('Scan to join', 'QR을 찍고 참가')}</b>${qr()}`) +
     phone(68, 12, 24, `<span class="ht-scan">${qr()}<i></i></span><b>${url}</b>`, .5) + emo('👉', 56, 34, 11, 1, 'nudge');
@@ -46,7 +51,7 @@
   const paper = (n, x = 14, y = 4, w = 72, stagger = 1) => at(x, y, w, `<svg class="ht-paper" viewBox="0 0 100 66">${STROKES.slice(0, n).map(([c, p], i) =>
     `<path d="${p}" stroke="${c}" pathLength="1" style="animation-delay:${(.4 + i * stagger).toFixed(2)}s"/>`).join('')}</svg>`, 'fade');
 
-  /* ---------- the four games ---------- */
+  /* ---------- the games ---------- */
   const GAMES = {
     mafia: {
       en: 'Mafia', ko: '마피아', scenes: [
@@ -189,6 +194,43 @@
         [() => half('boom/endings.jpg', 0, 4, 4, 44) + half('boom/endings.jpg', 1, 52, 4, 44, 1.2) + tag(L('Same room + Engineer done: KABOOM, Red wins', '같은 방 + 기술자 성공: 쾅! 빨강 승리'), 4, 40, 44, .6, 'red') + tag(L('No boom + Doctor done: Blue wins', '폭발 없음 + 의사 성공: 파랑 승리'), 52, 40, 44, 1.8, 'blue') + tag(L('Both fail: nobody wins', '둘 다 실패: 승자 없음'), 26, 62, 48, 2.6),
           'Red wins if the Bomber is with the President and the Engineer succeeded. Otherwise Blue wins, if the Doctor succeeded. If neither happens, nobody wins!',
           '폭탄범이 대통령과 같은 방이고 기술자가 성공했으면 빨강 승리. 아니라면 의사가 성공했을 때 파랑 승리. 둘 다 아니면 승자 없음!']
+      ]
+    },
+    poker: {
+      en: 'Texas Hold’em', ko: '텍사스 홀덤', scenes: [
+        [() => half('poker/moments.jpg', 0, 10, 2, 80) + tag(L('Play chips only', '게임용 칩만 써요'), 30, 66, 40, 1, 'gold'),
+          'Win chips! Have the best five cards at the end, or make everyone else give up.',
+          '칩을 따세요! 마지막에 가장 좋은 카드 5장을 갖거나, 다른 사람을 모두 포기시키면 이겨요.'],
+        [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('2–10 players', '2–10명'), 12, 62, 40, 1.4, 'gold'),
+          '2 to 10 players. The TV is the table. Scan the code, put your face on a character and join. Your phone holds your cards and chips.',
+          '2명에서 10명까지. TV가 포커 테이블이에요. QR 코드를 찍고 캐릭터에 내 얼굴을 넣고 참가하세요. 휴대폰에 내 카드와 칩이 있어요.'],
+        [() => holdPhone(36, `<span class="ht-hand"><i>A<u>♠</u></i><i>K<u>♠</u></i></span><b>${L('Ace and King', '에이스와 킹')}</b>`) + emo('🤫', 10, 24, 18, .8) + emo('🙈', 72, 24, 18, 1.1),
+          'You get 2 secret cards. Hold them to peek and let go to hide. The phone also tells you what hand you have.',
+          '비밀 카드 2장을 받아요. 누르고 있으면 보이고, 떼면 숨겨져요. 지금 내 패가 무엇인지도 알려줘요.'],
+        [() => who('poker', 0, 6, 6, 22) + who('poker', 3, 39, 6, 22, .4) + who('poker', 4, 72, 6, 22, .8) + tag('D · ' + L('Dealer', '딜러'), 4, 42, 26, .5) + tag('SB · ' + L('5 chips', '칩 5개'), 37, 42, 26, 1.2, 'blue') + tag('BB · ' + L('10 chips', '칩 10개'), 70, 42, 26, 1.9, 'red') + emo('➡️', 43, 54, 14, 2.6, 'nudge'),
+          'Before the cards, two players put in “blinds” so there is something to win. The dealer button moves one seat every hand.',
+          '카드를 받기 전에 두 사람이 “블라인드” 칩을 내요. 그래야 걸린 칩이 생겨요. 딜러 버튼은 판마다 한 칸씩 옮겨요.'],
+        [() => phone(36, 2, 30, `<b>${L('Your turn!', '내 차례!')}</b><div class="ht-row">❌ ${L('Fold', '폴드')}</div><div class="ht-row">✔ ${L('Check / Call', '체크 / 콜')}</div><div class="ht-row ht-pick">⬆ ${L('Raise', '레이즈')}</div><div class="ht-row">🔥 ${L('All in', '올인')}</div>`) + emo('👉', 22, 34, 13, 1.4, 'nudge') + emo('🪙', 74, 30, 16, 2.2, 'drop'),
+          'On your turn: fold to give up, check to pass for free, call to match the bet, raise to bet more, or go all in.',
+          '내 차례에는: 폴드는 포기, 체크는 공짜로 넘기기, 콜은 따라가기, 레이즈는 더 걸기, 올인은 전부 걸기!'],
+        [() => hand('As 7d 2c', 4, 14, 50, .3) + hand('Kh', 58, 14, 17, 1.6, 'flip') + hand('9s', 79, 14, 17, 2.8, 'flip') + tag(L('Flop', '플랍'), 14, 44, 30, .8, 'gold') + tag(L('Turn', '턴'), 57, 44, 19, 2, 'blue') + tag(L('River', '리버'), 78, 44, 19, 3.2, 'red') + tag(L('Bet after each one', '공개할 때마다 베팅'), 24, 62, 52, 3.8),
+          'Then shared cards appear on the TV: three on the flop, one on the turn, one on the river. There is a betting round each time.',
+          '그다음 TV에 공용 카드가 나와요. 플랍에 3장, 턴에 1장, 리버에 1장. 그때마다 베팅해요.'],
+        [() => ranks([['Royal Flush', '로열 플러시', 'As Ks Qs Js Ts'], ['Straight Flush', '스트레이트 플러시', '9h 8h 7h 6h 5h'], ['Four of a Kind', '포카드', 'Qs Qh Qd Qc 3d'], ['Full House', '풀 하우스', 'Ks Kh Kd 7c 7s'], ['Flush', '플러시', 'Ad Jd 8d 6d 2d']], 1),
+          'The five strongest hands: royal flush, straight flush, four of a kind, full house, and flush.',
+          '가장 강한 족보 다섯 가지: 로열 플러시, 스트레이트 플러시, 포카드, 풀 하우스, 플러시.'],
+        [() => ranks([['Straight', '스트레이트', 'Ts 9d 8c 7h 6s'], ['Three of a Kind', '트리플', '8s 8h 8d Kc 4s'], ['Two Pair', '투 페어', 'Js Jd 5c 5h 9s'], ['One Pair', '원 페어', 'As Ad 9c 6h 3s'], ['High Card', '하이 카드', 'As Jd 8c 5h 2s']], 6),
+          'Then: straight, three of a kind, two pair, one pair, and high card. Tap “Hands” on your phone to see this list any time.',
+          '그다음은 스트레이트, 트리플, 투 페어, 원 페어, 하이 카드. 휴대폰의 “족보” 버튼으로 언제든 다시 볼 수 있어요.'],
+        [() => hand('As Ah', 30, 2, 40, .2) + hand('Ad 7c 7s 2h 9d', 14, 30, 72, .9) + big('✨', 4, 2, 18, 1.8) + tag(L('Full House!', '풀 하우스!'), 30, 62, 40, 2.2, 'gold'),
+          'At the showdown you make the best five cards from your two plus the five on the table. Exact ties split the pot.',
+          '쇼다운에서는 내 카드 2장과 테이블 카드 5장 중 가장 좋은 5장을 써요. 완전히 같으면 팟을 나눠요.'],
+        [() => half('poker/moments.jpg', 1, 25, 1, 50) + big('🔥', 2, 10, 22, .6) + big('🔥', 76, 10, 22, .8) + tag(L('Main pot: everyone matched', '메인 팟: 모두가 낸 만큼'), 4, 44, 44, 1.4, 'green') + tag(L('Side pot: the extra', '사이드 팟: 초과분'), 52, 44, 44, 2, 'blue'),
+          'All in with fewer chips? You can only win what you matched. Extra bets go into a side pot for the others.',
+          '칩이 적은 상태로 올인하면, 내가 낸 만큼까지만 가져갈 수 있어요. 더 건 칩은 다른 사람들의 사이드 팟이 돼요.'],
+        [() => half('poker/endings.jpg', 0, 4, 4, 44) + half('poker/endings.jpg', 1, 52, 4, 44, 1.2) + tag(L('Everyone folded? Show your bluff… or don’t', '모두 폴드? 뻥을 자랑하거나 숨기거나'), 8, 58, 84, 1.8, 'gold'),
+          'Play as many hands as you like. When you are done, press Finish on the TV to crown the champion. Good luck!',
+          '원하는 만큼 여러 판 하세요. 끝나면 TV에서 끝내기를 눌러 챔피언을 뽑아요. 행운을 빌어요!']
       ]
     }
   };

@@ -107,3 +107,9 @@ html[lang=ko] .ht-caption{word-break:keep-all}
 @media (orientation:portrait){.ht-tag{font-size:4em;padding:.2em .25em}.ht-phone b,.ht-row,.ht-btn,.ht-input{font-size:3.4em}}
 /* Someone who asked their device for less motion still sees every picture, just without movement. */
 @media (prefers-reduced-motion:reduce){.ht-secret{opacity:1}.ht-cover{opacity:0}.ht-dots .now i{background:var(--gold)}}
+
+/* little playing cards (poker) */
+.ht-hand{display:flex;gap:.8em;justify-content:center;width:100%}
+.ht-hand i{flex:0 1 2.3em;height:3.2em;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffdf6;color:#171233;border:.1em solid var(--edge);border-radius:.3em;font:800 4em/1 system-ui,sans-serif}
+.ht-hand u{text-decoration:none}.ht-hand .r{color:#d4143c}
+.ht-hand .bk{background:repeating-linear-gradient(45deg,#ff3d6e 0 .15em,#7b2cbf .15em .3em)}
