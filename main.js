@@ -7,7 +7,8 @@
   UI.ambience('dusk');
   const back = '<a class="link" href="./">← All games</a>';
   const joinForm = () => `<form id="j"><input id="c" maxlength="5" placeholder="Room code" autocomplete="off" required><button class="btn ghost">Join</button></form>${back}`;
-  const howto = '<button class="btn ht-open ht-inline"><span class="ht-en">▶ Watch how to play</span><span class="ht-ko">▶ 게임 방법 보기</span></button>';
+  const howto = '<button class="btn ht-open ht-inline"><span class="ht-en">▶ Watch how to play</span><span class="ht-ko">▶ 게임 방법 보기</span></button>'
+    + `<a class="btn ghost demo-link" href="demo.html?game=${game}"><span class="ht-en">🤖 Test with bots</span><span class="ht-ko">🤖 봇으로 테스트</span></a>`;
   const wire = () => document.getElementById('j').onsubmit = e => { e.preventDefault(); location.search = `?game=${game}&join=` + encodeURIComponent(document.getElementById('c').value.trim()); };
 
   if (game === 'spyfall') {

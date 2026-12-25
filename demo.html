@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test with bots</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#12091f;color:#fff;font:15px system-ui,sans-serif;padding:12px 16px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;background:#12091f;padding:6px 0;z-index:2}
+  button,select,nav a{font:inherit;color:#fff;background:#33205a;border:2px solid #6a4ba8;border-radius:10px;padding:7px 14px;cursor:pointer;text-decoration:none}
+  button.go{background:#d8245b;border-color:#ff7aa8}
+  h2{font-size:14px;color:#c9b6ee;margin:12px 0 6px;font-weight:600}
+  .box{position:relative;overflow:hidden;border:3px solid #6a4ba8;border-radius:14px;background:#000}
+  .box iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}
+  #tv{width:100%;max-width:1100px;aspect-ratio:16/9}
+  #phones{display:flex;flex-wrap:wrap;gap:12px}
+  .phone{width:220px}
+  .phone .box{width:220px;height:440px}
+  .phone.act .box{border-color:#ffcf3f;box-shadow:0 0 14px #ffcf3f}
+  .phone h2{cursor:pointer}
+  .phone.big{width:390px}.phone.big .box{width:390px;height:780px}
+  #log,#problems{font:13px ui-monospace,monospace;max-height:140px;overflow:auto;background:#0a0513;border-radius:10px;padding:8px 10px;margin-top:8px;color:#c9b6ee;white-space:pre-wrap}
+  #problems{color:#ff9db5}
+  #problems:empty{display:none}
+  @media (max-width:600px){.phone,.phone .box{width:165px}.phone .box{height:330px}.phone.big,.phone.big .box{width:100%}.phone.big .box{height:auto;aspect-ratio:1/2}}
+  #intro{max-width:560px;margin:40px auto;text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<nav>
+  <a href="./">← Games</a>
+  <select id="game" aria-label="Game"></select>
+  <select id="count" aria-label="Number of bots"></select>
+  <select id="speed" aria-label="Speed"><option value="0.5">Slow</option><option value="1" selected>Normal speed</option><option value="2.5">Fast</option></select>
+  <select id="lang" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option></select>
+  <button id="pause" hidden>⏸ Pause bots</button>
+  <button id="step" hidden>⏭ One step</button>
+  <button id="restart" hidden>↻ Restart</button>
+</nav>
+<div id="intro">
+  <h1>🤖 Test with bots</h1>
+  <p>A pretend TV and pretend phones play the game by themselves. Nobody else needs to join, and your saved rooms and photos aren’t touched.</p>
+  <p>Pause the bots at any time and tap the screens yourself. Tap a bot’s name to make its phone bigger.</p>
+  <button class="go" id="start">▶ Start the bots</button>
+</div>
+<main hidden>
+  <h2>TV</h2><div class="box" id="tv"></div>
+  <h2>Bot phones</h2><div id="phones"></div>
+  <h2>What the bots did</h2><div id="problems"></div><div id="log"></div>
+</main>
+<script src="demo.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), { GAMES, look } = DemoBots;
+  const NAMES = ['Mina', 'Jun', 'Gran', 'Dad', 'Mum', 'Leo', 'Sora', 'Max', 'Hana', 'Tom', 'Yuri', 'Ben', 'Ara', 'Sam', 'Joon', 'Ivy', 'Kai', 'Nari', 'Ollie', 'Bo'];
+  const FACES = ['😀', '😎', '👵', '👨', '👩', '🤓', '😊', '🥸', '🤠', '😜'];
+  const q = new URLSearchParams(location.search);
+  const game = GAMES[q.get('game')] ? q.get('game') : 'cave', G = GAMES[game];
+  const count = Math.min(G.max, Math.max(G.min, +q.get('n') || G.bots));
+  Object.entries(GAMES).forEach(([k, x]) => $('game').add(new Option(x.name, k, false, k === game)));
+  for (let n = G.min; n <= G.max; n++) $('count').add(new Option(n + ' bots', n, false, n === count));
+  try { $('lang').value = q.get('lang') || localStorage.getItem('lang') || 'en'; } catch { }
+  const reload = () => location.search = new URLSearchParams({ game: $('game').value, n: $('count').value, lang: $('lang').value });
+  $('game').onchange = () => location.search = new URLSearchParams({ game: $('game').value, lang: $('lang').value });
+  $('count').onchange = $('lang').onchange = $('restart').onclick = reload;
+
+  function face(i) {
+    const c = document.createElement('canvas'); c.width = c.height = 240;
+    const x = c.getContext('2d');
+    x.fillStyle = `hsl(${i * 57 % 360} 70% 82%)`; x.fillRect(0, 0, 240, 240);
+    x.font = '170px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(FACES[i % FACES.length], 120, 132);
+    return c.toDataURL('image/jpeg', .8);
+  }
+
+  const bots = [], peers = new Map();
+  let room = '', paused = false, clock = 0, lastTick = 0, busyUntil = 0;
+  const note = (id, text) => { const d = document.createElement('div'); d.textContent = text; $(id).prepend(d); while ($(id).childNodes.length > 80) $(id).lastChild.remove(); };
+
+  /* The meeting point between the pretend TV and the pretend phones. */
+  window.DEMO_HUB = {
+    seed(frame) {
+      const bot = bots.find(b => b.frame === frame), mem = { lang: $('lang').value };
+      if (bot?.index >= 0 && game !== 'mafia') mem[(game === 'spyfall' ? 'spy' : game) + '-player'] = JSON.stringify({ pid: 'demobot' + String(bot.index).padStart(13, '0'), name: bot.name, face: face(bot.index) });
+      return mem;
+    },
+    add(peer, isHost) {
+      peers.set(peer.id, peer);
+      if (isHost && !room) { room = peer.id.split('-').pop(); setTimeout(addPhones, 100); }
+    },
+    remove(peer) { if (peers.get(peer.id) === peer) peers.delete(peer.id); },
+    connect(from, to) {
+      const host = peers.get(to), mine = from.link();
+      setTimeout(() => {
+        if (!host) return from.emit('error', { type: 'peer-unavailable' });
+        const theirs = host.link();
+        mine.other = theirs; theirs.other = mine;
+        host.emit('connection', theirs);
+        setTimeout(() => { theirs.open = mine.open = true; theirs.emit('open'); mine.emit('open'); }, 20);
+      }, 40);
+      return mine;
+    },
+    problem(text) { note('problems', '⚠ ' + text); }
+  };
+
+  function screen(box, bot, width, height, url) {
+    const frame = bot.frame = document.createElement('iframe');
+    frame.allow = 'autoplay'; frame.width = width; frame.height = height; frame.title = bot.name;
+    bots.push(bot);
+    box.appendChild(frame);
+    const fit = () => frame.style.transform = `scale(${box.clientWidth / width})`;
+    new ResizeObserver(fit).observe(box);
+    frame.src = url;
+  }
+  function addPhones() {
+    for (let i = 0; i < count; i++) {
+      const wrap = document.createElement('div');
+      wrap.className = 'phone';
+      wrap.innerHTML = `<h2>${NAMES[i]} 🔍</h2><div class="box"></div>`;
+      wrap.firstChild.onclick = () => wrap.classList.toggle('big');
+      $('phones').appendChild(wrap);
+      setTimeout(() => screen(wrap.lastChild, { name: NAMES[i], index: i, wrap, since: {}, done: {} }, 390, 780, `index.html?game=${game}&join=${room}`), i * 250);
+    }
+  }
+
+  /* One bot does one thing at a time, so you can follow what is happening. */
+  function tick(force) {
+    const now = performance.now() / 1000;
+    if (!paused) clock += Math.min(1, now - lastTick) * +$('speed').value;
+    lastTick = now;
+    if (!force && (paused || now < busyUntil)) return;
+    const tv = [], phones = [];
+    const everyoneHere = bots.length === count + 1;
+    for (const bot of bots) {
+      const win = bot.frame.contentWindow;
+      if (!win?.document?.body) continue;
+      const rules = bot.index < 0 ? G.tv : G.phone;
+      for (const move of look(win, rules, bot, clock)) if (force || move.ready) (bot.index < 0 ? tv : phones).push({ ...move, bot });
+    }
+    // Phones go first. The TV only moves things along when it has waited long enough.
+    const allowed = tv.filter(m => m.rule.sel === '#host' || (everyoneHere && bots.every(b => b.index < 0 || b.frame.contentDocument?.querySelector('main') && !b.frame.contentDocument.querySelector('#f'))));
+    const move = phones.length ? phones[Math.floor(Math.random() * phones.length)] : allowed[0];
+    if (!move) return;
+    const did = move.run();
+    if (did === null) return;
+    busyUntil = now + .7 / +$('speed').value;
+    bots.forEach(b => b.wrap?.classList.toggle('act', b === move.bot));
+    note('log', `${move.bot.name}: ${did}`);
+  }
+
+  $('start').onclick = () => {
+    $('intro').hidden = true;
+    document.querySelector('main').hidden = false;
+    ['pause', 'step', 'restart'].forEach(id => $(id).hidden = false);
+    screen($('tv'), { name: 'TV', index: -1, since: {}, done: {} }, 1280, 720, `index.html?game=${game}`);
+    lastTick = performance.now() / 1000;
+    setInterval(tick, 200);
+  };
+  $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? '▶ Resume bots' : '⏸ Pause bots'; };
+  $('step').onclick = () => { if (!paused) $('pause').click(); tick(true); };
+})();
+</script>
+</body>
+</html>

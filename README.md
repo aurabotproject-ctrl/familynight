@@ -74,6 +74,11 @@ Pictures go in `images/hues/`; see `HUES-PROMPTS.md`. It plays fine with emoji u
 
 There are 550 cards (`cave-cards.js`), and one doesn’t come back until all in the chosen packs have been used on that TV’s browser. Add family cards in the lobby as `word | phrase`. Cards are English and Korean. Pictures are in `images/cave/`; `CAVE-PROMPTS.md` has the prompts if you want to replace any.
 
+## Test with bots
+Every game’s start page has a **🤖 Test with bots** button (or open `demo.html`). A pretend TV and pretend phones play the whole game on one screen, so you can check how it looks and plays without other people. Pick the game, number of bots, speed and language. **Pause bots** to tap the screens yourself, **One step** to move one action at a time, and tap a bot’s name to enlarge its phone. It uses its own temporary memory, so your saved rooms and photos aren’t touched, and it doesn’t use the internet connection between phones, so still try one round on real phones.
+
+The bots press buttons at random: they don’t talk, act out or think. The files are `demo.html`, `demo.js` and `demo-shim.js`.
+
 ## Put it on GitHub Pages
 1. On github.com create a new **public** repository, for example `mafia-night`.
 2. Click **uploading an existing file** (or *Add file > Upload files*). Unzip this download, then drag in everything *inside* the folder, including the `vendor` and `images` folders. Commit.

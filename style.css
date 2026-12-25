@@ -160,3 +160,5 @@ b,strong,h1,h2,h3{font-weight:400}
 .script b{color:#c4154a}
 .flash p{padding:0 16px}
 .small,.fallback,.url{font-size:1rem}.check,.log{font-size:1.05rem}.tag{font-size:.85rem}.face ul,.face p{font-size:.95rem}
+
+.demo-link{text-decoration:none}

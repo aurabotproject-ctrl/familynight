@@ -32,12 +32,12 @@ sus|green|🕵️|SUS!|Squint and point at someone.|수상해!|눈을 가늘게 
 yeet|orange|🚀|YEET!|Throw something invisible very far.|야잇!|보이지 않는 걸 아주 멀리 던져요.
 selfie|blue|🤳|CHEESE!|Duck face selfie.|찰칵!|오리 입술 셀카.
 mewing|purple|🤫|SHH…|Finger to lips, then trace your jaw.|쉿…|입술에 손가락, 턱선을 따라 쓱.
-aura|green|✨|+1000 AURA!|Hands glow and rise from your sides.|아우라 천 점!|두 손을 빛내며 위로.
-npc|yellow|🤖|HAVE A NICE DAY|Stiff robot wave, blank face.|좋은 하루 되세요|무표정으로 로봇처럼 손 흔들기.
+aura|green|✨|BIG AURA!|Hands glow and rise from your sides.|아우라!|두 손을 빛내며 위로.
+npc|yellow|🤖|NICE DAY!|Stiff robot wave, blank face.|좋은 하루!|무표정으로 로봇처럼 손 흔들기.
 floss|pink|🪥|FLOSS!|Swing straight arms past your hips.|플로스!|팔을 쭉 펴고 엉덩이 앞뒤로.
 micdrop|orange|🎤|MIC DROP!|Hold out a microphone and drop it.|끝!|마이크를 내밀고 툭 떨어뜨려요.
 nocap|blue|🧢|NO CAP!|Take off an invisible cap.|진짜야!|보이지 않는 모자를 벗어요.
-main|purple|🌟|MAIN CHARACTER!|Gaze far away, wind in your hair.|내가 주인공!|바람 맞으며 먼 곳을 바라봐요.
+main|purple|🌟|I’M THE STAR!|Gaze far away, wind in your hair.|주인공!|바람 맞으며 먼 곳을 바라봐요.
 heartbreak|pink|💔|EMOTIONAL DAMAGE!|Clutch your heart and reel back.|내 마음!|가슴을 부여잡고 휘청.`).map((r, i) => action('genz')(r, i));
 
   const KFUN = rows(`
