@@ -41,13 +41,13 @@ window.Coyote = (function () {
     let box = document.getElementById('cy-guide');
     if (!box) { box = document.createElement('div'); box.id = 'cy-guide'; document.body.appendChild(box); box.onclick = e => { if (e.target === box || e.target.closest('[data-close]')) box.remove(); }; }
     const rules = [
-      ['👢👢👏', 'Stomp, stomp, then the next player does the next card: say the word and do the move. Then stomp, stomp again.', '쿵, 쿵! 그다음 차례인 사람이 다음 카드를 해요. 말하고 동작하기. 그리고 다시 쿵, 쿵!'],
-      ['➡️', 'Cards go in order, one player each. Watch the TV to see whose turn it is.', '카드는 순서대로, 한 사람이 한 장씩. TV에서 차례를 확인해요.'],
-      ['💥', 'Wrong move, wrong word, too slow, off the beat or talking out of turn is a mistake. The same line is played again.', '틀린 동작, 틀린 말, 느리거나 박자를 놓치거나 남의 차례에 말하면 실수! 같은 줄을 다시 해요.'],
-      ['🃏', 'Get through the whole line and the next player draws 3 cards and adds 1.', '줄 끝까지 성공하면 다음 사람이 카드 3장 중 1장을 골라 추가해요.'],
+      ['🃏', 'Each player does one card in turn: say the word and do the move. Go along the whole line, round and round the players in order.', '한 사람이 카드 한 장씩 차례대로 말하고 동작해요. 순서대로 돌아가며 줄 끝까지 해요.'],
+      ['🥁', 'Play in your own time, or turn on the beat: stomp, stomp, clap, and do one card on each clap.', '자기 속도대로 해도 되고, 박자를 켜도 돼요. 쿵, 쿵, 짝! ‘짝’마다 카드 한 장.'],
+      ['💥', 'A wrong move, wrong word, hesitating or talking out of turn is a mistake. Tap that name on the TV and play the same line again.', '틀린 동작, 틀린 말, 머뭇거리거나 남의 차례에 말하면 실수! TV에서 그 이름을 누르고 같은 줄을 다시 해요.'],
+      ['🎉', 'Get through the whole line, press Great Success!!! and the next player draws 3 cards and adds 1.', '줄 끝까지 성공하면 ‘대성공!!!’을 누르고, 다음 사람이 카드 3장 중 1장을 골라 추가해요.'],
       ['🐺', 'Coyote cards change the rules for everyone.', '코요테 카드는 모두의 규칙을 바꿔요.'],
       ['🎯', 'Attack cards stick to one player, or to one card.', '공격 카드는 한 사람이나 카드 한 장에 붙어요.'],
-      ['❌❌❌', 'Three strikes and you are out. Last one standing wins. In team play, 3 shared strikes lose.', '실수 3번이면 탈락. 마지막까지 남으면 승리! 협동 모드는 팀 실수 3번이면 패배.'],
+      ['❤️❤️❤️', 'Everyone has three lives. Lose all three and you are out. Last one standing wins. In team play, the team shares three lives.', '목숨은 3개. 다 잃으면 탈락. 마지막까지 남으면 승리! 협동 모드는 팀이 목숨 3개를 함께 써요.'],
       ['🤝', 'Team play: finish a line with 9 actions and 3 tricks to win (Expert: 20 and 5).', '협동: 동작 9장과 특수 카드 3장이 있는 줄을 성공하면 승리 (고급: 20장과 5장).']
     ];
     const group = (title, list) => `<h3>${title}</h3><div class="cy-line">${list.map(c => card({ id: c.id, colour: 'blue' }, { how: true })).join('')}</div>`;
@@ -80,40 +80,45 @@ window.Coyote = (function () {
     hiss(t, .09, 260, .6, 'lowpass');
   }
   const clap = t => [0, .012, .026].forEach((d, i) => hiss(t + d, i === 2 ? .2 : .03, 1500, .75));
-  /* One bar is four beats: stomp, stomp, CLAP (do your card), rest. Sounds are booked slightly ahead so they stay steady. */
+  /* One bar is four beats: stomp, stomp, CLAP (do your card), rest. Sounds are booked slightly ahead so they stay steady.
+     The beat only keeps time: the game never moves on by itself. */
   function startBeat() {
     stopBeat(); wake();
     if (!audio) return;
     beat = 0; nextAt = audio.currentTime + .15;
     pumping = setInterval(() => {
       while (nextAt < audio.currentTime + .12) {
-        const b = beat % 4, bar = Math.floor(beat / 4), t = nextAt;
+        const b = beat % 4, t = nextAt;
         if (b < 2) stomp(t); else if (b === 2) clap(t);
-        pending.push(setTimeout(() => onBeat(bar, b), Math.max(0, (t - audio.currentTime) * 1000)));
+        pending.push(setTimeout(() => onBeat(b), Math.max(0, (t - audio.currentTime) * 1000)));
         nextAt += 60 / g.opts.bpm; beat++;
       }
     }, 25);
   }
+  /* Light the dot for the beat that is sounding. */
+  function onBeat(b) { const el = document.querySelector('.cy-beat'); if (el) el.dataset.b = b; }
   function stopBeat() { clearInterval(pumping); pumping = null; pending.forEach(clearTimeout); pending = []; }
 
   /* ---------- Host (TV) ---------- */
-  const BAR = '<!--beat-->';
+  const BAR = '<!--beat-->', SLOW = 60, FAST = 180, START = (SLOW + FAST) / 2, STEP = 5;
   let g, peer, status = 'Connecting…', last = '', lastBar = '';
   const conns = new Map();
   const by = id => g.players.find(p => p.pid === id);
   const online = () => g.players.filter(p => conns.has(p.pid));
   const inGame = () => g.order.map(by).filter(Boolean);
-  const playing = () => ['ready', 'play', 'judge', 'oops', 'pick', 'over'].includes(g.phase);
+  const playing = () => ['play', 'pick', 'over'].includes(g.phase);
 
   function host(resume) {
     g = (resume && store.get(KEY)) || { code: rand(5, 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'), players: [], phase: 'lobby', order: [], opts: {} };
-    g.opts = { mode: 'compete', expert: false, packs: ['party', 'genz', 'kfun'], blanks: false, bpm: 70, beat: true, faster: true, ...g.opts };
-    // A reloaded page cannot carry on mid-beat, so the line starts again.
-    if (['play', 'judge', 'oops'].includes(g.phase)) g.phase = 'ready';
+    g.opts = { mode: 'compete', expert: false, packs: ['party', 'genz', 'kfun'], blanks: false, faster: true, ...g.opts };
+    // `start` is the speed picked in the lobby; `bpm` creeps up from it during a game.
+    if (!g.opts.start) g.opts.start = g.opts.bpm = START;
+    // Rooms saved by an older version had separate ready, judge and oops steps.
+    if (['ready', 'judge', 'oops'].includes(g.phase)) g.phase = 'play';
+    g.guilty = g.guilty || [];
     document.addEventListener('click', hostClick);
     document.addEventListener('pointerdown', wake);
     document.addEventListener('input', slide);
-    document.addEventListener('keydown', e => { if (g.phase === 'play' && !g.opts.beat && (e.key === ' ' || e.key === 'ArrowRight') && !e.target.closest('button,input')) { e.preventDefault(); advance(); } });
     wake(); loadArt(() => { last = ''; render(); });
     open(); update(true);
     window.addEventListener('beforeunload', () => peer && peer.destroy());
@@ -136,7 +141,7 @@ window.Coyote = (function () {
   }
   function rename(from, to) {
     const swap = x => x === from ? to : x;
-    g.order = g.order.map(swap); g.first = swap(g.first);
+    g.order = g.order.map(swap); g.first = swap(g.first); g.guilty = (g.guilty || []).map(swap);
     if (g.fails) g.fails = g.fails.map(swap);
     if (g.winners) g.winners = g.winners.map(swap);
     if (g.strikes && from in g.strikes) { g.strikes[to] = g.strikes[from]; delete g.strikes[from]; }
@@ -164,42 +169,18 @@ window.Coyote = (function () {
     }
     const p = by(c.pid);
     if (!p || conns.get(p.pid) !== c || !playing() || !g.order.includes(p.pid)) return;
-    const living = E.alive(g).includes(p.pid);
-    if (m.type === 'start' && g.phase === 'ready' && g.first === p.pid) begin();
-    if (m.type === 'oops' && living && ['play', 'judge'].includes(g.phase)) oops([p.pid]);
-    else if (m.type === 'oops' && living && g.phase === 'oops' && !g.guilty.includes(p.pid)) { g.guilty.push(p.pid); update(); }
     if (m.type === 'place' && g.phase === 'pick' && g.first === p.pid && E.place(g, m.u, m.where || {}, m.blank)) added();
   }
 
   function deal() {
     const list = online().map(p => p.pid);
     if (list.length < MIN || !g.opts.packs.length) return;
-    E.start(g, list); g.added = null; wake();
+    stopBeat(); E.start(g, list); g.added = null; g.opts.bpm = g.opts.start; wake();
     flash('Coyote Chaos!', isKo() ? '카드를 외워요' : 'Learn the line', 'day'); update();
   }
 
-  /* ---------- playing the line ---------- */
-  let seq = [], step = -1;
+  /* ---------- the play stage: players go at their own pace and the TV waits ---------- */
   const speed = () => g.opts.bpm;
-  function begin() {
-    seq = E.sequence(g); step = -1; g.phase = 'play'; g.added = null;
-    update();
-    if (g.opts.beat) startBeat();
-  }
-  /* Bar 0 is the count-in. After that each bar belongs to one card. */
-  function onBeat(bar, b) {
-    if (g.phase !== 'play') return;
-    if (b === 0) {
-      const want = bar - 1;
-      if (want >= seq.length) return finish();
-      if (want >= 0 && want !== step) { step = want; update(); }
-    }
-    const el = document.querySelector('.cy-beat');
-    if (el) el.dataset.b = b;
-  }
-  function advance() { if (step + 1 >= seq.length) return finish(); step++; update(); }
-  function finish() { stopBeat(); g.phase = 'judge'; update(); }
-  function oops(pids) { stopBeat(); g.guilty = pids; g.phase = 'oops'; flash('OOPS!', '', 'blood'); buzz(); update(); }
   function buzz() {
     wake(); if (!audio) return;
     const t = audio.currentTime, o = audio.createOscillator(), v = audio.createGain();
@@ -208,15 +189,16 @@ window.Coyote = (function () {
     o.connect(v).connect(audio.destination); o.start(t); o.stop(t + .8);
   }
   function strike() {
-    E.fail(g, g.guilty || []); g.guilty = [];
+    if (!g.guilty.length) return;
+    stopBeat(); buzz(); E.fail(g, g.guilty); g.guilty = [];
     if (g.phase === 'over') return over();
-    flash('Again!', isKo() ? '같은 줄 다시' : 'Same line, from the top', 'night'); update();
+    flash('OOPS!', isKo() ? '같은 줄 다시' : 'Same line, from the top', 'blood'); update();
   }
-  function nailed() {
-    E.success(g);
+  function success() {
+    stopBeat(); g.guilty = []; E.success(g);
     if (g.phase === 'over') return over();
-    if (g.opts.faster) g.opts.bpm = Math.min(130, g.opts.bpm + 3);
-    flash('Nailed it!', '', 'save'); burst(['🐺', '✨', '🎉']); update();
+    if (g.opts.faster) g.opts.bpm = Math.min(FAST, g.opts.bpm + STEP);
+    flash(isKo() ? '대성공!!!' : 'Great Success!!!', '', 'save'); burst(['🐺', '✨', '🎉']); update();
   }
   function added() {
     const d = E.info(g.added);
@@ -231,12 +213,10 @@ window.Coyote = (function () {
   function view(p) {
     const base = { phase: g.phase, me: p.pid, mode: g.opts.mode };
     if (!playing() || !g.order.includes(p.pid)) return { ...base, waiting: true };
-    const living = E.alive(g);
     return {
-      ...base, round: g.round, first: g.first, line: g.line, mods: g.mods, attacks: g.attacks, added: g.added,
-      strikes: g.strikes, team: g.team, living, winners: g.winners,
-      step: g.phase === 'play' ? step : -1, seq: ['play', 'ready'].includes(g.phase) ? E.sequence(g) : [],
-      drawn: g.phase === 'pick' && g.first === p.pid ? g.drawn : [], guilty: g.phase === 'oops' ? g.guilty : []
+      ...base, round: g.round, first: g.first, order: g.order, line: g.line, mods: g.mods, attacks: g.attacks, added: g.added,
+      strikes: g.strikes, team: g.team, living: E.alive(g), winners: g.winners,
+      drawn: g.phase === 'pick' && g.first === p.pid ? g.drawn : []
     };
   }
   /* Faces are big, so the player list only goes out when it changes, not on every beat. */
@@ -257,25 +237,43 @@ window.Coyote = (function () {
   const seg = (key, list, val) => `<div class="seg">${list.map(([v, label]) => `<button data-cy="opt" data-k="${key}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}">${label}</button>`).join('')}</div>`;
   const beatBox = () => BAR;
   const barHtml = () => `<div class="cy-beatbar">
-    <button class="btn ${g.opts.beat ? '' : 'ghost'} small" data-cy="beat">🥁 ${g.opts.beat ? L('Beat ON', '박자 켜짐') : L('Beat OFF', '박자 꺼짐')}</button>
-    <label><span>${L('Slow', '느리게')}</span><input type="range" id="bpm" min="45" max="130" value="${speed()}" aria-label="Beat speed"><span>${L('Fast', '빠르게')}</span></label>
+    ${g.phase === 'play' ? `<button class="btn ${pumping ? '' : 'ghost'} small" data-cy="beat">🥁 ${pumping ? L('Stop the beat', '박자 끄기') : L('Start the beat', '박자 켜기')}</button>`
+      : `<button class="btn ghost small" data-cy="beat">${pumping ? '⏹' : '▶'} ${L('Try the beat', '박자 듣기')}</button>`}
+    <label><span>${L('Slow', '느리게')}</span><input type="range" id="bpm" min="${SLOW}" max="${FAST}" value="${speed()}" aria-label="Beat speed"><span>${L('Fast', '빠르게')}</span></label>
     <b><span id="bpm-n">${speed()}</span> BPM</b>
-    ${g.phase === 'play' ? '' : `<button class="btn ghost small" data-cy="test">${pumping ? '⏹' : '▶'} ${L('Try the beat', '박자 듣기')}</button>`}</div>`;
-  const marks = pid => g.opts.mode === 'coop' ? '' : `<small class="cy-strikes">${[0, 1, 2].map(i => i < (g.strikes[pid] || 0) ? '❌' : '⚪').join('')}</small>`;
-  function seats(current, act) {
-    const living = E.alive(g);
-    return `<div class="sp-people cy-seats">${inGame().map(p => {
-      const out = !living.includes(p.pid);
-      const stuck = g.attacks.filter(a => a.pid === p.pid).map(a => E.info(a).icon).join('');
-      const cls = [current === p.pid ? 'now' : '', out ? 'out' : '', (g.phase === 'oops' && g.guilty.includes(p.pid)) ? 'guilty' : ''].join(' ');
-      return `<span class="${cls}">${person(p, act && !out ? `data-cy="${act}" data-v="${esc(p.pid)}"` : '', marks(p.pid) + (stuck ? `<small class="cy-stuck">${esc(stuck)}</small>` : ''))}</span>`;
+    ${pumping ? '<div class="cy-beat" data-b=""><i>👢</i><i>👢</i><i>👏</i><i></i></div>' : ''}</div>`;
+  const strikesOf = pid => g.opts.mode === 'coop' ? g.team : g.strikes[pid] || 0;
+  const hearts = n => `<span class="cy-lives">${'❤️'.repeat(Math.max(0, 3 - n))}${'🖤'.repeat(Math.min(3, n))}</span>`;
+  /* Players in playing order, starting with whoever goes first. Players who are out go last. */
+  function queue(order, living, first) {
+    const at = Math.max(0, living.indexOf(first));
+    return [...living.slice(at), ...living.slice(0, at), ...order.filter(p => !living.includes(p))];
+  }
+  function seats(act) {
+    const living = E.alive(g), coop = g.opts.mode === 'coop';
+    return `<div class="sp-people cy-seats">${queue(g.order, living, g.first).map((pid, i) => {
+      const p = by(pid), out = !living.includes(pid);
+      if (!p) return '';
+      const stuck = g.attacks.filter(a => a.pid === pid).map(a => E.info(a).icon).join('');
+      const cls = [i === 0 && g.phase !== 'over' ? 'now' : '', out ? 'out' : '', g.guilty.includes(pid) ? 'guilty' : ''].join(' ');
+      const turn = out ? L('OUT', '탈락') : i === 0 && g.phase !== 'over' ? L('1 · STARTS', '1 · 먼저') : i + 1;
+      return `<span class="${cls}"><em class="cy-num">${turn}</em>${person(p, act && !out ? `data-cy="${act}" data-v="${esc(pid)}"` : '', (coop ? '' : hearts(strikesOf(pid))) + (stuck ? `<small class="cy-stuck">${esc(stuck)}</small>` : ''))}</span>`;
     }).join('')}</div>`;
   }
   const modStrip = () => g.mods.length || g.attacks.length ? `<div class="cy-mods">${[...g.mods, ...g.attacks].map(m => {
     const d = E.info(m), who = m.pid && by(m.pid);
     return `<i class="${d.type}">${esc(d.icon)} <b>${T(d.name)}</b>${who ? ` → <span class="nm">${esc(who.name)}</span>` : ''} <small>${T(d.how)}</small></i>`;
   }).join('')}</div>` : '';
-  const lineUp = (current = 0) => `<div class="cy-line">${g.line.map(c => card(c, { effects: E.effects(g, c), cls: c.u === current ? 'now' : g.added?.u === c.u ? 'new' : '' })).join('')}</div>`;
+  const direction = mods => mods.some(m => m.id === 'reverse') ? `<p class="cy-dir rev">⬅️ ${L('Play the cards from RIGHT to LEFT', '카드를 오른쪽에서 왼쪽으로!')}</p>` : `<p class="cy-dir">${L('Cards go left to right', '카드는 왼쪽부터')} ➡️</p>`;
+  const lineUp = () => `<div class="cy-line">${g.line.map(c => card(c, { effects: E.effects(g, c), cls: g.added?.u === c.u ? 'new' : '', act: `data-look="${c.u}"` })).join('')}</div>`;
+  /* One card, big, with what to do and anything stuck on it. */
+  function peek(state, u) {
+    const c = state.line.find(x => x.u === u);
+    if (!c) return;
+    guide('cards');
+    const box = document.getElementById('cy-guide'), fx = E.effects(state, c);
+    box.innerHTML = `<div class="cy-sheet cy-peek"><button class="btn ghost" data-close>✕ ${L('Close', '닫기')}</button>${card(c, { how: true })}${fx.map(x => { const d = E.info(x); return `<p><em>${esc(d.icon)}</em><span><b>${T(d.name)}</b><br>${T(d.how)}</span></p>`; }).join('')}</div>`;
+  }
 
   function screen() {
     const o = g.opts;
@@ -289,36 +287,22 @@ window.Coyote = (function () {
         ${o.mode === 'coop' ? seg('expert', [[false, L('Normal', '보통')], [true, L('Expert', '고급')]], o.expert) : ''}
         <h3>${L('Card packs', '카드 팩')}</h3><div class="seg cy-packs">${pack('party', '🐔 ' + L('Party', '파티'))}${pack('genz', '💅 ' + L('Gen Z', 'MZ'))}${pack('kfun', '🫰 ' + L('K-fun', 'K-재미'))}</div>
         <h3>${L('Blank cards (write your own)', '빈 카드 (직접 만들기)')}</h3>${seg('blanks', [[false, L('Off', '끄기')], [true, L('On', '켜기')]], o.blanks)}
+        <h3>${L('Beat speed (the drums are optional)', '박자 속도 (드럼은 선택)')}</h3>${beatBox()}
         <h3>${L('Get faster each clean round', '성공할 때마다 빨라지기')}</h3>${seg('faster', [[true, L('On', '켜기')], [false, L('Off', '끄기')]], o.faster)}
-        ${beatBox()}
         <button class="btn big" data-cy="start" ${n < MIN || !o.packs.length ? 'disabled' : ''}>${n < MIN ? L(`Need ${MIN - n} more`, `${MIN - n}명 더 필요해요`) : !o.packs.length ? L('Pick a card pack', '카드 팩을 고르세요') : L('Start the game', '게임 시작')}</button>
         ${guideButtons()}</section></div>`;
     }
     const first = by(g.first), name = p => `<b class="nm">${esc(p ? p.name : '?')}</b>`;
-    const team = g.opts.mode === 'coop' ? `<p class="cy-team">${L('Team strikes', '팀 실수')}: ${[0, 1, 2].map(i => i < g.team ? '❌' : '⚪').join('')} · ${L('Goal', '목표')}: 🎬 ${g.line.length}/${o.expert ? 20 : 9} + 🐺 ${g.mods.length + g.attacks.length}/${o.expert ? 5 : 3}</p>` : '';
-    if (g.phase === 'ready') {
-      const fresh = g.added && E.info(g.added);
-      return `<h2>${L('Round', '라운드')} ${g.round}</h2>${fresh ? `<div class="cy-new">${card(g.added, { how: true })}</div>` : ''}${team}
-        <p class="note">${name(first)} ${L('goes first. Look at the line, then start!', '님부터! 줄을 외우고 시작하세요.')}</p><button class="btn big" data-cy="begin">▶ ${L('Start the round', '라운드 시작')}</button>${modStrip()}${lineUp()}${beatBox()}${seats(g.first)}${guideButtons()}`;
-    }
+    const team = g.opts.mode === 'coop' ? `<p class="cy-team">${L('Team lives', '팀 목숨')}: ${hearts(g.team)} · ${L('Goal', '목표')}: 🎬 ${g.line.filter(c => E.info(c).type === 'action').length}/${o.expert ? 20 : 9} + 🐺 ${g.mods.length + g.attacks.length}/${o.expert ? 5 : 3}</p>` : '';
     if (g.phase === 'play') {
-      const s = seq[step], c = s && g.line.find(x => x.u === s.u), who = s && by(s.pid), nx = seq[step + 1], nextWho = step < 0 ? by(seq[0].pid) : nx && by(nx.pid);
-      return `<div class="cy-play"><div class="cy-stage"><div class="cy-beat" data-b=""><i>👢</i><i>👢</i><i>👏</i><i></i></div>
-        ${c ? `<h1>${s.everyone ? L('EVERYBODY!', '다 같이!') : name(who)}</h1><div class="cy-hero">${card(c, { effects: E.effects(g, c, s.pid), how: true })}</div>`
-          : `<h1>${L('Get ready…', '준비…')}</h1><div class="cy-hero count">${name(nextWho)} ${L('goes first', '님 먼저')}</div>`}
-        ${step >= 0 && nextWho ? `<p class="note">${L('Next', '다음')}: ${name(nextWho)}</p>` : ''}
-        <div class="cy-row">${g.opts.beat ? '' : `<button class="btn big" data-cy="advance">${L('Next card', '다음 카드')} ▶</button>`}<button class="btn big cy-oops" data-cy="oops">💥 ${L('OOPS!', '틀렸다!')}</button></div></div>
-        <div class="cy-board">${seats(s?.pid, 'blame')}${lineUp(s?.u)}</div></div>${beatBox()}`;
-    }
-    if (g.phase === 'judge') {
-      return `<h1>${L('Did everyone get it?', '모두 성공했나요?')}</h1><div class="cy-row"><button class="btn big cy-yes" data-cy="nailed">✅ ${L('Nailed it!', '성공!')}</button><button class="btn big cy-oops" data-cy="oops">💥 ${L('Someone messed up', '누가 틀렸어요')}</button></div>${lineUp()}${seats('', 'blame')}`;
-    }
-    if (g.phase === 'oops') {
-      return `<h1>${L('Who messed up?', '누가 틀렸나요?')}</h1><p class="note">${L('Tap everyone who made a mistake.', '실수한 사람을 모두 누르세요.')}</p>${seats('', 'blame')}
-        <div class="cy-row"><button class="btn big cy-oops" data-cy="strike" ${g.guilty.length ? '' : 'disabled'}>❌ ${L('Give strikes and replay', '실수 처리하고 다시')}</button><button class="btn big ghost" data-cy="nobody">${L('Nobody: replay', '없음: 다시 하기')}</button></div>`;
+      const picked = g.guilty.length;
+      return `<h1 class="cy-head">${L('Round', '라운드')} ${g.round} · ${name(first)} ${L('starts!', '님부터!')}</h1>${team}${modStrip()}${direction(g.mods)}${lineUp()}
+        <p class="note">${L('Play in this order. Someone got it wrong? Tap their name.', '이 순서로 해요. 누가 틀렸나요? 이름을 누르세요.')}</p>${seats('blame')}
+        <div class="cy-row cy-actions">${picked ? `<button class="btn big cy-oops" data-cy="strike">💔 ${L('Lose a life and replay', '목숨 잃고 다시')}</button><button class="btn big ghost" data-cy="clear">${L('Cancel', '취소')}</button>`
+          : `<button class="btn big cy-yes" data-cy="success">🎉 ${L('Great Success!!!', '대성공!!!')}</button>`}</div>${beatBox()}${guideButtons()}`;
     }
     if (g.phase === 'pick') {
-      return `<h1>${L('Nailed it!', '성공!')}</h1><p class="note">${name(first)} ${L('is choosing a new card on their phone…', '님이 휴대폰에서 새 카드를 고르는 중…')}</p>${modStrip()}${lineUp()}${seats(g.first)}
+      return `<h1 class="cy-head">${L('Great Success!!!', '대성공!!!')}</h1><p class="note">${name(first)} ${L('is choosing a new card on their phone…', '님이 휴대폰에서 새 카드를 고르는 중…')}</p>${modStrip()}${lineUp()}${seats('')}
         <button class="link" data-cy="auto">${L('Phone not working? Pick for them', '휴대폰이 안 되나요? 대신 고르기')}</button>`;
     }
     const won = g.winners.map(by).filter(Boolean);
@@ -347,14 +331,9 @@ window.Coyote = (function () {
   function slide(e) {
     if (e.target.id !== 'bpm') return;
     g.opts.bpm = +e.target.value;
+    if (g.phase === 'lobby') g.opts.start = g.opts.bpm;
     document.getElementById('bpm-n').textContent = g.opts.bpm;
     store.set(KEY, g);
-  }
-  let testing = false;
-  function testBeat(on) {
-    testing = on;
-    if (!on) return stopBeat();
-    startBeat();
   }
   function autoPick() {
     const c = g.drawn.find(x => E.info(x).type === 'action' && x.id !== 'blank') || g.drawn[0];
@@ -362,29 +341,26 @@ window.Coyote = (function () {
     if (E.place(g, c.u, where, { text: 'WOO!' })) added();
   }
   function hostClick(e) {
+    const look = e.target.closest('[data-look]');
+    if (look) return peek(g, +look.dataset.look);
     const el = e.target.closest('[data-cy]');
     if (!el || el.disabled) return;
     const { cy, v, k } = el.dataset;
-    if (testing && cy !== 'test' && cy !== 'full') testBeat(false);
+    // Changing a setting in the lobby stops the trial drums.
+    if (g.phase === 'lobby' && cy !== 'beat' && cy !== 'full') stopBeat();
     switch (cy) {
       case 'full': document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); return;
       case 'opt': g.opts[k] = v === 'true' ? true : v === 'false' ? false : v; break;
       case 'pack': g.opts.packs = g.opts.packs.includes(v) ? g.opts.packs.filter(x => x !== v) : [...g.opts.packs, v]; break;
-      case 'beat': g.opts.beat = !g.opts.beat; if (g.phase === 'play') { if (g.opts.beat) { seq = E.sequence(g); step = -1; startBeat(); } else stopBeat(); } break;
-      case 'test': testBeat(!testing); last = ''; return render();
+      case 'beat': pumping ? stopBeat() : startBeat(); break;
       case 'kick': if (!ask(`Remove ${by(v).name}?`, `${by(v).name}님을 내보낼까요?`)) return; conns.get(v)?.send({ type: 'refused', why: 'The host removed you.' }); conns.delete(v); g.players = g.players.filter(p => p.pid !== v); return update(true);
       case 'start': case 'again': if (cy === 'again' && online().length < MIN) { g.phase = 'lobby'; break; } return deal();
-      case 'begin': return begin();
-      case 'advance': return advance();
-      case 'oops': return oops([]);
-      case 'blame':
-        if (g.phase !== 'oops') return oops([v]);
-        g.guilty = g.guilty.includes(v) ? g.guilty.filter(x => x !== v) : [...g.guilty, v]; break;
+      case 'blame': if (g.phase !== 'play') return; g.guilty = g.guilty.includes(v) ? g.guilty.filter(x => x !== v) : [...g.guilty, v]; break;
+      case 'clear': g.guilty = []; break;
       case 'strike': return strike();
-      case 'nobody': g.phase = 'ready'; break;
-      case 'nailed': return nailed();
+      case 'success': return g.phase === 'play' ? success() : undefined;
       case 'auto': return autoPick();
-      case 'lobby': g.phase = 'lobby'; break;
+      case 'lobby': stopBeat(); g.phase = 'lobby'; break;
       case 'quit': if (g.phase === 'lobby') { location.href = location.pathname; return; } if (!ask('End this game and return to the lobby?', '게임을 끝내고 대기실로 갈까요?')) return; stopBeat(); g.phase = 'lobby'; break;
     }
     update();
@@ -441,12 +417,15 @@ window.Coyote = (function () {
   const send = m => conn && conn.open && conn.send(m);
   const who = id => people.find(p => p.pid === id) || { pid: id, name: '?', body: 0, face: '' };
 
-  /* The line on a phone, optionally with places to tap. */
+  /* The line on a phone. Tapping a card shows what it means, unless it is being used to place a trick. */
   function phoneLine(mode) {
-    const hi = v.step >= 0 ? v.seq[v.step]?.u : 0;
     const slot = i => `<button class="cy-slot" data-slot="${i}">＋ ${L('Put it here', '여기에 넣기')}</button>`;
-    return `<div class="cy-line">${mode === 'slot' ? slot(0) : ''}${v.line.map((c, i) => card(c, { effects: E.effects(v, c), cls: c.u === hi ? 'now' : v.added?.u === c.u ? 'new' : '', act: mode === 'target' ? `data-on="${c.u}"` : '' }) + (mode === 'slot' ? slot(i + 1) : '')).join('')}</div>`;
+    return `${direction(v.mods)}<div class="cy-line">${mode === 'slot' ? slot(0) : ''}${v.line.map((c, i) => card(c, { effects: E.effects(v, c), cls: v.added?.u === c.u ? 'new' : '', act: mode === 'target' ? `data-on="${c.u}"` : `data-look="${c.u}"` }) + (mode === 'slot' ? slot(i + 1) : '')).join('')}</div>`;
   }
+  const phoneOrder = () => `<ol class="cy-order">${queue(v.order, v.living, v.first).map(id => {
+    const out = !v.living.includes(id);
+    return `<li class="${out ? 'out' : ''} ${id === v.me ? 'me' : ''}"><b class="nm">${esc(who(id).name)}</b>${id === v.first && !out ? ` <small>${L('starts', '먼저')}</small>` : ''}<span>${out ? L('OUT', '탈락') : v.mode === 'coop' ? '' : hearts(v.strikes[id] || 0)}</span></li>`;
+  }).join('')}</ol>`;
   const tricks = () => [...v.mods, ...v.attacks].map(m => { const d = E.info(m); return `<i class="${d.type}">${esc(d.icon)} <b>${T(d.name)}</b>${m.pid ? ` → <span class="nm">${esc(who(m.pid).name)}</span>` : ''} <small>${T(d.how)}</small></i>`; }).join('');
 
   function picking() {
@@ -466,24 +445,13 @@ window.Coyote = (function () {
     const p = who(v.me);
     if (v.waiting) return `${person(p)}${Face.button}<h2>${L('You’re in!', '참가 완료!')}</h2><p class="note">${L('Watch the TV and wait for the next game.', 'TV를 보며 다음 게임을 기다리세요.')}</p>${guideButtons()}`;
     const out = !v.living.includes(v.me), mine = v.first === v.me;
-    const lives = v.mode === 'coop' ? `${L('Team', '팀')} ${[0, 1, 2].map(i => i < v.team ? '❌' : '⚪').join('')}` : [0, 1, 2].map(i => i < (v.strikes[v.me] || 0) ? '❌' : '⚪').join('');
-    const top = `<div class="cy-me">${look(p)}<b class="nm">${esc(p.name)}</b><span>${lives}</span></div>${out ? `<p class="warn">${L('You are out! Watch for mistakes and cheer.', '탈락! 실수를 잡아내고 응원해요.')}</p>` : ''}`;
+    const top = `<div class="cy-me">${look(p)}<b class="nm">${esc(p.name)}</b>${hearts(v.mode === 'coop' ? v.team : v.strikes[v.me] || 0)}<i class="cy-status ${out ? 'out' : ''}">${out ? L('OUT', '탈락') : L('IN', '생존')}</i></div>${out ? `<p class="warn">${L('You are out! Watch for mistakes and cheer.', '탈락! 실수를 잡아내고 응원해요.')}</p>` : ''}`;
     const strip = v.mods.length || v.attacks.length ? `<div class="cy-mods">${tricks()}</div>` : '';
     if (v.phase === 'over') return `${top}<h1>${v.winners.includes(v.me) ? L('🏆 You won!', '🏆 이겼어요!') : v.winners.length ? L('Game over', '게임 끝') : L('The coyote wins!', '코요테의 승리!')}</h1><div class="sp-people">${v.winners.map(id => person(who(id))).join('')}</div>${guideButtons()}`;
-    if (v.phase === 'pick') return top + (mine && v.drawn.length ? picking() : `<h2><span class="nm">${esc(who(v.first).name)}</span> ${L('is choosing a card…', '님이 카드를 고르는 중…')}</h2>${strip}${phoneLine()}${guideButtons()}`);
-    if (v.phase === 'oops') return `${top}<h1>${L('OOPS!', '틀렸다!')}</h1>${out ? '' : v.guilty.includes(v.me) ? `<p class="note">${L('Owned up. Watch the TV.', '자백 완료. TV를 보세요.')}</p>` : `<button class="btn ghost" data-oops>🙋 ${L('It was me too', '저도 틀렸어요')}</button>`}${phoneLine()}`;
-    if (v.phase === 'judge') return `${top}<h2>${L('Did everyone get it?', '모두 성공했나요?')}</h2>${out ? '' : `<button class="btn ghost" data-oops>🙋 ${L('I messed up', '제가 틀렸어요')}</button>`}${phoneLine()}`;
-    if (v.phase === 'ready') {
-      const turns = v.seq.filter(s => s.pid === v.me || s.everyone).map(s => v.seq.indexOf(s) + 1);
-      return `${top}${v.added ? `<p class="note">${L('New card!', '새 카드!')}</p>${card(v.added, { how: true })}` : ''}
-        ${mine ? `<button class="btn big" data-start>▶ ${L('You go first: start!', '내가 먼저: 시작!')}</button>` : `<p class="note"><span class="nm">${esc(who(v.first).name)}</span> ${L('goes first.', '님부터 시작해요.')}</p>`}
-        ${turns.length ? `<p class="note">${L('Your cards', '내 카드')}: <b>#${turns.join(', #')}</b></p>` : ''}${strip}${phoneLine()}${guideButtons()}`;
-    }
-    const s = v.seq[v.step], c = s && v.line.find(x => x.u === s.u), now = s && (s.pid === v.me || s.everyone) && !out;
-    const nx = v.seq[v.step + 1], soon = !now && !out && nx && (nx.pid === v.me || nx.everyone);
-    return `${top}<div class="cy-turn ${now ? 'now' : soon ? 'soon' : ''}">${now ? L('YOUR TURN!', '내 차례!') : soon ? L('You’re next…', '다음이 나!') : s ? `<span class="nm">${esc(who(s.pid).name)}</span>` : L('Get ready…', '준비…')}</div>
-      ${c ? card(c, { effects: E.effects(v, c, s.pid), how: true, cls: 'big' }) : ''}
-      ${out ? '' : `<button class="btn ghost" data-oops>🙋 ${L('I messed up', '제가 틀렸어요')}</button>`}${phoneLine()}`;
+    if (v.phase === 'pick') return top + (mine && v.drawn.length ? picking() : `<h2><span class="nm">${esc(who(v.first).name)}</span> ${L('is choosing a card…', '님이 카드를 고르는 중…')}</h2>${strip}${phoneLine()}${phoneOrder()}${guideButtons()}`);
+    return `${top}<div class="cy-turn ${mine ? 'now' : ''}">${mine ? L('YOU START!', '내가 먼저!') : `<span class="nm">${esc(who(v.first).name)}</span> ${L('starts', '님부터')}`}</div>
+      ${v.added ? `<p class="note">${L('New card!', '새 카드!')}</p>${card(v.added, { how: true })}` : ''}${strip}
+      <p class="note">${L('Tap a card to see what it means.', '카드를 누르면 설명이 나와요.')}</p>${phoneLine()}${phoneOrder()}${guideButtons()}`;
   }
 
   function show() {
@@ -500,8 +468,8 @@ window.Coyote = (function () {
       me.face = face; store.set('coyote-player', me);
       send({ type: 'hello', pid: me.pid, name: me.name, face });
     });
-    // Buzz when it becomes your turn.
-    const s = v.seq?.[v.step], now = v.phase === 'play' && s && (s.pid === v.me || s.everyone) ? 'go' + v.step : v.phase === 'pick' && v.first === v.me ? 'pick' + v.round : '';
+    // Buzz when you have to start the line or pick a card.
+    const now = v.first === v.me && v.phase !== 'over' && !v.waiting ? v.phase + v.round : '';
     if (now && now !== turn) navigator.vibrate?.(150);
     turn = now;
   }
@@ -514,7 +482,7 @@ window.Coyote = (function () {
   }
   function phoneClick(e) {
     if (!v) return;
-    const el = e.target.closest('[data-take],[data-slot],[data-on],[data-pid],[data-play],[data-start],[data-oops]');
+    const el = e.target.closest('[data-take],[data-slot],[data-on],[data-pid],[data-play],[data-look]');
     if (!el || el.closest('#cy-guide')) return;
     const d = el.dataset;
     if ('take' in d) { chosen = +d.take; show(); scrollTo(0, 0); }
@@ -522,8 +490,7 @@ window.Coyote = (function () {
     else if ('on' in d) place({ on: +d.on });
     else if ('pid' in d) place({ pid: d.pid });
     else if ('play' in d) place({});
-    else if ('start' in d) send({ type: 'start' });
-    else if ('oops' in d) send({ type: 'oops' });
+    else if ('look' in d) peek(v, +d.look);
   }
   function landing(el) {
     const draw = () => { const s = el(); if (s) s.innerHTML = scene(0, '🐺'); };

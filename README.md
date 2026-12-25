@@ -41,10 +41,11 @@ Pictures go in `images/poker/`; see `POKER-PROMPTS.md`. The game plays fine with
 3–10 players. A stomp-stomp-clap memory game, inspired by Coyote (Exploding Kittens). This is an unofficial version for home play.
 
 1. Host on the TV (turn the sound up). Players scan, take a face photo and join.
-2. Choose **Last one standing** or **Team play**, the card packs (Party, Gen Z, K-fun), blank cards, and the beat speed. The **Beat** button turns the drums on or off; with it off, tap **Next card** yourself.
-3. **Start the game**, learn the line, then **Start the round** (the first player can also start from their phone). On each clap, the named player does the card.
-4. Mistake? Press **OOPS!** on the TV or **I messed up** on a phone, choose who, and replay.
-5. Clean round? Press **Nailed it!** The next player picks 1 of 3 cards on their phone and taps where it goes.
+2. Choose **Last one standing** or **Team play**, the card packs (Party, Gen Z, K-fun), blank cards, and the beat speed. **Start the game**.
+3. The TV shows the cards, the playing order, who starts and everyone's lives. Players take turns in their own time. **Start the beat** adds the stomp-stomp-clap drums if you want them (60–180 BPM, starting at 120). The game waits for you.
+4. Someone got it wrong? Tap their name on the TV, then **Lose a life and replay**. Three lives each.
+5. Everyone got through? Press **Great Success!!!** The next player picks 1 of 3 cards on their phone and taps where it goes.
+6. On phones, tap any card to see what it means. Phones also show your lives, whether you are in or out, and the playing order.
 
 Card words are in `coyote-cards.js`. Pictures go in `images/coyote/`; see `COYOTE-PROMPTS.md`. It plays fine with emoji until you add them.
 

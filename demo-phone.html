@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12091f">
+<title>Bot’s phone</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#12091f;color:#fff;font:14px system-ui,sans-serif}
+  body{display:flex;flex-direction:column;height:100dvh}
+  #bar{display:flex;gap:8px;align-items:center;padding:calc(4px + env(safe-area-inset-top)) 8px 4px;background:#12091f;border-bottom:2px solid #3ddc97}
+  #who{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+  button{font:inherit;color:#fff;background:#33205a;border:2px solid #6a4ba8;border-radius:10px;padding:5px 10px}
+  #mode.on{background:#146b47;border-color:#3ddc97}
+  #stage{flex:1;position:relative;min-height:0}
+  #stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  #cover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#12091fee;z-index:2;line-height:1.5}
+  #cover[hidden],#bar[hidden],#show[hidden],#toast[hidden]{display:none}
+  #show{position:fixed;left:0;top:45%;z-index:3;opacity:.55;border-radius:0 10px 10px 0;padding:8px 6px}
+  #toast{position:fixed;left:12px;right:12px;bottom:12px;z-index:4;background:#7a1438;border-radius:10px;padding:10px}
+</style>
+</head>
+<body>
+<div id="bar">
+  <span id="who">📱 Bot’s phone</span>
+  <button id="mode" class="on">🤖 Bot is playing</button>
+  <button id="hide" aria-label="Hide this bar">✕</button>
+</div>
+<div id="stage"><div id="cover" role="status">Connecting to your computer…</div></div>
+<button id="show" hidden aria-label="Show the test bar">🤖</button>
+<div id="toast" hidden role="alert"></div>
+<script src="config.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="demo.js"></script>
+<script>
+/* The phone side of "See it on a real phone". The game runs here in an ordinary player screen;
+   demo-shim.js sends its messages to DEMO_HUB below, which passes them on to the computer. */
+(function () {
+  const $ = id => document.getElementById(id), { GAMES, look } = DemoBots;
+  const code = (new URLSearchParams(location.search).get('d') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let peer, conn, heard = 0, retry, over = false;
+  let frame = null, seat = null, links = new Map(), n = 0;
+  let playing = true, paused = false, speed = 1, clock = 0, last = 0, busy = 0;
+
+  const send = m => { if (conn?.open) conn.send(m); };
+  const cover = text => { $('cover').textContent = text; $('cover').hidden = !text; };
+  let toastTimer;
+  const toast = text => { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4000); };
+
+  window.DEMO_HUB = {
+    real: true,
+    seed: () => ({ ...seat.memory }),
+    add() { },
+    remove() { },
+    connect(from, to) {
+      const mine = from.link(), id = ++n;
+      if (!conn?.open) { setTimeout(() => from.emit('error', { type: 'peer-unavailable' }), 50); return mine; }
+      mine.other = { receive: text => send({ t: 'data', n: id, text }), close: () => send({ t: 'close', n: id }) };
+      links.set(id, { mine, from });
+      send({ t: 'open', n: id, to });
+      return mine;
+    },
+    problem(text) { toast(text.replace(/^message: /, '')); }
+  };
+
+  function clearScreen() {
+    links = new Map();
+    frame?.remove();
+    frame = null;
+  }
+  function start(m) {
+    clearScreen();
+    seat = { ...m, since: {}, done: {}, name: m.bot.name, index: m.bot.index };
+    $('who').textContent = `📱 ${m.bot.name}’s phone`;
+    document.title = `${m.bot.name}’s phone`;
+    frame = document.createElement('iframe');
+    frame.allow = 'autoplay; screen-wake-lock; camera';
+    frame.title = seat.name;
+    $('stage').appendChild(frame);
+    frame.src = `index.html?game=${encodeURIComponent(m.game)}&join=${encodeURIComponent(m.room)}`;
+    cover('');
+  }
+
+  function receive(m) {
+    heard = Date.now();
+    if (m.t === 'seat') return start(m);
+    if (m.t === 'pong') { paused = m.paused; speed = m.speed; return; }
+    if (m.t === 'bye') { over = true; clearScreen(); conn.close(); return cover('Finished. The bot has its phone back. Scan the code again to reconnect.'); }
+    const link = links.get(m.n);
+    if (!link) return;
+    const { mine, from } = link;
+    if (m.t === 'opened') { mine.open = true; mine.emit('open'); }
+    if (m.t === 'data' && mine.open) mine.receive(m.text);
+    if (m.t === 'close') { links.delete(m.n); mine.close(); }
+    if (m.t === 'unavailable') { links.delete(m.n); from.emit('error', { type: 'peer-unavailable' }); }
+  }
+
+  function connect() {
+    clearTimeout(retry);
+    if (over || !code) return;
+    if (peer) { const old = peer; peer = null; old.destroy(); }
+    clearScreen();
+    cover('Connecting to your computer… keep the test page open there.');
+    const p = peer = new Peer(window.PEER_OPTIONS);
+    const again = () => { if (p === peer && !over) { clearTimeout(retry); retry = setTimeout(connect, 3000); } };
+    retry = setTimeout(connect, 12000);
+    p.on('open', () => {
+      if (p !== peer) return;
+      const c = conn = p.connect('family-demo-v1-' + code, { reliable: true });
+      c.on('open', () => { clearTimeout(retry); heard = Date.now(); cover('Connected. Waiting for the bot’s seat…'); send({ t: 'ping' }); });
+      c.on('data', m => { if (p === peer) receive(m); });
+      c.on('close', again);
+      c.on('error', again);
+    });
+    p.on('error', again);
+  }
+
+  setInterval(() => {
+    if (!conn?.open) return;
+    if (Date.now() - heard > 9000) return connect();
+    send({ t: 'ping' });
+  }, 2000);
+
+  /* The bot's fingers, when it is the bot's turn to play. */
+  setInterval(() => {
+    const now = performance.now() / 1000;
+    if (!paused) clock += Math.min(1, now - last) * speed;
+    last = now;
+    const win = frame?.contentWindow;
+    if (!playing || paused || now < busy || !win?.document?.body || !seat) return;
+    const move = look(win, GAMES[seat.game].phone, seat, clock).filter(x => x.ready);
+    if (!move.length) return;
+    if (move[Math.floor(Math.random() * move.length)].run() !== null) busy = now + .7 / speed;
+  }, 200);
+
+  $('mode').onclick = () => {
+    playing = !playing;
+    if (seat) { seat.since = {}; }
+    $('mode').textContent = playing ? '🤖 Bot is playing' : '✋ You are playing';
+    $('mode').classList.toggle('on', playing);
+  };
+  $('hide').onclick = () => { $('bar').hidden = true; $('show').hidden = false; };
+  $('show').onclick = () => { $('bar').hidden = false; $('show').hidden = true; };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !over && !(conn?.open && Date.now() - heard < 9000)) connect(); });
+  window.addEventListener('pagehide', () => peer && peer.destroy());
+
+  if (code) connect(); else cover('Open the test page on your computer, press “See on my phone” and scan the code.');
+})();
+</script>
+</body>
+</html>

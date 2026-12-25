@@ -31,7 +31,7 @@
   const actionsIn = g => g.line.filter(c => info(c).type === 'action');
 
   function start(g, pids) {
-    Object.assign(g, { next: 1, order: [...pids], strikes: {}, team: 0, round: 1, line: [], mods: [], attacks: [], drawn: [], winners: null, fails: [] });
+    Object.assign(g, { next: 1, order: [...pids], strikes: {}, team: 0, round: 1, line: [], mods: [], attacks: [], drawn: [], guilty: [], winners: null, fails: [] });
     g.first = pids[rnd(pids.length)];
     g.pile = buildPile(g);
     const n = pids.length === 3 ? 6 : pids.length;
@@ -39,7 +39,7 @@
       const k = g.pile.findIndex(c => info(c).type === 'action' && c.id !== 'blank');
       g.line.push(g.pile.splice(k, 1)[0]);
     }
-    g.phase = 'ready';
+    g.phase = 'play';
   }
 
   /* Who does what, in order. */
@@ -116,7 +116,7 @@
       g.attacks.push(put);
     }
     g.pile.push(...g.drawn.filter(x => x.u !== u));
-    g.added = put; g.drawn = []; g.round++; g.phase = 'ready';
+    g.added = put; g.drawn = []; g.round++; g.phase = 'play';
     return true;
   }
 
@@ -126,7 +126,7 @@
     if (!hit.length) return;
     g.fails = hit; g.added = null;
     if (g.opts.mode === 'coop') {
-      if (++g.team >= 3) { g.winners = []; g.phase = 'over'; } else g.phase = 'ready';
+      if (++g.team >= 3) { g.winners = []; g.phase = 'over'; } else g.phase = 'play';
       return;
     }
     const before = alive(g);
@@ -135,7 +135,7 @@
     g.attacks = g.attacks.filter(a => !a.pid || left.includes(a.pid));
     if (left.length <= 1) { g.winners = left.length ? left : before; g.phase = 'over'; return; }
     if (!left.includes(g.first)) g.first = nextAfter(g, g.first);
-    g.phase = 'ready';
+    g.phase = 'play';
   }
 
   root.CoyoteEngine = { start, sequence, effects, success, place, fail, alive, info, nextAfter };

@@ -69,12 +69,13 @@
     },
     coyote: {
       name: 'Coyote Chaos', min: 3, max: 10, bots: 4,
-      tv: [R('#host', 1), R('[data-cy=start]', 4), R('[data-cy=begin]', 9), R('[data-cy=advance]', 2.5),
-        R('[data-cy=nailed],[data-cy=oops]', 3, { when: '[data-cy=nailed]', pick: list => list.find(e => e.dataset.cy === (Math.random() < .75 ? 'nailed' : 'oops')) || list[0] }),
-        R('[data-cy=strike]:not([disabled])', 4), R('[data-cy=nobody]', 7),
+      tv: [R('#host', 1), R('[data-cy=start]', 4),
+        R('[data-cy=strike]', 3),
+        // Usually a success; now and then somebody slips up.
+        R('[data-cy=success]', 8, { pick: list => Math.random() < .7 ? list[0] : [...list[0].ownerDocument.querySelectorAll('[data-cy=blame]')].sort(() => Math.random() - .5)[0] }),
         R('[data-cy=again]', 14)],
-      phone: [join, R('[data-start]', 6), R('[data-slot]', 2, { pick: 'any' }), R('[data-on]', 2, { pick: 'any' }), R('[data-pid]', 2, { pick: 'any' }), R('[data-play]', 2),
-        R('[data-take]:not([data-take="0"])', 2, { pick: 'any' }), R('[data-oops]', 1.5, { maybe: .05 })]
+      phone: [join, R('[data-slot]', 2, { pick: 'any' }), R('[data-on]', 2, { pick: 'any' }), R('[data-pid]', 2, { pick: 'any' }), R('[data-play]', 2),
+        R('[data-take]:not([data-take="0"])', 2, { pick: 'any' })]
     },
     hues: {
       name: 'Hues and Clues', min: 3, max: 10, bots: 4,

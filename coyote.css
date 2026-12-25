@@ -12,6 +12,7 @@
 .btn.small{font-size:1rem;padding:8px 14px;width:auto}
 .cy-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
 .cy-row .btn{width:auto;min-width:180px}.cy-row .btn.small{min-width:0}
+.host.coyote .cy-line .cy-card{width:128px}
 .cy-oops{background:#d4143c}.cy-yes{background:#17925a}
 .cy-packs button{font-size:1.1rem}
 
@@ -35,22 +36,6 @@ button.cy-card{cursor:pointer}
 .cy-mods i.attack{background:#8d1230;border-color:#ff9aae}
 .cy-mods small{display:block;font:600 .8rem system-ui,'Jua',sans-serif}
 
-.cy-hero .cy-card{width:min(42vh,360px,86vw);border-width:10px}
-.cy-hero .cy-card>b{font-size:clamp(1.8rem,5vh,3.2rem)}
-.cy-hero .cy-card>small{font-size:clamp(1rem,2.4vh,1.4rem)}
-.cy-hero .cy-badges i{font-size:clamp(.9rem,2.2vh,1.3rem);padding:4px 12px}
-.cy-hero .cy-pic{width:min(100%,25vh)}
-.cy-hero.count{font-size:2rem;min-height:30vh;display:grid;place-content:center}
-.cy-stage{display:flex;flex-direction:column;align-items:center;gap:10px}
-.cy-stage h1{font-size:clamp(2rem,6vh,4rem);color:var(--gold);line-height:1}
-.cy-play{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
-.cy-board{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
-@media (min-width:900px){
-  .cy-play{display:grid;grid-template-columns:minmax(360px,34%) minmax(0,1fr);align-items:start}
-  .cy-stage{position:sticky;top:8px}
-  .cy-board .cy-seats .sf{width:60px}.cy-board .cy-seats .sp-person{width:76px}.cy-board .cy-seats{gap:6px}
-  .cy-board .cy-line{gap:8px}.cy-board .cy-card{width:112px;border-width:5px}.cy-board .cy-card>b{font-size:.85rem}
-}
 .cy-new .cy-card{width:220px}
 .cy-beat{display:flex;gap:14px}
 .cy-beat i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#0c0520;border:4px solid #fff3;font-style:normal;font-size:1.9rem;transition:transform .08s,background .08s}
@@ -58,7 +43,7 @@ button.cy-card{cursor:pointer}
 .cy-beat[data-b="2"] i:nth-child(3){background:var(--gold);transform:scale(1.45)}
 .cy-beat[data-b="3"] i:nth-child(4){background:#fff4}
 
-.cy-beatbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;width:100%;max-width:720px;padding:8px 12px;background:#0c0520cc;border-radius:16px;border:3px solid var(--edge)}
+.cy-beatbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;width:100%;max-width:980px;padding:8px 12px;background:#0c0520cc;border-radius:16px;border:3px solid var(--edge)}
 .cy-beatbar label{display:flex;align-items:center;gap:6px;flex:1;min-width:240px;font-size:.85rem}
 .cy-beatbar input[type=range]{flex:1;width:auto;padding:0;border:0;accent-color:var(--gold)}
 
@@ -82,10 +67,27 @@ button.cy-card{cursor:pointer}
 .cy-slot{width:100%;padding:8px;border-radius:12px;border:3px dashed var(--gold);background:#ffcf3f22;color:var(--gold);font:400 1rem var(--font);cursor:pointer}
 .cy-me{display:flex;align-items:center;gap:10px;width:100%;justify-content:center}.cy-me .sf{width:52px;border-radius:10px}.cy-me .sf.stand em{font-size:1.2rem}
 .cy-turn{width:100%;font:400 1.6rem var(--font);padding:12px;border-radius:18px;background:var(--panel);border:4px solid var(--edge)}
-.cy-turn.soon{background:#8a5a00}
-.cy-turn.now{background:var(--gold);color:var(--edge);font-size:2.6rem;animation:cy-new .5s ease-in-out infinite}
+.cy-turn.now{background:var(--gold);color:var(--edge);font-size:2.4rem}
 
 #cy-guide{position:fixed;inset:0;z-index:150;background:#0c0520ee;overflow:auto;padding:14px}
 .cy-sheet{max-width:1000px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .cy-sheet p{display:flex;gap:12px;align-items:center;width:100%;max-width:640px;text-align:left;background:var(--panel);border-radius:14px;padding:10px 14px}
 .cy-sheet p em{font-style:normal;font-size:1.6rem;min-width:3.6em;text-align:center}
+
+.cy-head{font-size:clamp(1.6rem,4.5vh,3rem);color:var(--gold);line-height:1.1}
+.cy-dir{font-size:1rem;opacity:.85}.cy-dir.rev{opacity:1;background:#d4143c;border-radius:99px;padding:4px 16px;font-size:1.2rem}
+.cy-lives{display:block;font-size:.9rem;letter-spacing:1px;white-space:nowrap}
+.cy-seats>span{display:flex;flex-direction:column;align-items:center}
+.cy-num{font-style:normal;font-size:.85rem;background:#0c0520;border-radius:99px;padding:1px 10px}
+.cy-seats>span.now .cy-num{background:var(--gold);color:var(--edge)}
+.cy-status{font-style:normal;background:#17925a;border-radius:99px;padding:2px 12px}.cy-status.out{background:#d4143c}
+.cy-order{list-style-position:inside;width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
+.cy-order li{background:var(--panel);border-radius:12px;padding:8px 12px;border:3px solid transparent}
+.cy-order li.me{border-color:var(--gold)}.cy-order li.out{opacity:.5}
+.cy-order li span{float:right}.cy-order .cy-lives{display:inline}
+.cy-peek .cy-card{width:min(320px,88vw)}.cy-peek .cy-card>b{font-size:1.8rem}.cy-peek .cy-card>small{font-size:1.15rem}
+.cy-beatbar .cy-beat{gap:10px}.cy-beatbar .cy-beat i{width:40px;height:40px;font-size:1.2rem}
+.cy-actions{position:sticky;bottom:8px;z-index:5}
+#cy-bar:empty{display:none}
+#cy-bar{padding:4px 16px}
+.host.coyote #cy-a{gap:10px}
