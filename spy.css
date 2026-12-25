@@ -1,0 +1,26 @@
+.sp-people{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.sp-person{display:flex;flex-direction:column;align-items:center;width:130px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;opacity:1}
+.sp-person:disabled{cursor:default}
+.sp-av,.sp-loc{position:relative;display:grid;place-items:center;aspect-ratio:1;container-type:inline-size;overflow:hidden;border-radius:16px;background:#ffffff1a}
+.sp-av{width:120px}.sp-loc{width:100%}
+.sp-av em,.sp-loc em{font-style:normal;font-size:50cqw}
+.sp-av em{align-self:end}
+.sp-av img,.sp-loc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sp-av img.face{inset:auto;height:auto;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff}
+.sp-play{text-align:center;width:min(1200px,100%);margin:auto}
+#clock{font-size:clamp(3rem,9vw,6rem);margin:0}
+.sp-places{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin-top:16px}
+.sp-places button{background:#0006;border:1px solid #fff3;border-radius:12px;color:#fff;padding:4px;font:inherit;font-size:.85rem}
+.sp-places .sp-loc{aspect-ratio:3/2}.sp-places em{font-size:28cqw}
+.sp-reveal{display:flex;gap:24px;justify-content:center;align-items:center}.sp-reveal .sp-loc{width:220px}
+#cam{width:240px;height:240px;border-radius:50%;border:5px dashed #ffcf3f;touch-action:none;display:block;margin:0 auto}
+.sp-secret{text-align:center;min-height:300px}.sp-secret .shown,.sp-secret.show .hid{display:none}.sp-secret.show .shown{display:block}
+.sp-secret .sp-loc{max-width:220px;margin:auto}.sp-secret .hid{display:flex;justify-content:center}
+#hold{touch-action:none;user-select:none;-webkit-user-select:none}
+.games{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.game{width:240px;padding:18px;border-radius:20px;border:2px solid #fff4;background:#0006;color:#fff;text-decoration:none;text-align:center}
+.game em{display:block;font-style:normal;font-size:5rem}.game img{width:100%;border-radius:12px}
+.sp-av{aspect-ratio:3/4}
+.sp-av i.body{position:absolute;inset:0;background:url(images/spy/bodies.jpg) no-repeat;background-size:400% 200%}
+.sp-loc,.sp-places .sp-loc{aspect-ratio:4/3}.sp-loc i.pair{position:absolute;inset:0;background-size:100% 200%}
+.spy-art{width:min(560px,100%);border-radius:20px}

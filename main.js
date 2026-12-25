@@ -1,0 +1,35 @@
+(async function () {
+  const { app, esc } = UI;
+  const q = new URLSearchParams(location.search), room = q.get('join');
+  // Old Mafia links (?join=CODE) still work.
+  const game = q.get('game') || (room ? 'mafia' : '');
+  document.body.className = 'landing';
+  UI.ambience('dusk');
+  const back = '<a class="link" href="./">← All games</a>';
+  const joinForm = () => `<form id="j"><input id="c" maxlength="5" placeholder="Room code" autocomplete="off" required><button class="btn ghost">Join</button></form>${back}`;
+  const wire = () => document.getElementById('j').onsubmit = e => { e.preventDefault(); location.search = `?game=${game}&join=` + encodeURIComponent(document.getElementById('c').value.trim()); };
+
+  if (game === 'spyfall') {
+    document.title = 'Spyfall';
+    if (room) return Spy.join(room);
+    app().innerHTML = `<main class="home enter"><img class="spy-art" src="images/spy/landing.jpg" alt="" onerror="this.remove()"><h1 class="title">SPY<br><span>FALL</span></h1><p class="note">Everyone knows where you are. Except one.</p>
+      <button class="btn big" id="host">🕵️ Host a game</button>${Spy.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+    document.getElementById('host').onclick = () => { UI.stayAwake(); Spy.host(false); };
+    const r = document.getElementById('resume'); if (r) r.onclick = () => Spy.host(true);
+    return wire();
+  }
+  if (game === 'mafia') {
+    app().innerHTML = '<main class="splash"><p class="loading-text">Loading the town…</p><div class="bar"><i></i></div></main>';
+    await Promise.race([Art.preload(), new Promise(r => setTimeout(r, 6000))]);
+    if (room) return Player.start(room);
+    app().innerHTML = `<main class="home enter">${Art.html('landing', 'hero float')}<h1 class="title">MAFIA<br><span>NIGHT</span></h1><p class="note">Trust no one. Not even your mum.</p>
+      <button class="btn big" id="host">🎩 Host a game</button>${Host.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+    document.getElementById('host').onclick = () => { UI.stayAwake(); Host.start(false); };
+    const r = document.getElementById('resume'); if (r) r.onclick = () => Host.start(true);
+    return wire();
+  }
+  document.title = 'Family Game Night';
+  app().innerHTML = `<main class="home enter"><h1 class="title">FAMILY<br><span>GAME NIGHT</span></h1><p class="note">Pick tonight’s game.</p><div class="games">
+    <a class="game" href="?game=mafia"><img src="images/logo.jpg" alt=""><h2>Mafia</h2><p>Secret roles · 4+ players</p></a>
+    <a class="game" href="?game=spyfall"><em>🕵️</em><img class="spy-art" src="images/spy/landing.jpg" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"><h2>Spyfall</h2><p>Find the spy · 3–12 players</p></a></div></main>`;
+})();
