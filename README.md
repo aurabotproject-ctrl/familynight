@@ -1,6 +1,6 @@
 # Family Game Night
 
-Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em and Coyote Chaos, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
+Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em, Coyote Chaos and Hues and Clues, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
 
 A phone-based Mafia party game. The narrator hosts on a computer; players scan a QR code. No server or accounts needed.
 
@@ -47,6 +47,20 @@ Pictures go in `images/poker/`; see `POKER-PROMPTS.md`. The game plays fine with
 5. Clean round? Press **Nailed it!** The next player picks 1 of 3 cards on their phone and taps where it goes.
 
 Card words are in `coyote-cards.js`. Pictures go in `images/coyote/`; see `COYOTE-PROMPTS.md`. It plays fine with emoji until you add them.
+
+## Hues and Clues
+3–10 players. A colour-guessing game, inspired by Hues and Cues (The Op). This is an unofficial version for home play.
+
+1. Host on the TV. Players scan, take a face photo and join. Their face becomes their marker.
+2. Choose **Take turns** or **All at once**, and who goes first. **Start the game**.
+3. The clue giver picks 1 of 4 secret colours on their phone, then says **one word** out loud (typing it shows it on the TV).
+4. Everyone else taps the small board on their phone, picks a square in the zoomed view and places a marker.
+5. The clue giver adds a clue of up to **two words**, or skips to scoring. A second marker each, in reverse order.
+6. The TV shows the frame and the points. Press **Next turn** on the TV or any phone.
+
+Scoring: exact square 3, inside the 3×3 frame 2, just outside 1. The clue giver gets 1 per marker inside the frame (2 with three players). 3–6 players give clues twice each, 7–10 once, and a tie for first is played off.
+
+Pictures go in `images/hues/`; see `HUES-PROMPTS.md`. It plays fine with emoji until you add them. TVs and phones show colour differently, so treat the TV as the true colour.
 
 ## Put it on GitHub Pages
 1. On github.com create a new **public** repository, for example `mafia-night`.

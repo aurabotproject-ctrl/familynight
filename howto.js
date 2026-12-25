@@ -25,7 +25,8 @@
     spy: { url: 'images/spy/bodies.jpg', ratio: '1/1.33', y: [37, 32, 36, 34, 32, 35, 32, 31], size: 46 },
     fake: { url: 'images/fake/bodies.png', ratio: '3/4', y: [39, 39, 39, 40, 38, 39, 38, 39], size: 47 },
     boom: { url: 'images/boom/roles.webp', ratio: '3/4', y: [36, 36, 36, 36, 36, 36, 36, 36], size: 47 },
-    poker: { url: 'images/poker/lobby.webp', ratio: '3/4', y: [42, 44, 43, 43, 36, 37, 38, 39], size: 48 }
+    poker: { url: 'images/poker/lobby.webp', ratio: '3/4', y: [42, 44, 43, 43, 36, 37, 38, 39], size: 48 },
+    hues: { url: 'images/hues/lobby.webp', ratio: '3/4', y: [35, 35, 35, 35, 35, 35, 35, 35], size: 50 }
   };
   function who(kind, i, x, y, w, d = 0, cls = 'pop', face = FACES[i]) {
     const s = SHEETS[kind];
@@ -262,6 +263,37 @@
       [() => emo('🏆', 34, 6, 32) + tag(L('Last one standing wins', '마지막 생존자 승리'), 4, 56, 44, .8, 'gold') + tag(L('Or play as one team', '또는 한 팀으로 협동'), 52, 56, 44, 1.4, 'blue'),
         'The last player standing wins. In team play you share 3 strikes and win by beating a long line together. Have fun!',
         '마지막까지 남은 사람이 승리! 협동 모드에서는 실수 3번을 함께 쓰고, 긴 줄을 같이 성공하면 승리해요. 재미있게 하세요!']
+    ]
+  };
+
+  /* A small patch of the colour board. marks: [column, row, text] */
+  const chips = (x, y, w, marks = [], framed = false, d = 0) => at(x, y, w, `<span class="ht-chips">${Array.from({ length: 35 }, (_, i) => `<i style="background:hsl(${190 + (i % 7) * 17} 75% ${78 - Math.floor(i / 7) * 11}%)"></i>`).join('')}${framed ? '<b class="ht-box"></b>' : ''}${marks.map(([c, r, t], i) => `<u style="left:${(c + .5) / 7 * 100}%;top:${(r + .5) / 5 * 100}%;animation-delay:${d + .5 + i * .5}s">${t}</u>`).join('')}</span>`, 'pop', d);
+  GAMES.hues = {
+    en: 'Hues and Clues', ko: '휴즈 앤 클루즈', scenes: [
+      [() => chips(18, 2, 64) + pic('hues/mascot.webp', 1, 34, 24, .6, 'rise').replace('ht-card', 'ht-cut') + big('🎨', 80, 46, 18, .9) + tag(L('One word. 480 colours.', '단어 하나, 색깔 480개.'), 20, 62, 60, 1.2, 'gold'),
+        'One player describes a secret colour with tiny clues. Everyone else tries to find it on the board.',
+        '한 사람이 짧은 힌트로 비밀 색을 설명하고, 나머지는 판에서 그 색을 찾아요.'],
+      [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('3–10 players', '3–10명'), 12, 62, 40, 1.4, 'gold'),
+        '3 to 10 players. The TV shows the colour board. Scan the code, put your face on a character and join. Your face becomes your marker!',
+        '3명에서 10명까지. TV에 색깔 판이 나와요. QR 코드를 찍고 캐릭터에 얼굴을 넣고 참가하세요. 내 얼굴이 마커가 돼요!'],
+      [() => holdPhone(36, '<span class="ht-inner" style="background:#d65db1"><b>H26</b></span>') + emo('🤫', 10, 24, 18, .8) + emo('🙈', 72, 24, 18, 1.1),
+        'The clue giver picks 1 of 4 secret colours on their phone. Only they can see it.',
+        '힌트를 주는 사람이 휴대폰에서 비밀 색 4개 중 1개를 골라요. 본인만 볼 수 있어요.'],
+      [() => tag(L('“Flamingo!”', '“플라밍고!”'), 25, 8, 50, .2, 'bubble') + who('hues', 1, 38, 22, 24, .8, 'float') + tag(L('No colour names, letters or numbers', '색 이름, 글자, 숫자 금지'), 14, 62, 72, 1.6, 'red'),
+        'First clue: ONE word, said out loud. No basic colour names like red or blue, no letters or numbers, and no pointing at things in the room.',
+        '첫 번째 힌트는 한 단어! 빨강, 파랑 같은 기본 색 이름, 글자와 숫자, 방 안 물건 가리키기는 안 돼요.'],
+      [() => chips(18, 4, 64, [[2, 1, '😀'], [4, 2, '😎'], [1, 3, '🤓']], false, .2) + tag(L('One marker each, no sharing squares', '한 명당 1개, 같은 칸 금지'), 16, 62, 68, 2, 'gold'),
+        'Everyone else takes a turn placing a marker: tap the board on your phone, zoom in and choose a square.',
+        '나머지는 차례대로 마커를 놓아요. 휴대폰에서 판을 누르고, 확대해서 칸을 고르세요.'],
+      [() => tag(L('“Bubble gum”', '“풍선 껌”'), 25, 0, 50, .2, 'bubble') + chips(18, 14, 64, [[3, 2, '😀'], [3, 1, '😎'], [4, 3, '🤓']], false, .8) + tag(L('Or skip and score now', '또는 건너뛰고 바로 점수'), 22, 68, 56, 2.2),
+        'Second clue: up to TWO words, or skip it. Then everyone places a second marker in reverse order. No “lighter” or “darker”!',
+        '두 번째 힌트는 두 단어까지, 건너뛰어도 돼요. 그다음 반대 순서로 마커를 하나 더 놓아요. “더 밝게”, “더 진하게”는 금지!'],
+      [() => chips(4, 4, 52, [[3, 2, '🎯'], [2, 1, '😀'], [5, 4, '😎']], true) + tag(L('Exact square: 3', '정확한 칸: 3점'), 60, 6, 38, .8, 'gold') + tag(L('Inside the frame: 2', '틀 안: 2점'), 60, 22, 38, 1.4, 'green') + tag(L('Just outside: 1', '틀 바로 바깥: 1점'), 60, 38, 38, 2, 'blue') + tag(L('Clue giver: 1 per marker in the frame', '힌트 준 사람: 틀 안 마커당 1점'), 14, 62, 72, 2.8),
+        'Reveal! 3 points for the exact square, 2 inside the frame, 1 just outside. The clue giver gets 1 point for every marker inside the frame, or 2 with 3 players.',
+        '공개! 정확한 칸은 3점, 틀 안은 2점, 바로 바깥은 1점. 힌트 준 사람은 틀 안의 마커 1개당 1점, 3명일 때는 2점이에요.'],
+      [() => half('hues/moments.jpg', 1, 22, 1, 56) + tag(L('3–6 players: 2 clues each', '3–6명: 각자 2번'), 4, 56, 44, .8, 'gold') + tag(L('7–10 players: 1 each', '7–10명: 각자 1번'), 52, 56, 44, 1.4, 'blue'),
+        'Take turns giving clues. The highest score wins, and a tie for first is played off. Have fun!',
+        '돌아가며 힌트를 줘요. 점수가 가장 높은 사람이 승리, 동점이면 연장전! 재미있게 하세요!']
     ]
   };
 

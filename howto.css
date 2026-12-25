@@ -113,3 +113,9 @@ html[lang=ko] .ht-caption{word-break:keep-all}
 .ht-hand i{flex:0 1 2.3em;height:3.2em;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffdf6;color:#171233;border:.1em solid var(--edge);border-radius:.3em;font:800 4em/1 system-ui,sans-serif}
 .ht-hand u{text-decoration:none}.ht-hand .r{color:#d4143c}
 .ht-hand .bk{background:repeating-linear-gradient(45deg,#ff3d6e 0 .15em,#7b2cbf .15em .3em)}
+
+/* Colour patch for Hues and Clues */
+.ht-chips{position:relative;display:grid;grid-template-columns:repeat(7,1fr);width:100%;aspect-ratio:7/5;border:.6em solid var(--edge);border-radius:1.5em}
+.ht-chips u{position:absolute;transform:translate(-50%,-50%);text-decoration:none;font-size:5em;line-height:1;animation:ht-fade .4s both}
+.ht-box{position:absolute;left:28.5%;top:20%;width:43%;height:60%;border:.6em solid #fff;box-shadow:0 0 0 .3em #000}
+.ht-cut{display:block;width:100%;height:auto}

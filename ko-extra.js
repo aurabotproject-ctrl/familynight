@@ -1,5 +1,10 @@
 /* Korean text for Two Rooms and a Boom and Mafia. English on the left, Korean on the right. */
 window.KO_EXTRA = Object.fromEntries(`Coyote Chaos|코요테 대소동
+Hues and Clues|휴즈 앤 클루즈
+HUES|휴즈
+& CLUES|앤 클루즈
+One word. 480 colours. Good luck! 3–10 players.|단어 하나, 색깔 480개! 3–10명.
+Guess the colour · 3–10 players|색깔 맞히기 · 3–10명
 COYOTE|코요테
 CHAOS|대소동
 Stomp, stomp, don’t mess up! 3–10 players.|쿵, 쿵, 틀리면 안 돼! 3–10명.
