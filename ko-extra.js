@@ -1,5 +1,11 @@
 /* Korean text for Two Rooms and a Boom and Mafia. English on the left, Korean on the right. */
-window.KO_EXTRA = Object.fromEntries(`Coyote Chaos|코요테 대소동
+window.KO_EXTRA = Object.fromEntries(`Caveman Poets|원시인 시인
+CAVEMAN|원시인
+POETS|시인
+Me talk small. You guess big. 4–12 players.|말은 짧게, 정답은 크게! 4–12명.
+🦣 Host a game|🦣 방 만들기
+Small words, big laughs · 4–12 players|짧은 말, 큰 웃음 · 4–12명
+Coyote Chaos|코요테 대소동
 Hues and Clues|휴즈 앤 클루즈
 HUES|휴즈
 & CLUES|앤 클루즈

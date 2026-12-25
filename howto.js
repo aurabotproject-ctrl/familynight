@@ -297,6 +297,35 @@
     ]
   };
 
+  /* Art is optional: until you add it, the emoji underneath shows instead. */
+  const caveArt = (x, y, w, d = 0) => emo('🗿', x + w * .2, y + 4, w * .6, d) + at(x, y, w, '<img class="ht-cut" src="images/cave/mascot.webp" alt="" onload="this.parentElement.previousElementSibling.style.display=\'none\'" onerror="this.remove()">', 'rise', d);
+  const mini = (got) => `<div class="ht-row ${got ? 'ht-pick' : ''}">1 · ${L('dog', '개')}</div><div class="ht-row">3 · ${L('hot dog stand', '개 산책')}</div>`;
+  GAMES.cave = {
+    en: 'Caveman Poets', ko: '원시인 시인', scenes: [
+      [() => caveArt(32, 2, 36) + emo('🦣', 6, 24, 20, .5, 'float') + emo('🔥', 76, 26, 18, .8) + tag(L('Me talk small. You guess big.', '말은 짧게, 정답은 크게!'), 14, 62, 72, 1.3, 'gold'),
+        'Caveman Poets is a team word game. One Poet gives clues using only tiny words, and their team guesses before time runs out.',
+        '원시인 시인은 팀 단어 게임이에요. 시인이 짧은 말로만 힌트를 주고, 팀원들은 시간 안에 맞혀요.'],
+      [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('4–12 players, 2 teams', '4–12명, 2팀'), 12, 62, 46, 1.4, 'gold'),
+        'Scan the code, put your face on a character and join. The TV splits you into Team Glad and Team MAD. With an odd number, one person judges.',
+        'QR 코드를 찍고 캐릭터에 얼굴을 넣고 참가하세요. TV가 기쁨 팀과 화남 팀으로 나눠요. 홀수면 한 명은 심판이에요.'],
+      [() => phone(36, 3, 28, `<b>📜 ${L('Poet', '시인')}</b>${mini(false)}`) + emo('🤫', 10, 24, 18, .8) + emo('🙈', 72, 24, 18, 1.1),
+        'Only the Poet and the Judge see the card. It has a word worth 1 point and a phrase worth 3.',
+        '카드는 시인과 심판만 볼 수 있어요. 1점짜리 단어와 3점짜리 구절이 있어요.'],
+      [() => tag(L('“Pet. It go woof!”', '“집. 멍! 함!”'), 20, 8, 60, .2, 'bubble') + emo('🗣️', 40, 30, 20, .6, 'float') + tag('✔ ' + L('pet', '집'), 10, 54, 24, 1.2, 'green') + tag('✘ ' + L('animal', '동물'), 62, 54, 30, 1.8, 'red'),
+        'The Poet may only use words of one syllable. No gestures, no “sounds like”, no other languages, and no card words until your team says them.',
+        '시인은 한 글자 말만 써요. 손짓, “비슷한 소리”, 다른 언어는 금지. 팀원이 말하기 전에는 카드의 단어도 금지!'],
+      [() => phone(8, 3, 28, `<b>${L('YES! +1', '정답! +1')}</b>${mini(true)}`) + tag(L('Keep 1…', '1점 챙기기…'), 44, 18, 46, .8, 'blue') + tag(L('…or go for 3!', '…아니면 3점 도전!'), 44, 38, 46, 1.6, 'gold'),
+        'Team got the word? Keep 1 point and draw a new card, or push on for the phrase and make it 3. You can also go straight for the phrase.',
+        '팀이 단어를 맞혔나요? 1점을 챙기고 새 카드를 뽑거나, 구절까지 도전해 3점! 처음부터 구절을 노려도 돼요.'],
+      [() => emo('🦴', 30, 6, 32, 0, 'nudge') + big(L('NO!', '안 돼!'), 22, 40, 56, .8) + tag(L('Other team +1', '상대 팀 +1'), 28, 64, 44, 1.6, 'red'),
+        'Broke a rule? The Judge presses NO. The card is lost and the other team gets a point. Skipping a card also gives them a point. Bonk gently, or just shout!',
+        '규칙을 어겼나요? 심판이 “안 돼!”를 눌러요. 그 카드는 잃고 상대 팀이 1점. 넘기기도 상대에게 1점이에요. 살살 콩, 아니면 말로만!'],
+      [() => emo('⏳', 8, 14, 24) + emo('🏆', 62, 8, 30, .8) + tag(L('Teams take turns', '팀이 번갈아'), 6, 56, 42, 1, 'blue') + tag(L('Highest score wins', '높은 점수 승리'), 52, 56, 44, 1.6, 'gold'),
+        'Teams take turns until everyone has been the Poet. The higher score wins, and a tie gets one more round. Have fun!',
+        '모두가 시인을 할 때까지 팀이 번갈아 해요. 점수가 높은 팀이 승리, 동점이면 한 번 더! 재미있게 하세요!']
+    ]
+  };
+
   const G = GAMES[game === 'spy' ? 'spyfall' : game];
   if (!G) return;
 

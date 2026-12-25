@@ -1,6 +1,6 @@
 # Family Game Night
 
-Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em, Coyote Chaos and Hues and Clues, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
+Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em, Coyote Chaos, Hues and Clues and Caveman Poets, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
 
 A phone-based Mafia party game. The narrator hosts on a computer; players scan a QR code. No server or accounts needed.
 
@@ -61,6 +61,18 @@ Card words are in `coyote-cards.js`. Pictures go in `images/coyote/`; see `COYOT
 Scoring: exact square 3, inside the 3×3 frame 2, just outside 1. The clue giver gets 1 per marker inside the frame (2 with three players). 3–6 players give clues twice each, 7–10 once, and a tie for first is played off.
 
 Pictures go in `images/hues/`; see `HUES-PROMPTS.md`. It plays fine with emoji until you add them. TVs and phones show colour differently, so treat the TV as the true colour.
+
+## Caveman Poets
+4–12 players in two teams, Glad and MAD. A talk-in-tiny-words game, inspired by Poetry for Neanderthals (Exploding Kittens). This is an unofficial version for home play.
+
+1. Host on the TV (sound up). Players scan, take a face photo and join. Tap a player to move them between Glad, MAD and Judge.
+2. Choose the timer (60, 90 or 120 s), how many times each player is Poet, **1 syllable** or **2 (easy)**, and the card packs. **Start the game**.
+3. The Poet presses **Start** on their phone. Only the Poet and the Judge see the card.
+4. Poet: **Got the word +1**, then **Keep 1 point** or **Got the phrase +3**. **Skip** gives the other team 1.
+5. Judge: press **NO!** for a rule break. The card is lost and the other team gets 1.
+6. After the timer, check the cards on the TV. Tap one to change its result, then **Next turn**.
+
+There are 550 cards (`cave-cards.js`), and one doesn’t come back until all in the chosen packs have been used on that TV’s browser. Add family cards in the lobby as `word | phrase`. Cards are English and Korean. Pictures are in `images/cave/`; `CAVE-PROMPTS.md` has the prompts if you want to replace any.
 
 ## Put it on GitHub Pages
 1. On github.com create a new **public** repository, for example `mafia-night`.
