@@ -329,6 +329,34 @@
     ]
   };
 
+  const bombArt = (x, y, w, d = 0, cls = 'pop') => emo('💣', x, y, w, d, cls);
+  const page = (rows) => rows.map((r, i) => `<div class="ht-row ${i === 1 ? 'ht-pick' : ''}">${r}</div>`).join('');
+  GAMES.bomb = {
+    en: 'Bomb Squad', ko: '폭탄 해체반', scenes: [
+      [() => bombArt(36, 4, 30, 0, 'float') + emo('⚡', 8, 16, 20, .5) + emo('🍜', 72, 16, 20, .8) + half('bomb/moments.jpg', false, 26, 34, 48, 1) + tag(L('Keep talking, or it goes BOOM!', '계속 말해요, 안 그러면 펑!'), 12, 62, 76, 1.3, 'gold'),
+        'Bomb Squad is a two-team talking game. One team at a time tries to defuse a silly bomb.',
+        '폭탄 해체반은 두 팀이 하는 말하기 게임이에요. 한 팀씩 우스꽝스러운 폭탄을 해체해요.'],
+      [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('4–16 players, 2 teams', '4–16명, 2팀'), 12, 62, 46, 1.4, 'gold'),
+        'Scan the code, put your face on a character and join. The TV splits you into Team Sparks and Team Noodles.',
+        'QR 코드를 찍고 캐릭터에 얼굴을 넣고 참가하세요. TV가 번개 팀과 국수 팀으로 나눠요.'],
+      [() => phone(10, 3, 28, `<b>✂️ ${L('Defuser', '해체 담당')}</b><span class="ht-face">💣</span><b>2:41</b>`) + phone(62, 3, 28, `<b>📖 ${L('Expert', '전문가')}</b>${page(['1 …', L('cut the 2nd', '2번째 자르기'), '3 …'])}`, .6) + emo('🙈', 42, 26, 16, 1.1),
+        'One player sees the bomb. Teammates see only the manual. No peeking at each other’s screens!',
+        '한 명은 폭탄을 보고, 팀원들은 설명서만 봐요. 서로 화면 훔쳐보기 금지!'],
+      [() => tag(L('“Three wires: blue, red, white!”', '“선 세 개: 파랑, 빨강, 하양!”'), 8, 8, 70, .2, 'bubble') + emo('😰', 10, 30, 20, .5, 'float') + tag(L('“Cut the last one!”', '“마지막 선 잘라!”'), 24, 52, 62, 1.6, 'bubble') + emo('🤓', 72, 28, 20, 1.3, 'float'),
+        'The Defuser describes what is there, and the Experts find the rule. Start with the serial number, batteries, lights and ports.',
+        '해체 담당은 보이는 것을 말하고, 전문가는 규칙을 찾아요. 일련번호, 건전지, 표시등, 포트부터!'],
+      [() => tag('🗣️ ' + L('Mum: wires', '엄마: 전선'), 16, 8, 68, .2, 'blue') + tag('🗣️ ' + L('Jun: button', '준: 버튼'), 16, 28, 68, 1, 'gold') + tag('🗣️ ' + L('Gran: symbols', '할머니: 기호'), 16, 48, 68, 1.8, 'green'),
+        'Experts take turns. Each puzzle’s page goes to one person, and their phone tells them when it is their turn.',
+        '전문가는 돌아가며 설명해요. 퍼즐마다 한 명이 설명서를 맡고, 차례가 되면 휴대폰이 알려줘요.'],
+      [() => big('✖', 10, 10, 24, .2) + big('✖', 38, 10, 24, .8) + big('✖', 66, 10, 24, 1.4) + bombArt(38, 38, 24, 2) + tag(L('3 strikes = KABOOM', '실수 3번 = 펑!'), 22, 64, 56, 2.2, 'red'),
+        'A wrong move is a strike and the clock speeds up. Three strikes, or running out of time, and it blows up in glitter.',
+        '틀리면 실수 1번, 시계가 빨라져요. 실수 3번이나 시간 초과면 반짝이가 펑!'],
+      [() => emo('🎉', 10, 12, 24) + emo('🏆', 60, 8, 30, .8) + tag(L('+1 each puzzle', '퍼즐마다 +1'), 6, 56, 42, 1, 'blue') + tag(L('Defused: +3 and time bonus', '성공: +3, 시간 보너스'), 50, 56, 46, 1.6, 'gold'),
+        'Solve puzzles for points, with a bonus for defusing fast. Teams take turns, and the most points wins. Good luck!',
+        '퍼즐을 풀어 점수를 얻고, 빨리 해체하면 보너스! 팀이 번갈아 하고 점수가 높은 팀이 승리. 행운을 빌어요!']
+    ]
+  };
+
   const G = GAMES[game === 'spy' ? 'spyfall' : game];
   if (!G) return;
 

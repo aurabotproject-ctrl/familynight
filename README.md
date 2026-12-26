@@ -1,6 +1,6 @@
 # Family Game Night
 
-Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em, Coyote Chaos, Hues and Clues and Caveman Poets, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
+Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em, Coyote Chaos, Hues and Clues, Caveman Poets and Bomb Squad, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
 
 A phone-based Mafia party game. The narrator hosts on a computer; players scan a QR code. No server or accounts needed.
 
@@ -74,6 +74,18 @@ Pictures go in `images/hues/`; see `HUES-PROMPTS.md`. It plays fine with emoji u
 6. After the timer, check the cards on the TV. Tap one to change its result, then **Next turn**.
 
 There are 550 cards (`cave-cards.js`), and one doesn’t come back until all in the chosen packs have been used on that TV’s browser. Add family cards in the lobby as `word | phrase`. Cards are English and Korean. Pictures are in `images/cave/`; `CAVE-PROMPTS.md` has the prompts if you want to replace any.
+
+## Bomb Squad
+4–16 players in two teams, Sparks and Noodles. A talk-fast defusing game, inspired by Keep Talking and Nobody Explodes (Steel Crate Games). This is an unofficial version for home play.
+
+1. Host on the TV (sound up). Players scan, take a face photo and join. Tap a player to change team. Each team needs 2 or more.
+2. Choose **Easy, Normal or Hard** (3, 4 or 5 puzzles), the timer, bombs per team, how the manual is shared and which puzzles. **Start the game**.
+3. The **Defuser** is the only one who sees the bomb. Their teammates are **Experts** and see only the manual. The other team watches the TV.
+4. With **Take turns**, each puzzle’s manual page goes to one Expert, and their phone says when it is their turn. **Everyone sees** gives all Experts every page.
+5. A wrong move is a strike and the clock speeds up. Three strikes or no time: KABOOM.
+6. 1 point per puzzle. A defused bomb adds 3, plus 1 for every 30 seconds left. A level score goes to the team that saved more time.
+
+Puzzles: wires, the big button, symbol keypads, Simon Says, memory, stripy wires and the invisible maze. The wire, button, Simon, memory and stripy-wire rules follow version 1 of the game’s manual. The symbol columns and mazes are made for this version, so use the pages in the app, not a printed manual. The rules are in `bomb-engine.js`, the screens in `bomb.js`. Pictures are in `images/bomb/`; see `BOMB-PROMPTS.md`.
 
 ## Test with bots
 Every game’s start page has a **🤖 Test with bots** button (or open `demo.html`). A pretend TV and pretend phones play the whole game on one screen, so you can check how it looks and plays without other people. Pick the game, number of bots, speed and language. **Pause bots** to tap the screens yourself, **One step** to move one action at a time, and tap a bot’s name to enlarge its phone. It uses its own temporary memory, so your saved rooms and photos aren’t touched, and it doesn’t use the internet connection between phones, so still try one round on real phones.

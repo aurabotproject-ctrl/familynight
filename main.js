@@ -79,6 +79,16 @@
     const r = document.getElementById('resume'); if (r) r.onclick = () => Cave.host(true);
     return wire();
   }
+  if (game === 'bomb') {
+    document.title = 'Bomb Squad';
+    if (room) return Bomb.join(room);
+    app().innerHTML = `<main class="home enter"><div id="art" class="spy-art"></div><h1 class="title">BOMB<br><span>SQUAD</span></h1><p class="note">Keep talking, or everybody explodes! 4–16 players.</p>
+      <button class="btn big" id="host">💣 Host a game</button>${howto}${Bomb.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+    Bomb.landing(() => document.getElementById('art'));
+    document.getElementById('host').onclick = () => { UI.stayAwake(); Bomb.host(false); };
+    const r = document.getElementById('resume'); if (r) r.onclick = () => Bomb.host(true);
+    return wire();
+  }
   if (game === 'mafia') {
     app().innerHTML = '<main class="splash"><p class="loading-text">Loading the town…</p><div class="bar"><i></i></div></main>';
     await Promise.race([Art.preload(), new Promise(r => setTimeout(r, 6000))]);
@@ -98,5 +108,6 @@
     <a class="game" href="?game=poker"><i class="tile poker-tile"></i><h2>Texas Hold’em</h2><p>Chips and bluffs · 2–10 players</p></a>
     <a class="game" href="?game=coyote"><i class="tile coyote-tile"></i><h2>Coyote Chaos</h2><p>Stomp, clap, remember · 3–10 players</p></a>
     <a class="game" href="?game=hues"><i class="tile hues-tile"></i><h2>Hues and Clues</h2><p>Guess the colour · 3–10 players</p></a>
-    <a class="game" href="?game=cave"><i class="tile cave-tile"></i><h2>Caveman Poets</h2><p>Small words, big laughs · 4–12 players</p></a></div></main>`;
+    <a class="game" href="?game=cave"><i class="tile cave-tile"></i><h2>Caveman Poets</h2><p>Small words, big laughs · 4–12 players</p></a>
+    <a class="game" href="?game=bomb"><i class="tile bomb-tile"></i><h2>Bomb Squad</h2><p>Talk fast, don’t explode · 4–16 players</p></a></div></main>`;
 })();

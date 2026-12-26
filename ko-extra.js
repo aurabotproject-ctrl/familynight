@@ -1,5 +1,10 @@
 /* Korean text for Two Rooms and a Boom and Mafia. English on the left, Korean on the right. */
-window.KO_EXTRA = Object.fromEntries(`Caveman Poets|원시인 시인
+window.KO_EXTRA = Object.fromEntries(`Bomb Squad|폭탄 해체반
+BOMB|폭탄
+SQUAD|해체반
+Keep talking, or everybody explodes! 4–16 players.|계속 말해요, 안 그러면 펑! 4–16명.
+Talk fast, don’t explode · 4–16 players|빨리 말하고, 터지지 말기 · 4–16명
+Caveman Poets|원시인 시인
 CAVEMAN|원시인
 POETS|시인
 Me talk small. You guess big. 4–12 players.|말은 짧게, 정답은 크게! 4–12명.
