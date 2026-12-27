@@ -1,4 +1,4 @@
-/* Block Rush: two teams stack blocks on two boards at once. Droppers drop, one pusher per team
+/* Block Rush: two teams stack blocks on two boards at once. Droppers take turns, one pusher per team
    shoves finished rows over to the other side. Rules are in block-engine.js. */
 window.Block = (function () {
   const { app, esc, store, rand, confetti, flash, ambience, burst } = UI;
@@ -11,13 +11,18 @@ window.Block = (function () {
   // Inside the test page, phones are told the next sensible button so the bots can play properly.
   const DEMO = (() => { try { return !!window.parent.DEMO_HUB; } catch { return false; } })();
 
-  /* One costume and one colour each, in the order they sit on images/block/lobby. */
+  /* One costume each, in the order they sit on images/block/lobby. The colour only trims their name card. */
   const CAST = [
-    ['Rooster Rita', '수탉 리타', '🐔', '#ff4d5e', '●', 'Red', '빨강'], ['Beaver Bo', '비버 보', '🦫', '#ff9326', '▲', 'Orange', '주황'],
-    ['Giraffe Gigi', '기린 지지', '🦒', '#ffe234', '■', 'Yellow', '노랑'], ['Dino Dex', '공룡 덱스', '🦖', '#35d46a', '★', 'Green', '초록'],
-    ['Robo Jelly', '젤리 로봇', '🤖', '#2fd8ff', '◆', 'Cyan', '하늘'], ['Mole Momo', '두더지 모모', '🐹', '#4a6cff', '✚', 'Blue', '파랑'],
-    ['Unicorn Uma', '유니콘 우마', '🦄', '#b061ff', '♥', 'Purple', '보라'], ['Piggy Pop', '꿀꿀 팝', '🐷', '#ff7ac8', '☾', 'Pink', '분홍']
+    ['Rooster Rita', '수탉 리타', '🐔', '#ff4d5e'], ['Beaver Bo', '비버 보', '🦫', '#ff9326'],
+    ['Giraffe Gigi', '기린 지지', '🦒', '#ffe234'], ['Dino Dex', '공룡 덱스', '🦖', '#35d46a'],
+    ['Robo Jelly', '젤리 로봇', '🤖', '#2fd8ff'], ['Mole Momo', '두더지 모모', '🐹', '#4a6cff'],
+    ['Unicorn Uma', '유니콘 우마', '🦄', '#b061ff'], ['Piggy Pop', '꿀꿀 팝', '🐷', '#ff7ac8']
   ];
+  /* Every shape has its own colour and symbol: [colour, symbol, English, Korean]. */
+  const BLOCKS = {
+    I: ['#2fd8ff', '◆', 'Cyan', '하늘'], O: ['#ffe234', '■', 'Yellow', '노랑'], T: ['#b061ff', '♥', 'Purple', '보라'], S: ['#35d46a', '★', 'Green', '초록'],
+    Z: ['#ff4d5e', '●', 'Red', '빨강'], J: ['#4a6cff', '✚', 'Blue', '파랑'], L: ['#ff9326', '▲', 'Orange', '주황']
+  };
   const TEAMS = [['Team Hammer', '망치 팀', '🔨'], ['Team Wrench', '렌치 팀', '🔧']];
   const teamName = t => `${TEAMS[t][2]} ${L(TEAMS[t][0], TEAMS[t][1])}`;
 
@@ -34,11 +39,11 @@ window.Block = (function () {
   const look = p => Sprites.figure('block', p.body % 8, p.face, CAST[p.body % 8][2], p.body * 47);
   const person = (p, extra = '') => `<span class="sp-person bk-person" style="--c:${CAST[p.body % 8][3]}">${look(p)}<b class="nm">${esc(p.name)}</b>${extra}</span>`;
   const coverArt = () => cover ? `<img class="bk-cover" src="${cover}" alt="Block Rush">` : '<div class="bk-cover stand"><i></i><i></i><i></i><i></i><b>BLOCK<br>RUSH</b></div>';
-  const swatch = (c, label = '') => `<i class="bk-sq" style="--c:${CAST[c][3]}">${CAST[c][4]}</i>${label}`;
-  const nextPiece = (type, c) => {
+  const swatch = k => `<i class="bk-sq" style="--c:${BLOCKS[k][0]}">${BLOCKS[k][1]}</i>`;
+  const nextPiece = type => {
     if (!type) return '';
     const m = E.SHAPES[type];
-    return `<span class="bk-next" style="--c:${CAST[c][3]};grid-template-columns:repeat(${m[0].length},1em)">${m.join('').split('').map(x => `<i class="${x === '1' ? 'on' : ''}"></i>`).join('')}</span>`;
+    return `<span class="bk-next" style="--c:${BLOCKS[type][0]};grid-template-columns:repeat(${m[0].length},1em)">${m.join('').split('').map(x => `<i class="${x === '1' ? 'on' : ''}"></i>`).join('')}</span>`;
   };
 
   let ac;
@@ -63,11 +68,8 @@ window.Block = (function () {
   /* ---------- rules ---------- */
   const RULES = [
     ['👥', 'Two teams, two boards, both playing at the same time. 4–8 players.', '두 팀, 두 게임판, 동시에 진행. 4~8명.'],
-    ['🎨', 'Everyone has a colour. All your blocks are that colour.', '모두 자기 색이 있어요. 내 블록은 전부 그 색.'],
-    ['🧱', 'Droppers: every dropper has a piece falling at the same time. Move it, turn it, drop it.', '블록 담당: 모두의 블록이 동시에 떨어져요. 옮기고, 돌리고, 내려놓으세요.'],
-    ['👻', 'Falling pieces pass through each other. When they land, shared squares melt into one.', '떨어지는 블록은 서로 통과해요. 착지하면 겹친 칸은 하나가 돼요.'],
-    ['🥇', 'A shared square takes the colour of whoever landed first. Landed at the same moment? It is picked at random.', '겹친 칸은 먼저 착지한 사람의 색. 동시에 착지하면 무작위.'],
-    ['🧲', 'If a piece lands on top of yours while you are passing through it, yours sticks right there.', '내 블록이 통과 중인 자리에 다른 블록이 착지하면, 내 블록도 그 자리에 붙어요.'],
+    ['🧱', 'Droppers take turns. One piece falls on your team’s board: move it, turn it, drop it. When it lands, the next dropper gets the next piece.', '블록 담당은 차례대로 해요. 팀 게임판에 블록이 하나씩 떨어져요. 옮기고, 돌리고, 내려놓으세요. 착지하면 다음 담당 차례.'],
+    ['🎨', 'Every shape has its own colour, so rows are a mix of colours.', '모양마다 색이 달라서 한 줄에 여러 색이 섞여요.'],
     ['✨', 'A full row does NOT disappear. It sits there glowing until your pusher pushes it out.', '꽉 찬 줄은 사라지지 않아요. 밀기 담당이 밀어낼 때까지 빛나며 남아요.'],
     ['🕹️', 'Pusher: move your arrow up or down to a glowing row, then tap its colours from LEFT to RIGHT.', '밀기 담당: 화살표를 빛나는 줄로 옮긴 뒤, 그 줄의 색을 왼쪽부터 순서대로 누르세요.'],
     ['❌', 'One wrong colour and you start that row again after a short pause.', '색을 하나라도 틀리면 잠깐 멈춘 뒤 처음부터.'],
@@ -96,6 +98,8 @@ window.Block = (function () {
   function host(resume) {
     g = (resume && store.get(KEY)) || { code: rand(5, 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'), players: [], phase: 'lobby', opts: {}, pushers: ['', ''], wins: [0, 0], S: null, serial: 0 };
     g.opts = { speed: 'normal', quiet: false, ...g.opts };
+    // A game saved before droppers took turns cannot be carried on.
+    if (g.S && !g.S.teams[0].order) { g.S = null; g.phase = 'lobby'; }
     // A reloaded TV comes back paused, so nobody's blocks fall while phones reconnect.
     if (g.phase === 'count') g.phase = 'play';
     if (g.phase === 'play') g.paused = true;
@@ -160,7 +164,7 @@ window.Block = (function () {
     let ok = false;
     if (m.type === 'mv') ok = E.move(g.S, p.pid, String(m.a));
     else if (m.type === 'sel') ok = E.select(g.S, p.pid, m.d);
-    else if (m.type === 'key') ok = E.key(g.S, p.pid, m.c);
+    else if (m.type === 'key') ok = E.key(g.S, p.pid, String(m.c));
     if (ok) { events(); update(); }
   }
 
@@ -168,7 +172,7 @@ window.Block = (function () {
     if (!canStart()) { g.phase = 'lobby'; return update(); }
     if (rotate) for (const t of [0, 1]) { const m = members(t), i = m.indexOf(pusherOf(t)); g.pushers[t] = m[(i + 1) % m.length].pid; }
     for (const t of [0, 1]) g.pushers[t] = pusherOf(t).pid;
-    const list = online().map(p => ({ id: p.pid, team: p.team, color: p.body, role: g.pushers[p.team] === p.pid ? 'push' : 'drop' }));
+    const list = online().map(p => ({ id: p.pid, team: p.team, role: g.pushers[p.team] === p.pid ? 'push' : 'drop' }));
     g.S = E.start(list, g.opts);
     g.phase = 'count'; g.count = 3999; g.paused = false; g.serial++; prev = 0;
     update();
@@ -224,8 +228,8 @@ window.Block = (function () {
     if (!P) return { ...base, phase: 'wait' };
     const T = S.teams[P.team];
     const v = { ...base, team: P.team, role: P.role, paused: !!g.paused, count: g.phase === 'count' ? Math.ceil(g.count / 1000) : 0, winner: S.winner };
-    if (P.role === 'drop') v.next = P.next;
-    else Object.assign(v, { sel: T.sel, rows: T.full, typed: T.typed, width: S.W, locked: S.time < T.lockedUntil, colors: g.players.filter(x => S.players[x.pid]).map(x => x.body), pushed: T.pushed });
+    if (P.role === 'drop') Object.assign(v, { next: T.next, now: E.current(S, P.team), after: E.upNext(S, P.team), shape: T.piece?.t || '' });
+    else Object.assign(v, { sel: T.sel, rows: T.full, typed: T.typed, width: S.W, locked: S.time < T.lockedUntil, pushed: T.pushed });
     if (DEMO && g.phase === 'play') v.hint = E.hint(S, p.pid);
     return v;
   }
@@ -247,7 +251,7 @@ window.Block = (function () {
   function lobby() {
     const url = `${location.origin}${location.pathname}?game=block&join=${g.code}`, q = qrcode(0, 'M');
     q.addData(url); q.make();
-    const card = (p, t) => `<div class="bk-pick">${person(p, `<small>${swatch(p.body)} ${L(CAST[p.body % 8][0], CAST[p.body % 8][1])}</small>`)}
+    const card = (p, t) => `<div class="bk-pick">${person(p, `<small>${L(CAST[p.body % 8][0], CAST[p.body % 8][1])}</small>`)}
       <span class="bk-role">${pusherOf(t) === p ? L('🕹️ Pusher', '🕹️ 밀기') : L('🧱 Dropper', '🧱 블록')}</span>
       <span class="bk-tools"><button data-bk="switch" data-v="${esc(p.pid)}" title="Other team">⇄</button><button data-bk="pusher" data-v="${esc(p.pid)}" title="Make pusher">🕹️</button><button data-bk="kick" data-v="${esc(p.pid)}" title="Remove">✕</button></span></div>`;
     const column = t => `<div class="bk-team t${t}"><h3>${teamName(t)} (${members(t).length})</h3>${members(t).map(p => card(p, t)).join('') || `<p class="note">${L('Waiting…', '기다리는 중…')}</p>`}</div>`;
@@ -264,15 +268,14 @@ window.Block = (function () {
   function side(t) {
     const S = g.S, T = S.teams[t], crew = g.players.filter(p => S.players[p.pid]?.team === t).sort((a, b) => (S.players[a.pid].role === 'push') - (S.players[b.pid].role === 'push'));
     const who = p => {
-      const P = S.players[p.pid];
-      return `<div class="bk-crew ${conns.has(p.pid) ? '' : 'gone'}">${person(p)}<span>${P.role === 'push'
-        ? `<small>🕹️ ${L('Pusher', '밀기')}</small>${swatch(p.body)}`
-        : `<small>${L('Next', '다음')}</small>${nextPiece(P.next, p.body)}`}</span></div>`;
+      const P = S.players[p.pid], now = E.current(S, t) === p.pid;
+      const job = P.role === 'push' ? `🕹️ ${L('Pusher', '밀기')}` : now ? `🧱 <b>${L('Building!', '쌓는 중!')}</b>` : E.upNext(S, t) === p.pid ? L('Up next', '다음 차례') : L('Waiting', '대기');
+      return `<div class="bk-crew ${now ? 'now' : ''} ${conns.has(p.pid) ? '' : 'gone'}">${person(p)}<span><small>${job}</small></span></div>`;
     };
-    return `<h2>${teamName(t)} <small>★ ${g.wins[t]}</small></h2><p class="bk-stat">📤 ${L('Rows pushed', '밀어낸 줄')}: <b>${T.pushed}</b></p><div class="bk-crews">${crew.map(who).join('')}</div>`;
+    return `<h2>${teamName(t)} <small>★ ${g.wins[t]}</small></h2><p class="bk-stat">📤 ${L('Rows pushed', '밀어낸 줄')}: <b>${T.pushed}</b></p><p class="bk-mine">${L('Next piece', '다음 블록')} ${nextPiece(T.next)}</p><div class="bk-crews">${crew.map(who).join('')}</div>`;
   }
   function overlay() {
-    if (g.phase === 'count') return `<div class="bk-over count"><h1>${Math.ceil(g.count / 1000)}</h1><p>${L('Find your colour!', '내 색을 확인하세요!')}</p></div>`;
+    if (g.phase === 'count') return `<div class="bk-over count"><h1>${Math.ceil(g.count / 1000)}</h1><p>${L('Watch for your turn!', '내 차례를 확인하세요!')}</p></div>`;
     if (g.phase === 'over') {
       const w = g.S.winner;
       return `<div class="bk-over"><h1 class="headline">${w < 0 ? L('A draw!', '무승부!') : `${teamName(w)} ${L('wins!', '승리!')}`}</h1>
@@ -314,31 +317,32 @@ window.Block = (function () {
       x.strokeStyle = '#ffffff14'; x.lineWidth = 1;
       for (let i = 0; i <= W; i++) { x.beginPath(); x.moveTo(i * c, 0); x.lineTo(i * c, H * c); x.stroke(); }
       for (let i = 0; i <= H; i++) { x.beginPath(); x.moveTo(0, i * c); x.lineTo(W * c, i * c); x.stroke(); }
-      const block = (cx, cy, color, alpha = 1) => {
+      const block = (cx, cy, shape, alpha = 1) => {
+        const [color, symbol] = BLOCKS[shape];
         const px = cx * c, py = cy * c;
-        x.globalAlpha = alpha; x.fillStyle = CAST[color][3]; x.fillRect(px + 1, py + 1, c - 2, c - 2);
+        x.globalAlpha = alpha; x.fillStyle = color; x.fillRect(px + 1, py + 1, c - 2, c - 2);
         x.fillStyle = '#ffffff55'; x.fillRect(px + 2, py + 2, c - 4, Math.max(2, c * .14));
-        x.fillStyle = '#000000aa'; x.font = `${Math.round(c * .55)}px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(CAST[color][4], px + c / 2, py + c / 2 + 1);
+        x.fillStyle = '#000000aa'; x.font = `${Math.round(c * .55)}px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(symbol, px + c / 2, py + c / 2 + 1);
         x.globalAlpha = 1;
       };
-      T.board.forEach((color, i) => { if (color !== null) block(i % W, Math.floor(i / W), color); });
+      T.board.forEach((shape, i) => { if (shape !== null) block(i % W, Math.floor(i / W), shape); });
       for (const y of T.full) {
         x.strokeStyle = '#fff'; x.lineWidth = 3; x.globalAlpha = .55 + .45 * Math.sin(t0 / 160);
         x.strokeRect(1.5, y * c + 1.5, W * c - 3, c - 3); x.globalAlpha = 1;
       }
-      // Ghosts first, so a falling piece is never hidden behind another one's shadow.
-      const falling = Object.values(S.players).filter(P => P.team === t && P.piece);
-      for (const P of falling) {
-        let y = P.piece.y; while (E.fits(S, T, P.piece, P.piece.r, P.piece.x, y + 1)) y++;
-        x.strokeStyle = CAST[P.color][3]; x.lineWidth = 2; x.setLineDash([4, 3]);
-        for (const [cx, cy] of E.cells(P.piece, P.piece.r, P.piece.x, y)) x.strokeRect(cx * c + 3, cy * c + 3, c - 6, c - 6);
+      // The shadow shows where the piece will land.
+      const p = T.piece;
+      if (p) {
+        let y = p.y; while (E.fits(S, T, p, p.r, p.x, y + 1)) y++;
+        x.strokeStyle = BLOCKS[p.t][0]; x.lineWidth = 2; x.setLineDash([4, 3]);
+        for (const [cx, cy] of E.cells(p, p.r, p.x, y)) x.strokeRect(cx * c + 3, cy * c + 3, c - 6, c - 6);
         x.setLineDash([]);
+        for (const [cx, cy] of E.cells(p)) block(cx, cy, p.t);
       }
-      for (const P of falling) for (const [cx, cy] of E.cells(P.piece)) block(cx, cy, P.color, .78);
       // The pusher's arrow, and how far through the row they are.
       const sy = T.sel * c, ready = T.full.includes(T.sel);
       x.fillStyle = ready ? '#ffffff30' : '#ffffff14'; x.fillRect(0, sy, W * c, c);
-      T.typed.forEach((color, i) => { x.fillStyle = '#fff'; x.fillRect(i * c + 3, sy + c - 6, c - 6, 4); });
+      T.typed.forEach((shape, i) => { x.fillStyle = '#fff'; x.fillRect(i * c + 3, sy + c - 6, c - 6, 4); });
       x.restore();
       x.fillStyle = S.time < T.lockedUntil ? '#ff3d6e' : ready ? '#ffcf3f' : '#ffffffaa';
       x.beginPath(); x.moveTo(2, sy + 3); x.lineTo(left - 3, sy + c / 2 + 2); x.lineTo(2, sy + c + 1); x.closePath(); x.fill();
@@ -435,7 +439,7 @@ window.Block = (function () {
     const { bk, a, d, c } = b.dataset;
     if (bk === 'mv') send({ type: 'mv', a });
     else if (bk === 'sel') send({ type: 'sel', d: +d });
-    else if (bk === 'key') send({ type: 'key', c: +c });
+    else if (bk === 'key') send({ type: 'key', c });
     else if (bk === 'again') send({ type: 'again', n: v.n });
     else if (bk === 'switch' || bk === 'push-me') send({ type: bk });
   }
@@ -445,19 +449,19 @@ window.Block = (function () {
   /* The controls stay put while you play; only the small parts around them are redrawn. */
   function frame() {
     const p = who(v.me), c = p.body % 8;
-    const top = `<div class="bk-me" style="--c:${CAST[c][3]}">${look(p)}<div><b class="nm">${esc(p.name)}</b><span>${swatch(c)} ${L(CAST[c][5], CAST[c][6])} · ${teamName(v.team)}</span></div></div>`;
+    const top = `<div class="bk-me" style="--c:${CAST[c][3]}">${look(p)}<div><b class="nm">${esc(p.name)}</b><span>${teamName(v.team)}</span></div></div>`;
     if (v.phase === 'lobby') return `${top}<div id="bk-face">${Face.button}</div><h2>${v.pusher ? L('You are the PUSHER 🕹️', '당신은 밀기 담당 🕹️') : L('You are a DROPPER 🧱', '당신은 블록 담당 🧱')}</h2>
-      <p class="note">${v.pusher ? L('You push finished rows over to the other team.', '완성된 줄을 상대 팀으로 밀어내요.') : L('You drop blocks in your colour.', '내 색 블록을 내려놓아요.')}</p>
+      <p class="note">${v.pusher ? L('You push finished rows over to the other team.', '완성된 줄을 상대 팀으로 밀어내요.') : L('You take turns dropping blocks.', '차례대로 블록을 내려놓아요.')}</p>
       <button class="btn ghost" data-bk="switch" ${v.full ? 'disabled' : ''}>⇄ ${L('Switch team', '팀 바꾸기')}</button>${v.pusher ? '' : `<button class="btn ghost" data-bk="push-me">🕹️ ${L('I want to be the pusher', '밀기 담당 할래요')}</button>`}${guideButton()}`;
     if (v.phase === 'wait') return `${top}<h2>${L('You’re in!', '참가 완료!')}</h2><p class="note">${L('Watch the TV and wait for the next game.', 'TV를 보며 다음 게임을 기다리세요.')}</p>${guideButton()}`;
     if (v.phase === 'over') return `${top}<h1>${v.winner === v.team ? L('🏆 You won!', '🏆 이겼어요!') : v.winner < 0 ? L('A draw!', '무승부!') : L('Buried! 🧱', '파묻혔어요! 🧱')}</h1><button class="btn big" data-bk="again">${L('Play again', '다시 하기')}</button>${guideButton()}`;
     if (v.role === 'drop') return `${top}<div id="bk-info"></div><div class="bk-controls">${mv('rot', '⟳', 'wide')}${mv('l', '◀', '', true)}${mv('r', '▶', '', true)}${mv('soft', '▼', '', true)}${mv('drop', '⤓', 'drop')}</div>`;
     return `${top}<div id="bk-info"></div><div class="bk-push"><div class="bk-arrows">${pad('', '▲', 'data-bk="sel" data-d="-1" data-hold')}<div id="bk-ladder"></div>${pad('', '▼', 'data-bk="sel" data-d="1" data-hold')}</div>
-      <div class="bk-keys">${v.colors.map(i => pad('key', `${CAST[i][4]}<small>${L(CAST[i][5], CAST[i][6])}</small>`, `data-bk="key" data-c="${i}" style="--c:${CAST[i][3]}"`)).join('')}</div></div>`;
+      <div class="bk-keys">${Object.entries(BLOCKS).map(([k, [color, symbol, en, ko]]) => pad('key', `${symbol}<small>${L(en, ko)}</small>`, `data-bk="key" data-c="${k}" style="--c:${color}"`)).join('')}</div></div>`;
   }
-  let buzzed = '';
+  let buzzed = '', myTurn = false;
   function show() {
-    const stamp = [v.phase, v.role, v.n, v.team, v.pusher, v.full, v.winner, (v.colors || []).join(), people.length].join('|');
+    const stamp = [v.phase, v.role, v.n, v.team, v.pusher, v.full, v.winner, people.length].join('|');
     if (stamp !== shell) {
       shell = stamp; release();
       app().innerHTML = `<header><span class="brand">BLOCK RUSH</span><span class="nm">${esc(who(v.me).name)}</span></header><main class="join">${frame()}</main>`;
@@ -472,7 +476,18 @@ window.Block = (function () {
     if (!info) return;
     const banner = v.count ? `<h1>${v.count}</h1>` : v.paused ? `<h2>⏸ ${L('Paused', '일시 정지')}</h2>` : '';
     let html;
-    if (v.role === 'drop') html = banner || `<p class="bk-mine">${L('Your next piece', '다음 블록')} ${nextPiece(v.next, who(v.me).body % 8)}</p>`;
+    if (v.role === 'drop') {
+      const mine = v.now === v.me, name = esc(who(v.now).name);
+      html = banner || (mine ? `<p class="bk-say go">${L('YOUR TURN!', '내 차례!')} ${v.shape ? nextPiece(v.shape) : ''}</p>`
+        : `<p class="bk-say"><span><b class="nm">${name}</b> ${L('is building', '님이 쌓는 중')}${v.after === v.me ? ` · ${L('you’re next!', '다음은 나!')}` : ''}</span></p>`)
+        + `<p class="bk-mine">${L('Next piece', '다음 블록')} ${nextPiece(v.next)}</p>`;
+      app().querySelectorAll('[data-bk=mv]').forEach(b => { b.disabled = !mine || v.paused || !!v.count; });
+      // Buzz when the turn arrives, and let go of anything still held down.
+      const turnNow = mine && !v.count && !v.paused && v.winner === null;
+      if (turnNow && !myTurn) navigator.vibrate?.(120);
+      if (!mine) release();
+      myTurn = turnNow;
+    }
     else {
       const ready = v.rows.includes(v.sel);
       html = banner || `<p class="bk-say ${ready ? 'go' : ''}">${v.locked ? L('Wrong! Wait…', '틀렸어요! 잠깐…') : ready ? L('Tap the row’s colours, left to right', '줄의 색을 왼쪽부터 누르세요') : v.rows.length ? L('A row is full! Move to it ▲▼', '줄 완성! 화살표를 옮기세요 ▲▼') : L('Waiting for a full row…', '줄이 완성되길 기다려요…')}</p>

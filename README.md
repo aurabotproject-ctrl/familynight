@@ -105,9 +105,9 @@ If a phone dies, rejoin on any phone with the same name to get the same wires ba
 ## Block Rush
 4–8 players in two teams (2–4 each). Two boards, both playing at once.
 
-1. Host on the TV (sound up). Players scan, take a face photo and join. Each player has their own colour and symbol.
+1. Host on the TV (sound up). Players scan, take a face photo and join. Each shape has its own colour and symbol.
 2. In the lobby, **⇄** changes a player’s team and **🕹️** makes them the pusher. Pick the falling speed and **Start building**.
-3. **Droppers** move, turn and drop on their phones. Every dropper has a piece falling at once; falling pieces pass through each other. Shared squares merge on landing and take the colour of whoever landed first (random if at the same moment). A piece passing through squares that have just been filled sticks there too.
+3. **Droppers** take turns. One piece falls on each team’s board; its owner moves, turns and drops it on their phone, and when it lands the next dropper gets the next piece. The TV highlights whose turn it is.
 4. Full rows stay. The **pusher** moves the arrow to a glowing row and taps its colours from left to right. A mistake means a one-second wait and starting the row again.
 5. The pushed row goes to the bottom of the other team’s board with one square missing.
 6. A team loses when its stack reaches the top. **Play again** passes the pusher job to the next person.

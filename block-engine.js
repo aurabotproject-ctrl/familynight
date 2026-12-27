@@ -1,5 +1,6 @@
 /* Block Rush rules, with no screen code, so they can be tested on their own.
-   Two boards. Each dropper has their own falling piece; falling pieces pass through each other.
+   Two boards, one falling piece on each. The team's droppers take turns: when a piece lands, the next
+   dropper gets the next one. Every shape has its own colour, so a board cell just holds its shape.
    A full row stays where it is until the team's pusher types its colours, which shoves it
    to the bottom of the other team's board. */
 (function (root) {
@@ -19,79 +20,67 @@
   const cells = (p, r = p.r, x = p.x, y = p.y) => ROT[p.t][r].map(([cx, cy]) => [x + cx, y + cy]);
   const fits = (S, T, p, r = p.r, x = p.x, y = p.y) => cells(p, r, x, y).every(([cx, cy]) => cx >= 0 && cx < S.W && cy >= 0 && cy < H && T.board[cy * S.W + cx] === null);
   const fullRows = (S, T) => [...Array(H).keys()].filter(y => T.board.slice(y * S.W, (y + 1) * S.W).every(c => c !== null));
-  const widthFor = sizes => 8 + 2 * Math.max(1, Math.min(3, Math.max(...sizes) - 1));
+  const W = 10;
 
-  function bagPiece(P, rnd) {
-    if (!P.bag.length) {
-      P.bag = Object.keys(SHAPES);
-      for (let i = P.bag.length - 1; i > 0; i--) { const j = rnd(i + 1); [P.bag[i], P.bag[j]] = [P.bag[j], P.bag[i]]; }
+  function bagPiece(T, rnd) {
+    if (!T.bag.length) {
+      T.bag = Object.keys(SHAPES);
+      for (let i = T.bag.length - 1; i > 0; i--) { const j = rnd(i + 1); [T.bag[i], T.bag[j]] = [T.bag[j], T.bag[i]]; }
     }
-    return P.bag.pop();
+    return T.bag.pop();
   }
 
-  /* list: [{ id, team: 0|1, role: 'drop'|'push', color }] */
+  /* list: [{ id, team: 0|1, role: 'drop'|'push' }]. Droppers take turns in the order listed. */
   function start(list, opts = {}, rnd = random) {
-    const W = widthFor([0, 1].map(t => list.filter(p => p.team === t).length));
     const S = { W, H, time: 0, speed: SPEEDS[opts.speed] ? opts.speed : 'normal', over: false, winner: null, players: {}, events: [],
-      teams: [0, 1].map(() => ({ board: Array(W * H).fill(null), sel: H - 1, version: 0, typed: [], lockedUntil: 0, pushed: 0, out: false, full: [] })) };
+      teams: [0, 1].map(() => ({ board: Array(W * H).fill(null), sel: H - 1, version: 0, typed: [], lockedUntil: 0, pushed: 0, out: false, full: [],
+        order: [], turn: 0, bag: [], piece: null, next: null, wait: 0 })) };
     for (const p of list) {
-      const P = S.players[p.id] = { team: p.team, role: p.role, color: p.color, bag: [], piece: null, next: null, wait: 0 };
-      if (P.role === 'drop') P.next = bagPiece(P, rnd);
+      S.players[p.id] = { team: p.team, role: p.role };
+      if (p.role === 'drop') S.teams[p.team].order.push(p.id);
     }
+    for (const T of S.teams) T.next = bagPiece(T, rnd);
     return S;
   }
 
+  /* Whose piece is it, and who goes after them? */
+  const current = (S, t) => S.teams[t].order[S.teams[t].turn];
+  const upNext = (S, t) => { const T = S.teams[t]; return T.order[(T.turn + 1) % T.order.length]; };
+
   const gap = S => { const [a, b] = SPEEDS[S.speed]; return Math.max(b, a - Math.floor(S.time / 30000) * 50); };
-  const droppers = (S, t) => Object.values(S.players).filter(P => P.team === t && P.role === 'drop');
   const event = (S, type, team, extra) => S.events.push({ type, team, ...extra });
 
-  function spawn(S, t, P, i, n, rnd) {
-    const T = S.teams[t], type = P.next, width = SHAPES[type][0].length;
-    P.next = bagPiece(P, rnd);
-    const p = { t: type, r: 0, x: Math.max(0, Math.min(S.W - width, Math.floor(S.W * (i + .5) / n - width / 2))), y: 0, fall: 0, lock: 0, resets: 0 };
+  function spawn(S, t, rnd) {
+    const T = S.teams[t], type = T.next, width = SHAPES[type][0].length;
+    T.next = bagPiece(T, rnd);
+    const p = { t: type, r: 0, x: Math.floor((S.W - width) / 2), y: 0, fall: 0, lock: 0, resets: 0 };
     // A blocked doorway: try the other columns before giving up.
     if (!fits(S, T, p)) {
       const free = [...Array(S.W - width + 1).keys()].sort((a, b) => Math.abs(a - p.x) - Math.abs(b - p.x)).find(x => fits(S, T, p, 0, x, 0));
       if (free === undefined) { T.out = true; return; }
       p.x = free;
     }
-    P.piece = p;
+    T.piece = p;
   }
 
-  /* Stick landed pieces to the stack. Squares already filled keep their colour (first come, first served);
-     squares claimed by two pieces in the same instant get one of those colours at random. Any piece still
-     in the air that was passing through the new squares sticks too. */
-  function land(S, t, landing, rnd) {
+  /* Stick the landed piece to the stack, then it is the next dropper's turn. */
+  function land(S, t) {
     const T = S.teams[t], before = T.full.length;
-    T.version++;
-    let batch = landing;
-    while (batch.length) {
-      const claims = new Map();
-      for (const P of batch) {
-        for (const [x, y] of cells(P.piece)) {
-          const k = y * S.W + x;
-          if (T.board[k] === null) claims.set(k, [...(claims.get(k) || []), P.color]);
-        }
-        P.piece = null; P.wait = SPAWN;
-      }
-      for (const [k, colors] of claims) T.board[k] = colors[colors.length > 1 ? rnd(colors.length) : 0];
-      batch = droppers(S, t).filter(P => P.piece && !fits(S, T, P.piece));
-    }
+    for (const [x, y] of cells(T.piece)) T.board[y * S.W + x] = T.piece.t;
+    T.piece = null; T.wait = SPAWN; T.version++;
+    T.turn = (T.turn + 1) % T.order.length;
     event(S, 'land', t);
     T.full = fullRows(S, T);
     if (T.full.length > before) event(S, 'row', t, { count: T.full.length - before });
   }
 
-  /* After the stack moves, lift falling pieces clear of it. */
+  /* After the stack moves, lift the falling piece clear of it. */
   function lift(S, t) {
-    const T = S.teams[t];
-    for (const P of droppers(S, t)) {
-      const p = P.piece;
-      if (!p) continue;
-      let y = p.y;
-      while (y >= 0 && !fits(S, T, p, p.r, p.x, y)) y--;
-      if (y < 0) { P.piece = null; P.wait = SPAWN; } else p.y = y;
-    }
+    const T = S.teams[t], p = T.piece;
+    if (!p) return;
+    let y = p.y;
+    while (y >= 0 && !fits(S, T, p, p.r, p.x, y)) y--;
+    if (y < 0) { T.piece = null; T.wait = SPAWN; } else p.y = y;
   }
 
   function step(S, dt, rnd = random) {
@@ -99,20 +88,17 @@
     S.time += dt;
     const g = gap(S);
     for (const t of [0, 1]) {
-      const T = S.teams[t], list = droppers(S, t), landing = [];
-      list.forEach((P, i) => {
-        if (T.out) return;
-        if (!P.piece) { P.wait -= dt; if (P.wait <= 0) spawn(S, t, P, i, list.length, rnd); return; }
-        const p = P.piece;
-        if (fits(S, T, p, p.r, p.x, p.y + 1)) {
-          p.lock = 0; p.fall += dt;
-          while (p.fall >= g && fits(S, T, p, p.r, p.x, p.y + 1)) { p.fall -= g; p.y++; }
-        } else {
-          p.lock += dt;
-          if (p.lock >= LOCK) landing.push(P);
-        }
-      });
-      if (landing.length) land(S, t, landing, rnd);
+      const T = S.teams[t];
+      if (T.out || !T.order.length) continue;
+      if (!T.piece) { T.wait -= dt; if (T.wait <= 0) spawn(S, t, rnd); continue; }
+      const p = T.piece;
+      if (fits(S, T, p, p.r, p.x, p.y + 1)) {
+        p.lock = 0; p.fall += dt;
+        while (p.fall >= g && fits(S, T, p, p.r, p.x, p.y + 1)) { p.fall -= g; p.y++; }
+      } else {
+        p.lock += dt;
+        if (p.lock >= LOCK) land(S, t);
+      }
     }
     finish(S);
   }
@@ -124,12 +110,12 @@
     event(S, 'over', S.winner);
   }
 
-  /* A dropper's button: 'l', 'r', 'rot', 'soft' or 'drop'. */
+  /* A dropper's button: 'l', 'r', 'rot', 'soft' or 'drop'. Only works on your own turn. */
   function move(S, id, a) {
     const P = S.players[id];
-    if (S.over || !P || P.role !== 'drop' || !P.piece) return false;
-    const T = S.teams[P.team], p = P.piece;
-    if (p.dropped) return false;
+    if (S.over || !P || P.role !== 'drop' || current(S, P.team) !== id) return false;
+    const T = S.teams[P.team], p = T.piece;
+    if (!p || p.dropped) return false;
     const nudge = () => { if (p.lock > 0 && p.resets < MAX_RESETS) { p.lock = 0; p.resets++; } };
     if (a === 'l' || a === 'r') {
       const x = p.x + (a === 'l' ? -1 : 1);
@@ -146,7 +132,7 @@
       p.y++; p.fall = 0;
     } else if (a === 'drop') {
       while (fits(S, T, p, p.r, p.x, p.y + 1)) p.y++;
-      // Lands on the next step, so two drops at the same moment really do land together.
+      // Lands on the next step.
       p.lock = LOCK; p.dropped = true;
     } else return false;
     return true;
@@ -163,16 +149,16 @@
   }
 
   /* The pusher taps the row's colours from left to right. */
-  function key(S, id, color, rnd = random) {
+  function key(S, id, shape, rnd = random) {
     const t = teamOfPusher(S, id);
     if (t < 0) return false;
     const T = S.teams[t];
     if (!T.full.includes(T.sel) || S.time < T.lockedUntil) return false;
-    if (T.board[T.sel * S.W + T.typed.length] !== color) {
+    if (T.board[T.sel * S.W + T.typed.length] !== shape) {
       T.typed = []; T.lockedUntil = S.time + MISS; event(S, 'miss', t);
       return true;
     }
-    T.typed.push(color);
+    T.typed.push(shape);
     if (T.typed.length === S.W) push(S, t, T.sel, rnd);
     return true;
   }
@@ -194,7 +180,9 @@
   }
 
   function rename(S, from, to) {
-    if (S.players[from]) { S.players[to] = S.players[from]; delete S.players[from]; }
+    if (!S.players[from] || from === to) return;
+    S.players[to] = S.players[from]; delete S.players[from];
+    for (const T of S.teams) T.order = T.order.map(x => x === from ? to : x);
   }
 
   /* Test bots only: the next sensible button for this player. */
@@ -207,8 +195,8 @@
       const target = T.full.includes(T.sel) ? T.sel : [...T.full].sort((a, b) => Math.abs(a - T.sel) - Math.abs(b - T.sel))[0];
       return target < T.sel ? 'up' : target > T.sel ? 'down' : 'k' + T.board[T.sel * S.W + T.typed.length];
     }
-    const p = P.piece;
-    if (!p || p.dropped) return null;
+    const p = T.piece;
+    if (current(S, P.team) !== id || !p || p.dropped) return null;
     // Think again whenever the stack has changed under this piece.
     if (!p.aim || p.seen !== T.version) {
       p.seen = T.version; p.aim = null;
@@ -216,7 +204,7 @@
       for (let r = 0; r < 4; r++) for (let x = 0; x < S.W; x++) {
         if (!fits(S, T, p, r, x, p.y)) continue;
         let y = p.y; while (fits(S, T, p, r, x, y + 1)) y++;
-        const board = [...T.board]; cells(p, r, x, y).forEach(([cx, cy]) => board[cy * S.W + cx] = 0);
+        const board = [...T.board]; cells(p, r, x, y).forEach(([cx, cy]) => board[cy * S.W + cx] = p.t);
         // Judge the stack as it will look once the pusher has cleared the full rows.
         const rows = [...Array(H).keys()].map(row => board.slice(row * S.W, (row + 1) * S.W));
         const left = rows.filter(row => row.some(c => c === null));
@@ -241,5 +229,5 @@
     return 'drop';
   }
 
-  root.BlockEngine = { H, SPEEDS, SHAPES, ROT, start, step, move, select, key, rename, hint, cells, fits, fullRows, widthFor };
+  root.BlockEngine = { H, SPEEDS, SHAPES, ROT, start, step, move, select, key, rename, hint, cells, fits, fullRows, current, upNext };
 })(typeof window === 'undefined' ? globalThis : window);

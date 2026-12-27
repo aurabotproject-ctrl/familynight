@@ -19,4 +19,4 @@ Both pictures are already in `images/block/`. These are the prompts, if you ever
 
 > A wide 4:3 cartoon title picture in the same style: two teams of funny animal builders on a building site, frantically stacking giant glossy coloured blocks into two tall towers side by side, one builder shoving a whole glowing row of blocks across to the other team, who look horrified. Big playful title text "BLOCK RUSH". Bright, energetic, family friendly.
 
-Note: the player colours follow the character order above (red, orange, yellow, green, cyan, blue, purple, pink), so keep that order.
+Note: the name card colours follow the character order above (red, orange, yellow, green, cyan, blue, purple, pink), so keep that order.

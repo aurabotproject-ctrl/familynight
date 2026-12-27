@@ -79,3 +79,8 @@
 /* Big enough to recognise faces from the sofa. */
 .host.block .bk-crew .sf{width:74px}.host.block .bk-crew .sp-person{width:88px;gap:0;padding-block:0}.host.block .bk-crew{padding:2px}
 .host.block .lobby .bk-person{grid-template-columns:48px 1fr}.host.block .lobby .bk-person .sf{width:48px}
+/* Whose turn it is */
+.bk-crew.now{outline:3px solid var(--gold);background:#ffcf3f33}.bk-crew.now small b{color:var(--gold)}
+.bk-side .bk-mine{gap:8px;font-size:.95rem;min-height:34px}
+.bk-say .bk-next{font-size:18px}
+.bk-keys .key{height:min(10vh,76px);font-size:1.6rem}
