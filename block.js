@@ -3,7 +3,7 @@
 window.Block = (function () {
   const { app, esc, store, rand, confetti, flash, ambience, burst } = UI;
   const E = BlockEngine;
-  const pid_ = c => 'family-block-v1-' + c, KEY = 'block-host', MIN = 4, MAX = 8, SIDE = 4;
+  const pid_ = c => 'family-block-v1-' + c, KEY = 'block-host', MIN = 2, TEAMS_FROM = 4, MAX = 8, SIDE = 4;
   const L = (en, ko) => `<span class="ht-en">${en}</span><span class="ht-ko">${ko}</span>`;
   const isKo = () => document.documentElement.lang === 'ko';
   const say = (en, ko) => isKo() ? ko : en;
@@ -67,10 +67,11 @@ window.Block = (function () {
 
   /* ---------- rules ---------- */
   const RULES = [
-    ['👥', 'Two teams, two boards, both playing at the same time. 4–8 players.', '두 팀, 두 게임판, 동시에 진행. 4~8명.'],
+    ['👥', 'Two boards, both playing at the same time. 2 players go head to head, or 4–8 play in two teams. 3 cannot play.', '두 게임판이 동시에 진행돼요. 2명은 1대1, 4~8명은 두 팀. 3명은 할 수 없어요.'],
+    ['⚔️', '2 players: no pushers. A full row flies over to the other board by itself.', '2명: 밀기 담당이 없어요. 꽉 찬 줄은 저절로 상대 게임판으로 날아가요.'],
     ['🧱', 'Droppers take turns. One piece falls on your team’s board: move it, turn it, drop it. When it lands, the next dropper gets the next piece.', '블록 담당은 차례대로 해요. 팀 게임판에 블록이 하나씩 떨어져요. 옮기고, 돌리고, 내려놓으세요. 착지하면 다음 담당 차례.'],
     ['🎨', 'Every shape has its own colour, so rows are a mix of colours.', '모양마다 색이 달라서 한 줄에 여러 색이 섞여요.'],
-    ['✨', 'A full row does NOT disappear. It sits there glowing until your pusher pushes it out.', '꽉 찬 줄은 사라지지 않아요. 밀기 담당이 밀어낼 때까지 빛나며 남아요.'],
+    ['✨', 'In team games a full row does NOT disappear. It sits there glowing until your pusher pushes it out.', '팀 게임에서는 꽉 찬 줄이 사라지지 않아요. 밀기 담당이 밀어낼 때까지 빛나며 남아요.'],
     ['🕹️', 'Pusher: move your arrow up or down to a glowing row, then tap its colours from LEFT to RIGHT.', '밀기 담당: 화살표를 빛나는 줄로 옮긴 뒤, 그 줄의 색을 왼쪽부터 순서대로 누르세요.'],
     ['❌', 'One wrong colour and you start that row again after a short pause.', '색을 하나라도 틀리면 잠깐 멈춘 뒤 처음부터.'],
     ['📤', 'A pushed row lands at the bottom of the other team’s board, with one square missing. Push 2 rows, they get 2 rows.', '밀어낸 줄은 상대 팀 게임판 맨 아래로 가요 (한 칸은 비어 있어요). 2줄을 밀면 상대에게 2줄.'],
@@ -93,7 +94,8 @@ window.Block = (function () {
   const online = () => g.players.filter(p => conns.has(p.pid));
   const members = t => g.players.filter(p => p.team === t && (g.phase === 'lobby' ? conns.has(p.pid) : g.S?.players[p.pid]));
   const pusherOf = t => { const m = members(t); return m.find(p => p.pid === g.pushers[t]) || m[0]; };
-  const canStart = () => online().length >= MIN && [0, 1].every(t => members(t).length >= 2 && members(t).length <= SIDE);
+  const duelLobby = () => online().length <= MIN;
+  const canStart = () => online().length === MIN || online().length >= TEAMS_FROM && [0, 1].every(t => members(t).length >= 2 && members(t).length <= SIDE);
 
   function host(resume) {
     g = (resume && store.get(KEY)) || { code: rand(5, 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'), players: [], phase: 'lobby', opts: {}, pushers: ['', ''], wins: [0, 0], S: null, serial: 0 };
@@ -170,10 +172,12 @@ window.Block = (function () {
 
   function start(rotate) {
     if (!canStart()) { g.phase = 'lobby'; return update(); }
-    if (rotate) for (const t of [0, 1]) { const m = members(t), i = m.indexOf(pusherOf(t)); g.pushers[t] = m[(i + 1) % m.length].pid; }
-    for (const t of [0, 1]) g.pushers[t] = pusherOf(t).pid;
-    const list = online().map(p => ({ id: p.pid, team: p.team, role: g.pushers[p.team] === p.pid ? 'push' : 'drop' }));
-    g.S = E.start(list, g.opts);
+    const duel = duelLobby();
+    if (duel) { const [a, b] = online(); if (a.team === b.team) b.team = 1 - a.team; }
+    if (rotate && !duel) for (const t of [0, 1]) { const m = members(t), i = m.indexOf(pusherOf(t)); g.pushers[t] = m[(i + 1) % m.length].pid; }
+    if (!duel) for (const t of [0, 1]) g.pushers[t] = pusherOf(t).pid;
+    const list = online().map(p => ({ id: p.pid, team: p.team, role: !duel && g.pushers[p.team] === p.pid ? 'push' : 'drop' }));
+    g.S = E.start(list, { ...g.opts, auto: duel });
     g.phase = 'count'; g.count = 3999; g.paused = false; g.serial++; prev = 0;
     update();
   }
@@ -223,11 +227,11 @@ window.Block = (function () {
   /* ---------- sending to phones ---------- */
   function view(p) {
     const base = { phase: g.phase, me: p.pid, n: g.serial, team: p.team };
-    if (g.phase === 'lobby') return { ...base, pusher: pusherOf(p.team)?.pid === p.pid, full: g.players.filter(x => x.team !== p.team).length >= SIDE };
+    if (g.phase === 'lobby') return { ...base, duel: duelLobby(), pusher: pusherOf(p.team)?.pid === p.pid, full: g.players.filter(x => x.team !== p.team).length >= SIDE };
     const S = g.S, P = S.players[p.pid];
     if (!P) return { ...base, phase: 'wait' };
     const T = S.teams[P.team];
-    const v = { ...base, team: P.team, role: P.role, paused: !!g.paused, count: g.phase === 'count' ? Math.ceil(g.count / 1000) : 0, winner: S.winner };
+    const v = { ...base, duel: S.auto, team: P.team, role: P.role, paused: !!g.paused, count: g.phase === 'count' ? Math.ceil(g.count / 1000) : 0, winner: S.winner };
     if (P.role === 'drop') Object.assign(v, { next: T.next, now: E.current(S, P.team), after: E.upNext(S, P.team), shape: T.piece?.t || '' });
     else Object.assign(v, { sel: T.sel, rows: T.full, typed: T.typed, width: S.W, locked: S.time < T.lockedUntil, pushed: T.pushed });
     if (DEMO && g.phase === 'play') v.hint = E.hint(S, p.pid);
@@ -251,14 +255,15 @@ window.Block = (function () {
   function lobby() {
     const url = `${location.origin}${location.pathname}?game=block&join=${g.code}`, q = qrcode(0, 'M');
     q.addData(url); q.make();
+    const duel = duelLobby();
     const card = (p, t) => `<div class="bk-pick">${person(p, `<small>${L(CAST[p.body % 8][0], CAST[p.body % 8][1])}</small>`)}
-      <span class="bk-role">${pusherOf(t) === p ? L('🕹️ Pusher', '🕹️ 밀기') : L('🧱 Dropper', '🧱 블록')}</span>
-      <span class="bk-tools"><button data-bk="switch" data-v="${esc(p.pid)}" title="Other team">⇄</button><button data-bk="pusher" data-v="${esc(p.pid)}" title="Make pusher">🕹️</button><button data-bk="kick" data-v="${esc(p.pid)}" title="Remove">✕</button></span></div>`;
+      <span class="bk-role">${duel ? L('🧱 Builder', '🧱 블록') : pusherOf(t) === p ? L('🕹️ Pusher', '🕹️ 밀기') : L('🧱 Dropper', '🧱 블록')}</span>
+      <span class="bk-tools"><button data-bk="switch" data-v="${esc(p.pid)}" title="Other team">⇄</button>${duel ? '' : `<button data-bk="pusher" data-v="${esc(p.pid)}" title="Make pusher">🕹️</button>`}<button data-bk="kick" data-v="${esc(p.pid)}" title="Remove">✕</button></span></div>`;
     const column = t => `<div class="bk-team t${t}"><h3>${teamName(t)} (${members(t).length})</h3>${members(t).map(p => card(p, t)).join('') || `<p class="note">${L('Waiting…', '기다리는 중…')}</p>`}</div>`;
-    const n = online().length, why = n < MIN ? L(`Need ${MIN - n} more`, `${MIN - n}명 더 필요해요`) : !canStart() ? L('Each team needs 2 to 4', '팀마다 2~4명이어야 해요') : '';
+    const n = online().length, why = n < MIN ? L(`Need ${MIN - n} more`, `${MIN - n}명 더 필요해요`) : n < TEAMS_FROM && !duel ? L('3 can’t play: 1 more, or 1 less', '3명은 안 돼요: 1명 더 또는 1명 빼기') : !canStart() ? L('Each team needs 2 to 4', '팀마다 2~4명이어야 해요') : '';
     const speed = [['chill', L('Chill', '느긋하게')], ['normal', L('Normal', '보통')], ['fast', L('Fast', '빠르게')]];
     return `<div class="lobby"><section class="panel center">${coverArt()}<h2>${L('Scan to join', 'QR을 찍고 참가하세요')}</h2><div class="qr">${q.createSvgTag({ cellSize: 6, margin: 12, scalable: true })}</div><div class="code">${g.code}</div><a class="url" href="${url}" target="_blank">${url}</a></section>
-      <section class="panel"><h2>${L('Building crews', '공사팀')} (${n}/${MAX})</h2><p class="note">${L('⇄ changes team · 🕹️ makes them the pusher', '⇄ 팀 바꾸기 · 🕹️ 밀기 담당으로')}</p><div class="bk-teams">${column(0)}${column(1)}</div>
+      <section class="panel"><h2>${L('Building crews', '공사팀')} (${n}/${MAX})</h2><p class="note">${duel ? L('2 players: head to head, full rows cross on their own. 4–8: two teams.', '2명: 1대1, 꽉 찬 줄은 저절로 넘어가요. 4~8명: 두 팀.') : L('⇄ changes team · 🕹️ makes them the pusher', '⇄ 팀 바꾸기 · 🕹️ 밀기 담당으로')}</p><div class="bk-teams">${column(0)}${column(1)}</div>
         <h3>${L('Falling speed', '떨어지는 속도')}</h3><div class="seg">${speed.map(([v, l]) => `<button data-bk="speed" data-v="${v}" class="${g.opts.speed === v ? 'on' : ''}">${l}</button>`).join('')}</div>
         <button class="btn big" data-bk="start" ${canStart() ? '' : 'disabled'}>${why || L('Start building', '공사 시작')}</button>
         <div class="bk-row">${guideButton()}<button class="btn ghost small" data-bk="quiet">${g.opts.quiet ? '🔇' : '🔊'} ${L('Sound', '소리')}</button></div></section></div>`;
@@ -272,7 +277,7 @@ window.Block = (function () {
       const job = P.role === 'push' ? `🕹️ ${L('Pusher', '밀기')}` : now ? `🧱 <b>${L('Building!', '쌓는 중!')}</b>` : E.upNext(S, t) === p.pid ? L('Up next', '다음 차례') : L('Waiting', '대기');
       return `<div class="bk-crew ${now ? 'now' : ''} ${conns.has(p.pid) ? '' : 'gone'}">${person(p)}<span><small>${job}</small></span></div>`;
     };
-    return `<h2>${teamName(t)} <small>★ ${g.wins[t]}</small></h2><p class="bk-stat">📤 ${L('Rows pushed', '밀어낸 줄')}: <b>${T.pushed}</b></p><p class="bk-mine">${L('Next piece', '다음 블록')} ${nextPiece(T.next)}</p><div class="bk-crews">${crew.map(who).join('')}</div>`;
+    return `<h2>${teamName(t)} <small>★ ${g.wins[t]}</small></h2><p class="bk-stat">📤 ${S.auto ? L('Rows sent', '보낸 줄') : L('Rows pushed', '밀어낸 줄')}: <b>${T.pushed}</b></p><p class="bk-mine">${L('Next piece', '다음 블록')} ${nextPiece(T.next)}</p><div class="bk-crews">${crew.map(who).join('')}</div>`;
   }
   function overlay() {
     if (g.phase === 'count') return `<div class="bk-over count"><h1>${Math.ceil(g.count / 1000)}</h1><p>${L('Watch for your turn!', '내 차례를 확인하세요!')}</p></div>`;
@@ -280,7 +285,7 @@ window.Block = (function () {
       const w = g.S.winner;
       return `<div class="bk-over"><h1 class="headline">${w < 0 ? L('A draw!', '무승부!') : `${teamName(w)} ${L('wins!', '승리!')}`}</h1>
         <div class="sp-people">${g.players.filter(p => g.S.players[p.pid] && g.S.players[p.pid].team === w).map(p => person(p)).join('')}</div>
-        <button class="btn big" data-bk="again">${L('Play again (new pushers)', '다시 하기 (밀기 담당 교체)')}</button><button class="btn ghost" data-bk="lobby">${L('Change teams', '팀 바꾸기')}</button></div>`;
+        <button class="btn big" data-bk="again">${g.S.auto ? L('Play again', '다시 하기') : L('Play again (new pushers)', '다시 하기 (밀기 담당 교체)')}</button><button class="btn ghost" data-bk="lobby">${g.S.auto ? L('Back to the lobby', '대기실로') : L('Change teams', '팀 바꾸기')}</button></div>`;
     }
     return g.paused ? `<div class="bk-over"><h1>⏸ ${L('Paused', '일시 정지')}</h1><button class="btn big" data-bk="pause">▶ ${L('Carry on', '계속하기')}</button></div>` : '';
   }
@@ -340,6 +345,7 @@ window.Block = (function () {
         for (const [cx, cy] of E.cells(p)) block(cx, cy, p.t);
       }
       // The pusher's arrow, and how far through the row they are.
+      if (S.auto) { x.restore(); continue; }
       const sy = T.sel * c, ready = T.full.includes(T.sel);
       x.fillStyle = ready ? '#ffffff30' : '#ffffff14'; x.fillRect(0, sy, W * c, c);
       T.typed.forEach((shape, i) => { x.fillStyle = '#fff'; x.fillRect(i * c + 3, sy + c - 6, c - 6, 4); });
@@ -450,6 +456,7 @@ window.Block = (function () {
   function frame() {
     const p = who(v.me), c = p.body % 8;
     const top = `<div class="bk-me" style="--c:${CAST[c][3]}">${look(p)}<div><b class="nm">${esc(p.name)}</b><span>${teamName(v.team)}</span></div></div>`;
+    if (v.phase === 'lobby' && v.duel) return `${top}<div id="bk-face">${Face.button}</div><h2>${L('1 vs 1 ⚔️', '1대1 ⚔️')}</h2><p class="note">${L('Fill a row and it flies over to your rival.', '줄을 채우면 상대에게 날아가요.')}</p>${guideButton()}`;
     if (v.phase === 'lobby') return `${top}<div id="bk-face">${Face.button}</div><h2>${v.pusher ? L('You are the PUSHER 🕹️', '당신은 밀기 담당 🕹️') : L('You are a DROPPER 🧱', '당신은 블록 담당 🧱')}</h2>
       <p class="note">${v.pusher ? L('You push finished rows over to the other team.', '완성된 줄을 상대 팀으로 밀어내요.') : L('You take turns dropping blocks.', '차례대로 블록을 내려놓아요.')}</p>
       <button class="btn ghost" data-bk="switch" ${v.full ? 'disabled' : ''}>⇄ ${L('Switch team', '팀 바꾸기')}</button>${v.pusher ? '' : `<button class="btn ghost" data-bk="push-me">🕹️ ${L('I want to be the pusher', '밀기 담당 할래요')}</button>`}${guideButton()}`;
@@ -461,7 +468,7 @@ window.Block = (function () {
   }
   let buzzed = '', myTurn = false;
   function show() {
-    const stamp = [v.phase, v.role, v.n, v.team, v.pusher, v.full, v.winner, people.length].join('|');
+    const stamp = [v.phase, v.role, v.n, v.team, v.duel, v.pusher, v.full, v.winner, people.length].join('|');
     if (stamp !== shell) {
       shell = stamp; release();
       app().innerHTML = `<header><span class="brand">BLOCK RUSH</span><span class="nm">${esc(who(v.me).name)}</span></header><main class="join">${frame()}</main>`;
@@ -478,13 +485,13 @@ window.Block = (function () {
     let html;
     if (v.role === 'drop') {
       const mine = v.now === v.me, name = esc(who(v.now).name);
-      html = banner || (mine ? `<p class="bk-say go">${L('YOUR TURN!', '내 차례!')} ${v.shape ? nextPiece(v.shape) : ''}</p>`
+      html = banner || (v.duel ? `<p class="bk-say go">${L('Fill a row to send it over!', '줄을 채워 상대에게 보내요!')}</p>` : mine ? `<p class="bk-say go">${L('YOUR TURN!', '내 차례!')} ${v.shape ? nextPiece(v.shape) : ''}</p>`
         : `<p class="bk-say"><span><b class="nm">${name}</b> ${L('is building', '님이 쌓는 중')}${v.after === v.me ? ` · ${L('you’re next!', '다음은 나!')}` : ''}</span></p>`)
         + `<p class="bk-mine">${L('Next piece', '다음 블록')} ${nextPiece(v.next)}</p>`;
       app().querySelectorAll('[data-bk=mv]').forEach(b => { b.disabled = !mine || v.paused || !!v.count; });
       // Buzz when the turn arrives, and let go of anything still held down.
       const turnNow = mine && !v.count && !v.paused && v.winner === null;
-      if (turnNow && !myTurn) navigator.vibrate?.(120);
+      if (turnNow && !myTurn && !v.duel) navigator.vibrate?.(120);
       if (!mine) release();
       myTurn = turnNow;
     }

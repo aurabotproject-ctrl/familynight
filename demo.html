@@ -70,9 +70,9 @@
   const FACES = ['😀', '😎', '👵', '👨', '👩', '🤓', '😊', '🥸', '🤠', '😜'];
   const q = new URLSearchParams(location.search);
   const game = GAMES[q.get('game')] ? q.get('game') : 'cave', G = GAMES[game];
-  const count = Math.min(G.max, Math.max(G.min, +q.get('n') || G.bots));
+  const asked = Math.min(G.max, Math.max(G.min, +q.get('n') || G.bots)), count = asked === G.skip ? G.bots : asked;
   Object.entries(GAMES).forEach(([k, x]) => $('game').add(new Option(x.name, k, false, k === game)));
-  for (let n = G.min; n <= G.max; n++) $('count').add(new Option(n + ' bots', n, false, n === count));
+  for (let n = G.min; n <= G.max; n++) if (n !== G.skip) $('count').add(new Option(n + ' bots', n, false, n === count));
   try { $('lang').value = q.get('lang') || localStorage.getItem('lang') || 'en'; } catch { }
   const reload = () => location.search = new URLSearchParams({ game: $('game').value, n: $('count').value, lang: $('lang').value });
   $('game').onchange = () => location.search = new URLSearchParams({ game: $('game').value, lang: $('lang').value });

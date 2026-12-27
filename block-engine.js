@@ -2,9 +2,10 @@
    Two boards, one falling piece on each. The team's droppers take turns: when a piece lands, the next
    dropper gets the next one. Every shape has its own colour, so a board cell just holds its shape.
    A full row stays where it is until the team's pusher types its colours, which shoves it
-   to the bottom of the other team's board. */
+   to the bottom of the other team's board. With no pushers (a 2 player game) full rows
+   cross over on their own. */
 (function (root) {
-  const H = 20, LOCK = 500, SPAWN = 400, MAX_RESETS = 10, MISS = 1000;
+  const H = 20, AUTO = 600, LOCK = 500, SPAWN = 400, MAX_RESETS = 10, MISS = 1000;
   /* [start gap, fastest gap] in ms per row; the gap shrinks by 50 every 30 seconds. */
   const SPEEDS = { chill: [1100, 400], normal: [850, 260], fast: [600, 170] };
   const SHAPES = {
@@ -30,10 +31,11 @@
     return T.bag.pop();
   }
 
-  /* list: [{ id, team: 0|1, role: 'drop'|'push' }]. Droppers take turns in the order listed. */
+  /* list: [{ id, team: 0|1, role: 'drop'|'push' }]. Droppers take turns in the order listed.
+     opts.auto sends full rows across without a pusher. */
   function start(list, opts = {}, rnd = random) {
-    const S = { W, H, time: 0, speed: SPEEDS[opts.speed] ? opts.speed : 'normal', over: false, winner: null, players: {}, events: [],
-      teams: [0, 1].map(() => ({ board: Array(W * H).fill(null), sel: H - 1, version: 0, typed: [], lockedUntil: 0, pushed: 0, out: false, full: [],
+    const S = { W, H, auto: !!opts.auto, time: 0, speed: SPEEDS[opts.speed] ? opts.speed : 'normal', over: false, winner: null, players: {}, events: [],
+      teams: [0, 1].map(() => ({ board: Array(W * H).fill(null), sel: H - 1, version: 0, typed: [], lockedUntil: 0, pushed: 0, out: false, full: [], sendAt: 0,
         order: [], turn: 0, bag: [], piece: null, next: null, wait: 0 })) };
     for (const p of list) {
       S.players[p.id] = { team: p.team, role: p.role };
@@ -72,6 +74,8 @@
     event(S, 'land', t);
     T.full = fullRows(S, T);
     if (T.full.length > before) event(S, 'row', t, { count: T.full.length - before });
+    // Leave the row glowing for a moment, so everyone sees it before it goes.
+    if (S.auto && T.full.length) T.sendAt = S.time + AUTO;
   }
 
   /* After the stack moves, lift the falling piece clear of it. */
@@ -90,6 +94,11 @@
     for (const t of [0, 1]) {
       const T = S.teams[t];
       if (T.out || !T.order.length) continue;
+      if (S.auto && T.full.length) {
+        // Top row first: taking it out leaves the row numbers below it unchanged.
+        if (S.time >= T.sendAt) { while (T.full.length && !S.over) push(S, t, T.full[0], rnd); continue; }
+      }
+      if (!T.piece && S.auto && T.full.length) continue;
       if (!T.piece) { T.wait -= dt; if (T.wait <= 0) spawn(S, t, rnd); continue; }
       const p = T.piece;
       if (fits(S, T, p, p.r, p.x, p.y + 1)) {

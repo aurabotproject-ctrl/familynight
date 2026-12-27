@@ -102,7 +102,7 @@
   if (game === 'block') {
     document.title = 'Block Rush';
     if (room) return Block.join(room);
-    app().innerHTML = `<main class="home enter"><div id="art" class="spy-art"></div><h1 class="title">BLOCK<br><span>RUSH</span></h1><p class="note">Two teams, two boards, one big pile-up. 4–8 players.</p>
+    app().innerHTML = `<main class="home enter"><div id="art" class="spy-art"></div><h1 class="title">BLOCK<br><span>RUSH</span></h1><p class="note">Two boards, one big pile-up. 2 or 4–8 players.</p>
       <button class="btn big" id="host">🧱 Host a game</button>${howto}${Block.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
     Block.landing(() => document.getElementById('art'));
     document.getElementById('host').onclick = () => { UI.stayAwake(); Block.host(false); };
@@ -141,7 +141,7 @@
     <a class="game" href="?game=cave"><i class="tile cave-tile"></i><h2>Caveman Poets</h2><p>Small words, big laughs · 4–12 players</p></a>
     <a class="game" href="?game=bomb"><i class="tile bomb-tile"></i><h2>Bomb Squad</h2><p>Talk fast, don’t explode · 2–16 players</p></a>
     <a class="game" href="?game=tick"><i class="tile tick-tile"></i><h2>Tick.. Tock.. Boom!!</h2><p>Cut wires together · 2–8 players</p></a>
-    <a class="game" href="?game=block"><i class="tile block-tile"></i><h2>Block Rush</h2><p>Stack and shove · 4–8 players</p></a>
+    <a class="game" href="?game=block"><i class="tile block-tile"></i><h2>Block Rush</h2><p>Stack and shove · 2 or 4–8 players</p></a>
 
     <a class="game" href="?game=maze"><i class="tile maze-tile"></i><h2>Coded Maze</h2><p>Team code race · 2–12 players</p></a></div></main>`;
 })();

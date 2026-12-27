@@ -104,7 +104,9 @@ Puzzles: wires, the big button, symbol keypads, Simon Says, memory, stripy wires
 If a phone dies, rejoin on any phone with the same name to get the same wires back. The rules are in `tick-engine.js`, the screens in `tick.js`. The art is in `images/tick/`; see `TICK-PROMPTS.md`.
 
 ## Block Rush
-4–8 players in two teams (2–4 each). Two boards, both playing at once.
+2 players head to head, or 4–8 in two teams (2–4 each). 3 cannot play. Two boards, both playing at once.
+
+With **2 players** there are no pushers: each has their own board, and a full row moves to the bottom of the other board by itself (with one square missing). The steps about pushers below are for team games.
 
 1. Host on the TV (sound up). Players scan, take a face photo and join. Each shape has its own colour and symbol.
 2. In the lobby, **⇄** changes a player’s team and **🕹️** makes them the pusher. Pick the falling speed and **Start building**.

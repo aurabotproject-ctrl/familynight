@@ -2,8 +2,8 @@
 window.KO_EXTRA = Object.fromEntries(`Block Rush|블록 러시
 BLOCK|블록
 RUSH|러시
-Stack and shove · 4–8 players|쌓고 밀어내기 · 4~8명
-Two teams, two boards, one big pile-up. 4–8 players.|두 팀, 두 게임판, 와르르 대소동. 4~8명.
+Stack and shove · 2 or 4–8 players|쌓고 밀어내기 · 2명 또는 4~8명
+Two boards, one big pile-up. 2 or 4–8 players.|두 게임판, 와르르 대소동. 2명 또는 4~8명.
 🧱 Host a game|🧱 게임 만들기
 Coded Maze|코딩 미로
 CODED|코딩

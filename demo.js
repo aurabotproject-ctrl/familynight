@@ -99,7 +99,7 @@
         R('[data-their]', 1.2, { pick: 'any', unless: '[data-cut]' }), R('[data-cut]', 1.5)]
     },
     block: {
-      name: 'Block Rush', min: 4, max: 8, bots: 4, parallel: true,
+      name: 'Block Rush', min: 2, max: 8, skip: 3, bots: 4, parallel: true,
       tv: [R('#host', 1), R('[data-bk=start]', 3), R('[data-bk=again]', 12)],
       // The TV marks the next sensible button, and the bots press it. Every bot plays at once.
       phone: [join, R('[data-hint]', .2)]
