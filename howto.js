@@ -334,11 +334,11 @@
   GAMES.bomb = {
     en: 'Bomb Squad', ko: '폭탄 해체반', scenes: [
       [() => bombArt(36, 4, 30, 0, 'float') + emo('⚡', 8, 16, 20, .5) + emo('🍜', 72, 16, 20, .8) + half('bomb/moments.jpg', false, 26, 34, 48, 1) + tag(L('Keep talking, or it goes BOOM!', '계속 말해요, 안 그러면 펑!'), 12, 62, 76, 1.3, 'gold'),
-        'Bomb Squad is a two-team talking game. One team at a time tries to defuse a silly bomb.',
-        '폭탄 해체반은 두 팀이 하는 말하기 게임이에요. 한 팀씩 우스꽝스러운 폭탄을 해체해요.'],
-      [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('4–16 players, 2 teams', '4–16명, 2팀'), 12, 62, 46, 1.4, 'gold'),
-        'Scan the code, put your face on a character and join. The TV splits you into Team Sparks and Team Noodles.',
-        'QR 코드를 찍고 캐릭터에 얼굴을 넣고 참가하세요. TV가 번개 팀과 국수 팀으로 나눠요.'],
+        'Bomb Squad is a talking game. Work together to defuse a silly bomb.',
+        '폭탄 해체반은 말하기 게임이에요. 힘을 합쳐 우스꽝스러운 폭탄을 해체해요.'],
+      [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('2–16 players', '2–16명'), 12, 62, 46, 1.4, 'gold'),
+        'Scan the code, put your face on a character and join. With 2 or 3 players you are one squad. With 4 or more, the TV splits you into Team Sparks and Team Noodles.',
+        'QR 코드를 찍고 캐릭터에 얼굴을 넣고 참가하세요. 2~3명이면 한 팀, 4명 이상이면 TV가 번개 팀과 국수 팀으로 나눠요.'],
       [() => phone(10, 3, 28, `<b>✂️ ${L('Defuser', '해체 담당')}</b><span class="ht-face">💣</span><b>2:41</b>`) + phone(62, 3, 28, `<b>📖 ${L('Expert', '전문가')}</b>${page(['1 …', L('cut the 2nd', '2번째 자르기'), '3 …'])}`, .6) + emo('🙈', 42, 26, 16, 1.1) + tag(L('Experts: back to the TV!', '전문가는 TV를 등지고!'), 14, 62, 72, 1.8, 'red'),
         'The Defuser’s screen shows on the TV for everyone watching. Experts see only the manual and must face away from the TV. No peeking!',
         '해체 담당의 화면은 TV에 나와서 모두가 구경해요. 전문가는 설명서만 보고 TV를 등지고 앉아요. 훔쳐보기 금지!'],
@@ -352,8 +352,8 @@
         'A wrong move is a strike and the clock speeds up. Three strikes, or running out of time, and it blows up in glitter.',
         '틀리면 실수 1번, 시계가 빨라져요. 실수 3번이나 시간 초과면 반짝이가 펑!'],
       [() => emo('🎉', 10, 12, 24) + emo('🏆', 60, 8, 30, .8) + tag(L('+1 each puzzle', '퍼즐마다 +1'), 6, 56, 42, 1, 'blue') + tag(L('Defused: +3 and time bonus', '성공: +3, 시간 보너스'), 50, 56, 46, 1.6, 'gold'),
-        'Solve puzzles for points, with a bonus for defusing fast. Teams take turns, and the most points wins. Good luck!',
-        '퍼즐을 풀어 점수를 얻고, 빨리 해체하면 보너스! 팀이 번갈아 하고 점수가 높은 팀이 승리. 행운을 빌어요!']
+        'Teams take turns, and the most points wins. A squad of 2 or 3 climbs as many levels as it can with 3 lives. Good luck!',
+        '팀은 번갈아 하고 점수가 높은 팀이 승리. 2~3명은 목숨 3개로 최대한 높은 레벨에 도전해요. 행운을 빌어요!']
     ]
   };
 

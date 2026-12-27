@@ -76,14 +76,15 @@ Pictures go in `images/hues/`; see `HUES-PROMPTS.md`. It plays fine with emoji u
 There are 550 cards (`cave-cards.js`), and one doesn’t come back until all in the chosen packs have been used on that TV’s browser. Add family cards in the lobby as `word | phrase`. Cards are English and Korean. Pictures are in `images/cave/`; `CAVE-PROMPTS.md` has the prompts if you want to replace any.
 
 ## Bomb Squad
-4–16 players in two teams, Sparks and Noodles. A talk-fast defusing game, inspired by Keep Talking and Nobody Explodes (Steel Crate Games). This is an unofficial version for home play.
+2–16 players: one squad with 2 or 3, two teams (Sparks and Noodles) from 4. A talk-fast defusing game, inspired by Keep Talking and Nobody Explodes (Steel Crate Games). This is an unofficial version for home play.
 
-1. Host on the TV (sound up). Players scan, take a face photo and join. Tap a player to change team. Each team needs 2 or more.
+1. Host on the TV (sound up). Players scan, take a face photo and join. With 4 or more, tap a player to change team; each team needs 2 or more.
 2. Choose **Easy, Normal or Hard** (3, 4 or 5 puzzles), the timer, bombs per team, how the manual is shared and which puzzles. **Start the game**.
 3. The **Defuser** has the bomb on their phone, and the TV shows the same screen live (timer, casing, puzzle, cuts and button holds) so the others can watch. Their teammates are **Experts**: they see only the manual on their phones and **sit with their backs to the TV**. The other team watches the TV.
 4. With **Take turns**, each puzzle’s manual page goes to one Expert, and their phone says when it is their turn. **Everyone sees** gives all Experts every page.
 5. A wrong move is a strike and the clock speeds up. Three strikes or no time: KABOOM.
 6. 1 point per puzzle. A defused bomb adds 3, plus 1 for every 30 seconds left. A level score goes to the team that saved more time.
+7. **2 or 3 players** skip the teams and points. Clear as many levels as you can, taking turns as Defuser. Level 1 is 2 easy puzzles; by level 6 it is 5 hard ones, and later levels add a puzzle and shorten the timer. A KABOOM costs one of 3 lives and you retry that level with a new bomb. The TV keeps your best score.
 
 Puzzles: wires, the big button, symbol keypads, Simon Says, memory, stripy wires and the invisible maze. The wire, button, Simon, memory and stripy-wire rules follow version 1 of the game’s manual. The symbol columns and mazes are made for this version, so use the pages in the app, not a printed manual. The rules are in `bomb-engine.js`, the screens in `bomb.js`. Pictures are in `images/bomb/`; see `BOMB-PROMPTS.md`.
 

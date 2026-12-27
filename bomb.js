@@ -3,7 +3,7 @@
 window.Bomb = (function () {
   const { app, esc, store, rand, confetti, flash, ambience, burst } = UI;
   const E = BombEngine;
-  const pid_ = c => 'family-bomb-v1-' + c, KEY = 'bomb-host', MIN = 4, MAX = 16;
+  const pid_ = c => 'family-bomb-v1-' + c, KEY = 'bomb-host', MIN = 2, TEAMS_FROM = 4, LIVES = 3, MAX = 16;
   const L = (en, ko) => `<span class="ht-en">${en}</span><span class="ht-ko">${ko}</span>`;
   const T = a => L(a[0], a[1]);
   const isKo = () => document.documentElement.lang === 'ko';
@@ -13,6 +13,8 @@ window.Bomb = (function () {
 
   const TEAMS = [{ en: 'Team Sparks', ko: '번개 팀', icon: '⚡', cls: 'sparks-t' }, { en: 'Team Noodles', ko: '국수 팀', icon: '🍜', cls: 'noodle-t' }];
   const team = i => `<span class="bs-team ${TEAMS[i].cls}">${TEAMS[i].icon} ${L(TEAMS[i].en, TEAMS[i].ko)}</span>`;
+  const squad = () => `<span class="bs-team squad-t">🤝 ${L('Bomb Squad', '해체반')}</span>`;
+  const hearts = n => `<span class="bs-lives">${'❤️'.repeat(n)}${'🖤'.repeat(Math.max(0, LIVES - n))}</span>`;
   const LOOKS = ['🦄', '🐸', '🤖', '🦖', '🐙', '🧁', '👽', '🦩'];
   const NAMES = {
     wires: ['Wires', '전선', '✂️'], button: ['The Big Button', '큰 버튼', '🔴'], keypad: ['Funny Symbols', '이상한 기호', '🔣'],
@@ -150,9 +152,13 @@ window.Bomb = (function () {
   const by = id => g.players.find(p => p.pid === id);
   const online = () => g.players.filter(p => conns.has(p.pid));
   const members = t => g.players.filter(p => p.team === t);
+  // Fewer than 4 players make one squad; the teams only matter from 4 up.
+  const crew = t => g.coop ? g.players : members(t);
+  const smallLobby = () => online().length < TEAMS_FROM;
+  const canStart = () => online().length >= MIN && (smallLobby() || [0, 1].every(t => online().filter(p => p.team === t).length >= 2));
   const playing = () => g.phase !== 'lobby';
   const experts = () => {
-    const all = members(g.side).filter(p => p.pid !== g.defuser), here = all.filter(p => conns.has(p.pid));
+    const all = crew(g.side).filter(p => p.pid !== g.defuser), here = all.filter(p => conns.has(p.pid));
     return here.length ? here : all;
   };
   /* Who holds the page for each puzzle. They go round the team in turn. */
@@ -235,17 +241,31 @@ window.Bomb = (function () {
 
   /* ---------- turns ---------- */
   function start() {
+    if (!canStart()) return update();
+    g.coop = smallLobby();
+    if (g.coop) {
+      Object.assign(g, { score: [0, 0], saved: [0, 0], turn: 0, next: [0, 0], extra: false, rung: 1, lives: LIVES, cleared: 0, result: null, side: 0 });
+      return nextTurn();
+    }
     const here = [0, 1].map(t => online().filter(p => p.team === t));
-    if (here[0].length < 2 || here[1].length < 2) return update();
     const each = g.opts.bombs === 'all' ? Math.max(here[0].length, here[1].length) : g.opts.bombs;
     Object.assign(g, { score: [0, 0], saved: [0, 0], turn: 0, total: each * 2, next: [0, 0], first: random(2), extra: false });
     nextTurn();
   }
   function chooseDefuser(t) {
-    const here = members(t).filter(p => conns.has(p.pid)), list = here.length ? here : members(t);
+    const here = crew(t).filter(p => conns.has(p.pid)), list = here.length ? here : crew(t);
     return list.length ? list[g.next[t]++ % list.length].pid : '';
   }
   function nextTurn() {
+    if (g.coop) {
+      if (g.lives <= 0) return over(-1);
+      // A cleared level moves you up. After a KABOOM you have another go at the same level.
+      if (g.result?.defused) g.rung++;
+      const step = E.climb(g.rung, g.opts.mins * 60);
+      g.types = E.pickTypes(step.level, E.TYPES.filter(t => !g.opts.off.includes(t)), step.count);
+      g.diff = step.level; g.secs = step.secs; g.name = random(BOMBS.length); g.turn++;
+      return ready();
+    }
     if (g.turn >= g.total) {
       // Equal points: the team with more seconds saved wins. Still equal: one more bomb each.
       if (g.score[0] !== g.score[1]) return over(g.score[0] > g.score[1] ? 0 : 1);
@@ -255,6 +275,9 @@ window.Bomb = (function () {
     // Both teams get the same kinds of puzzle, with different answers.
     if (g.turn % 2 === 0) { g.types = E.pickTypes(g.opts.level, E.TYPES.filter(t => !g.opts.off.includes(t))); g.name = random(BOMBS.length); }
     g.side = (g.first + g.turn) % 2; g.turn++;
+    ready();
+  }
+  function ready() {
     g.defuser = chooseDefuser(g.side);
     g.phase = 'ready'; g.bomb = null; g.result = null; g.paused = false;
     flash(by(g.defuser)?.name || '?', say('is on the bomb!', '님이 해체 담당!'), 'day');
@@ -262,7 +285,7 @@ window.Bomb = (function () {
   }
   function startTurn() {
     g.serial++; held = null; quietUntil = 0;
-    Object.assign(g, { phase: 'play', bomb: E.makeBomb(g.types, g.opts.level), cur: 0, strikes: 0, paused: false, left: g.opts.mins * 60000, at: Date.now(), fx: { n: 0, kind: '' } });
+    Object.assign(g, { phase: 'play', bomb: E.makeBomb(g.types, g.coop ? g.diff : g.opts.level), cur: 0, strikes: 0, paused: false, left: g.coop ? g.secs * 1000 : g.opts.mins * 60000, at: Date.now(), fx: { n: 0, kind: '' } });
     lastSecond = 0; SOUND.solved(); update();
   }
   function move(i, what) {
@@ -295,6 +318,7 @@ window.Bomb = (function () {
     const solved = g.bomb.modules.filter(m => m.solved).length, secs = defused ? Math.ceil(timeLeft() / 1000) : 0;
     const points = solved + (defused ? 3 + Math.floor(secs / 30) : 0);
     g.score[g.side] += points; g.saved[g.side] += secs;
+    if (g.coop) { if (defused) g.cleared++; else g.lives--; }
     g.result = { defused, why, solved, secs, points };
     g.phase = 'result';
     if (defused) { SOUND.safe(); flash(say('DEFUSED!', '해체 성공!'), '🎉', 'save'); confetti(); }
@@ -305,16 +329,17 @@ window.Bomb = (function () {
     update();
   }
   function over(winner) {
-    g.phase = 'over'; g.winner = winner; confetti(); burst(['🏆', '💣', '✨'], 40); update();
+    if (g.coop) { g.record = g.cleared > (store.get('bomb-best') || 0); if (g.record) store.set('bomb-best', g.cleared); }
+    g.phase = 'over'; g.winner = winner; if (!g.coop || g.cleared) { confetti(); burst(['🏆', '💣', '✨'], 40); } update();
   }
 
   /* ---------- sending to phones ---------- */
   function view(p) {
     const base = { phase: g.phase, me: p.pid, team: p.team };
-    if (!playing()) return { ...base, waiting: true };
-    const defuser = p.pid === g.defuser, mine = p.team === g.side, live = g.phase === 'play';
+    if (!playing()) return { ...base, waiting: true, coop: smallLobby() };
+    const defuser = p.pid === g.defuser, mine = g.coop || p.team === g.side, live = g.phase === 'play';
     return {
-      ...base, n: g.serial, side: g.side, defuser: g.defuser, score: g.score, winner: g.winner, result: g.result, name: g.name,
+      ...base, coop: !!g.coop, rung: g.rung, lives: g.lives, cleared: g.cleared, record: g.record, n: g.serial, side: g.side, defuser: g.defuser, score: g.score, winner: g.winner, result: g.result, name: g.name,
       paused: g.paused, left: live ? timeLeft() : 0, rate: live ? strikeRate() : 1, strikes: live ? g.strikes : 0, fx: live ? g.fx : null,
       types: g.types, cur: live ? g.cur : 0, solved: g.bomb ? g.bomb.modules.map(m => m.solved) : g.types.map(() => false),
       speakers: mine ? speakers() : [], share: g.opts.share,
@@ -338,7 +363,9 @@ window.Bomb = (function () {
   /* ---------- TV screens ---------- */
   const name = id => `<b class="nm">${esc(by(id)?.name || '?')}</b>`;
   const column = (t, card) => `<div class="bs-col ${TEAMS[t].cls}"><h3>${team(t)}</h3><div class="sp-people">${members(t).map(card).join('')}</div></div>`;
-  const scoreboard = () => `<div class="bs-scores">${[0, 1].map(t => `<div class="${g.side === t && g.phase !== 'over' ? 'turn' : ''}">${team(t)}<strong>${g.score[t]}</strong></div>`).join('')}</div>`;
+  const best = () => store.get('bomb-best') || 0;
+  const turnLabel = () => g.coop ? `${L('Level', '레벨')} ${g.rung}` : g.extra ? L('Tie-break', '연장전') : `${L('Bomb', '폭탄')} ${g.turn} / ${g.total}`;
+  const scoreboard = () => g.coop ? `<div class="bs-scores"><div class="turn">${L('Levels cleared', '통과한 레벨')}<strong>${g.cleared}</strong></div><div>${L('Lives', '목숨')}<strong>${hearts(g.lives)}</strong></div><div>${L('Best ever', '최고 기록')}<strong>${Math.max(best(), g.cleared)}</strong></div></div>` : `<div class="bs-scores">${[0, 1].map(t => `<div class="${g.side === t && g.phase !== 'over' ? 'turn' : ''}">${team(t)}<strong>${g.score[t]}</strong></div>`).join('')}</div>`;
   const RULES = [
     ['💣', 'Two teams take turns. One player is the Defuser and sees the bomb on their phone. Their team are the Experts and see only the manual.', '두 팀이 번갈아 해요. 한 명은 해체 담당으로 휴대폰에서 폭탄을 보고, 팀원은 전문가로 설명서만 봐요.'],
     ['📺', 'The Defuser’s screen is shown live on the TV, so everyone watching can enjoy the panic.', '해체 담당의 화면이 TV에 생중계돼요. 구경하는 사람들도 함께 조마조마!'],
@@ -347,6 +374,7 @@ window.Bomb = (function () {
     ['🔋', 'The Defuser should start by reading out the serial number, batteries, lights and ports.', '해체 담당은 먼저 일련번호, 건전지, 표시등, 포트를 말해 주세요.'],
     ['✖', 'A wrong move is a strike and the timer runs faster. Three strikes, or no time: KABOOM.', '틀리면 실수 1번, 타이머가 빨라져요. 실수 3번이나 시간 초과면 펑!'],
     ['⭐', '1 point per puzzle solved. A defused bomb adds 3, plus 1 for every 30 seconds left. Most points wins.', '퍼즐 하나에 1점. 폭탄을 해체하면 3점, 남은 30초마다 1점 추가. 점수가 높은 팀이 승리!'],
+    ['🤝', '2 or 3 players: no teams. Climb as many levels as you can together, taking turns as Defuser. The bombs get harder. A KABOOM costs one of your 3 lives.', '2~3명: 팀 없이 함께 최대한 높은 레벨까지! 해체 담당은 돌아가며 해요. 폭탄은 점점 어려워지고, 펑 터지면 목숨 3개 중 1개를 잃어요.'],
     ['🤫', 'The other team watches the TV and does not help or give anything away.', '상대 팀은 TV를 보며 구경만! 도와주거나 힌트 주기 금지.']
   ];
   function guide(html) {
@@ -367,16 +395,16 @@ window.Bomb = (function () {
   function lobby() {
     const url = `${location.origin}${location.pathname}?game=bomb&join=${g.code}`, q = qrcode(0, 'M');
     q.addData(url); q.make();
-    const teams = [0, 1].map(t => online().filter(p => p.team === t).length);
-    const ready = teams[0] >= 2 && teams[1] >= 2;
+    const small = smallLobby(), ready = canStart();
     const card = p => person(p, `data-bs="swap" data-v="${esc(p.pid)}"`, `<small data-bs="kick" data-v="${esc(p.pid)}">✕${conns.has(p.pid) ? '' : ' 📵'}</small>`);
     const seg = (key, list) => `<div class="seg bs-seg">${list.map(([v, label]) => `<button data-bs="opt" data-k="${key}" data-v="${v}" class="${g.opts[key] === v ? 'on' : ''}">${label}</button>`).join('')}</div>`;
     return `<div class="lobby"><section class="panel center">${scene('moments', 0)}<h2>${L('Scan to join', 'QR을 찍고 참가하세요')}</h2><div class="qr">${q.createSvgTag({ cellSize: 6, margin: 12, scalable: true })}</div><div class="code">${g.code}</div><a class="url" href="${url}" target="_blank">${url}</a></section>
-      <section class="panel"><h2>${L('Players', '참가자')} (${g.players.length})</h2><p class="note">${L('Tap a player to change team.', '팀을 바꾸려면 사람을 누르세요.')}</p>${column(0, card)}${column(1, card)}
+      <section class="panel"><h2>${L('Players', '참가자')} (${g.players.length})</h2>${small ? `<p class="note">${L('2–3 players: one squad, climbing levels. 4 or more: two teams.', '2~3명: 한 팀으로 레벨 도전. 4명 이상: 두 팀 대결.')}</p><div class="bs-col"><h3>${squad()}</h3><div class="sp-people">${g.players.map(card).join('')}</div></div>`
+        : `<p class="note">${L('Tap a player to change team.', '팀을 바꾸려면 사람을 누르세요.')}</p>${column(0, card)}${column(1, card)}`}
         <button class="btn big" data-bs="start" ${ready ? '' : 'disabled'}>${ready ? L('Start the game', '게임 시작') : online().length < MIN ? L(`Need ${MIN - online().length} more`, `${MIN - online().length}명 더 필요해요`) : L('Each team needs 2+', '팀마다 2명 이상')}</button></section>
-      <section class="panel"><h3>${L('Difficulty', '난이도')}</h3>${seg('level', [['easy', L('Easy · 3', '쉬움 · 3개')], ['normal', L('Normal · 4', '보통 · 4개')], ['hard', L('Hard · 5', '어려움 · 5개')]])}
+      <section class="panel">${small ? `<p class="note">${L(`Levels start easy and get harder. ${LIVES} lives. Best so far: ${best()}`, `쉬운 레벨부터 점점 어려워져요. 목숨 ${LIVES}개. 최고 기록: ${best()}`)}</p>` : `<h3>${L('Difficulty', '난이도')}</h3>${seg('level', [['easy', L('Easy · 3', '쉬움 · 3개')], ['normal', L('Normal · 4', '보통 · 4개')], ['hard', L('Hard · 5', '어려움 · 5개')]])}`}
         <h3>${L('Bomb timer', '폭탄 타이머')}</h3>${seg('mins', [[3, L('3 min', '3분')], [5, L('5 min', '5분')], [7, L('7 min', '7분')]])}
-        <h3>${L('Bombs per team', '팀마다 폭탄 수')}</h3>${seg('bombs', [[1, '1'], [2, '2'], ['all', L('Everyone defuses', '모두 한 번씩')]])}
+        ${small ? '' : `<h3>${L('Bombs per team', '팀마다 폭탄 수')}</h3>${seg('bombs', [[1, '1'], [2, '2'], ['all', L('Everyone defuses', '모두 한 번씩')]])}`}
         <h3>${L('The manual', '설명서')}</h3>${seg('share', [['turns', L('Take turns', '돌아가며')], ['all', L('Everyone sees', '모두 보기')]])}
         <h3>${L('Puzzles', '퍼즐 종류')}</h3><div class="bs-packs">${E.TYPES.map(t => `<button data-bs="kind" data-v="${t}" class="${g.opts.off.includes(t) ? '' : 'on'}">${title(t)}</button>`).join('')}</div>
         <button class="btn ghost small" data-bs="quiet">${g.opts.quiet ? '🔇 ' + L('Sound off', '소리 끔') : '🔊 ' + L('Sound on', '소리 켬')}</button>${guideButton()}${practiceButton()}</section></div>`;
@@ -384,11 +412,13 @@ window.Bomb = (function () {
   const bombName = i => `<p class="bs-name">“${T(BOMBS[i])}”</p>`;
   function screen() {
     if (g.phase === 'lobby') return lobby();
+    if (g.phase === 'over' && g.coop) return `<h1 class="headline">${L(`You cleared ${g.cleared} ${g.cleared === 1 ? 'level' : 'levels'}!`, `${g.cleared}개 레벨 통과!`)}</h1>${ending(g.cleared > 0)}<h2>${g.record ? L('🏆 A new record!', '🏆 새 기록!') : L(`Best so far: ${best()}`, `최고 기록: ${best()}`)}</h2><div class="sp-people">${g.players.map(p => person(p)).join('')}</div>
+      <button class="btn big" data-bs="start">${L('Play again', '다시 하기')}</button><button class="btn ghost" data-bs="lobby">${L('Back to the lobby', '대기실로')}</button>`;
     if (g.phase === 'over') return `<h1 class="headline">${team(g.winner)} ${L('wins!', '승리!')}</h1>${ending(true)}${scoreboard()}<div class="sp-people">${members(g.winner).map(p => person(p)).join('')}</div>
       <button class="btn big" data-bs="start">${L('Play again', '다시 하기')}</button><button class="btn ghost" data-bs="lobby">${L('Back to the lobby', '대기실로')}</button>`;
     const d = by(g.defuser);
-    const top = `${scoreboard()}<p class="bs-turn">${g.extra ? L('Tie-break', '연장전') : `${L('Bomb', '폭탄')} ${g.turn} / ${g.total}`}</p>${bombName(g.name)}`;
-    if (g.phase === 'ready') return `${top}<div class="bs-row">${d ? person(d) : ''}${den(g.side)}</div><h2>${name(g.defuser)}: ${L('you’re the Defuser!', '당신이 해체 담당!')}</h2>
+    const top = `${scoreboard()}<p class="bs-turn">${turnLabel()}</p>${bombName(g.name)}`;
+    if (g.phase === 'ready') return `${top}<div class="bs-row">${d ? person(d) : ''}${den(g.coop ? g.turn % 2 : g.side)}</div><h2>${name(g.defuser)}: ${L('you’re the Defuser!', '당신이 해체 담당!')}</h2>
       <div class="bs-away big"><b>🙈 ${L('EXPERTS, TURN AROUND!', '전문가는 뒤로 도세요!')}</b><span>${experts().map(p => name(p.pid)).join(' · ')}</span>
         <small>${L('Sit with your back to the TV. The bomb shows up on this screen, so looking is cheating.', 'TV를 등지고 앉으세요. 이 화면에 폭탄이 나오니까 보면 반칙이에요.')}</small></div>
       <p class="note">${L('Once they are facing away, press Start on the Defuser’s phone.', '모두 뒤돌았으면 해체 담당 휴대폰에서 시작을 누르세요.')}</p>
@@ -396,7 +426,7 @@ window.Bomb = (function () {
     if (g.phase === 'play') {
       const who = speakers(), ms = timeLeft();
       return `<div class="bs-away strip">🙈 <b>${L('Experts: backs to the TV! No peeking.', '전문가는 TV를 등지세요! 보면 반칙.')}</b></div>
-        <div class="bs-live"><div class="bs-side">${scoreboard()}<p class="bs-turn">${g.extra ? L('Tie-break', '연장전') : `${L('Bomb', '폭탄')} ${g.turn} / ${g.total}`}</p>${bombName(g.name)}
+        <div class="bs-live"><div class="bs-side">${scoreboard()}<p class="bs-turn">${turnLabel()}</p>${bombName(g.name)}
         <div class="bs-row">${d ? person(d, '', `<small>✂️ ${L('Defuser', '해체 담당')}${conns.has(d.pid) ? '' : ' 📵'}</small>`) : ''}${mascot(g.strikes || ms <= 60000 ? 'sweat' : 'calm')}</div>
         <div class="bs-clock ${ms <= 30000 ? 'low' : ''}" data-clock>${clockText(ms)}</div><p class="bs-strikes">${[0, 1, 2].map(i => `<i class="${i < g.strikes ? 'on' : ''}">✖</i>`).join('')}</p>
         <div class="bs-mods">${g.bomb.modules.map((m, i) => `<div class="${m.solved ? 'done' : i === g.cur ? 'now' : ''}"><b>${title(m.type)}</b><span>${m.solved ? '✔' : `🗣️ ${g.opts.share === 'turns' ? name(who[i]) : L('All experts', '전문가 모두')}`}</span></div>`).join('')}</div>
@@ -406,7 +436,7 @@ window.Bomb = (function () {
     const r = g.result;
     return `${top}${ending(r.defused)}<h1>${r.defused ? L('Defused!', '해체 성공!') : L('KABOOM!', '펑!')}</h1>
       <p class="note">${r.solved} / ${g.types.length} ${L('puzzles', '퍼즐')}${r.defused ? ` · ${clockText(r.secs * 1000)} ${L('left', '남음')}` : ` · ${r.why === 'time' ? L('out of time', '시간 초과') : r.why === 'strikes' ? L('three strikes', '실수 세 번') : L('gave up', '포기')}`}</p>
-      <h2>${team(g.side)} +${r.points}</h2><button class="btn big" data-bs="next">${g.turn >= g.total && (g.score[0] !== g.score[1] || g.saved[0] !== g.saved[1]) ? L('Final scores', '최종 점수') : L('Next bomb', '다음 폭탄')} ▶</button>`;
+      <h2>${g.coop ? (r.defused ? L(`Level ${g.rung} cleared!`, `레벨 ${g.rung} 통과!`) : g.lives ? L(`Lives left: ${g.lives}`, `남은 목숨: ${g.lives}`) : L('No lives left.', '목숨이 없어요.')) : `${team(g.side)} +${r.points}`}</h2><button class="btn big" data-bs="next">${g.coop ? (!g.lives ? L('Final result', '최종 결과') : r.defused ? L('Next level', '다음 레벨') : L('Try again', '다시 도전')) : g.turn >= g.total && (g.score[0] !== g.score[1] || g.saved[0] !== g.saved[1]) ? L('Final scores', '최종 점수') : L('Next bomb', '다음 폭탄')} ▶</button>`;
   }
   /* The Defuser's screen, copied live onto the TV for the audience. Nothing here can be tapped. */
   function mirror() {
@@ -582,13 +612,14 @@ window.Bomb = (function () {
   }
   function phone() {
     const p = who(v.me);
-    if (v.waiting) return `${person(p)}${team(v.team)}${Face.button}<h2>${L('You’re in!', '참가 완료!')}</h2><p class="note">${L('Watch the TV and wait for the game to start.', 'TV를 보며 게임 시작을 기다리세요.')}</p>${guideButton()}${practiceButton()}`;
-    const defuser = v.defuser === v.me, mine = v.team === v.side;
-    const top = `<div class="bs-me">${look(p)}<div><b class="nm">${esc(p.name)}</b>${team(v.team)}</div><span class="bs-mini"><i class="sparks-t">${v.score[0]}</i><i class="noodle-t">${v.score[1]}</i></span></div>`;
+    if (v.waiting) return `${person(p)}${v.coop ? squad() : team(v.team)}${Face.button}<h2>${L('You’re in!', '참가 완료!')}</h2><p class="note">${L('Watch the TV and wait for the game to start.', 'TV를 보며 게임 시작을 기다리세요.')}</p>${guideButton()}${practiceButton()}`;
+    const defuser = v.defuser === v.me, mine = v.coop || v.team === v.side;
+    const top = `<div class="bs-me">${look(p)}<div><b class="nm">${esc(p.name)}</b>${v.coop ? squad() : team(v.team)}</div><span class="bs-mini">${v.coop ? `<i class="squad-t">${L('Level', '레벨')} ${v.rung}</i>${hearts(v.lives)}` : `<i class="sparks-t">${v.score[0]}</i><i class="noodle-t">${v.score[1]}</i>`}</span></div>`;
+    if (v.phase === 'over' && v.coop) return `${top}${ending(v.cleared > 0)}<h1>${L(`Levels cleared: ${v.cleared}`, `통과한 레벨: ${v.cleared}`)}</h1>${v.record ? `<h2>${L('🏆 A new record!', '🏆 새 기록!')}</h2>` : ''}`;
     if (v.phase === 'over') return `${top}${ending(true)}<h1>${v.winner === v.team ? L('🏆 You won!', '🏆 이겼어요!') : L('You lost this one.', '이번엔 졌어요.')}</h1>${team(v.winner)}`;
     if (v.phase === 'result') {
       const r = v.result;
-      return `${top}${ending(r.defused)}<h1>${r.defused ? L('Defused!', '해체 성공!') : L('KABOOM!', '펑!')}</h1><h2>${team(v.side)} +${r.points}</h2><button class="btn" data-next>${L('Next', '다음')} ▶</button>`;
+      return `${top}${ending(r.defused)}<h1>${r.defused ? L('Defused!', '해체 성공!') : L('KABOOM!', '펑!')}</h1><h2>${v.coop ? (r.defused ? L(`Level ${v.rung} cleared!`, `레벨 ${v.rung} 통과!`) : L(`Lives left: ${v.lives}`, `남은 목숨: ${v.lives}`)) : `${team(v.side)} +${r.points}`}</h2><button class="btn" data-next>${L('Next', '다음')} ▶</button>`;
     }
     if (!mine) return `${top}${den(v.team)}<h2>${team(v.side)} ${L('is on the bomb', '팀이 해체 중')}</h2><p class="note">${L('Watch the TV. No helping!', 'TV를 보세요. 도와주기 금지!')}</p>${guideButton()}`;
     if (v.paused) return `${top}<h1>⏸ ${L('Paused', '일시정지')}</h1>`;

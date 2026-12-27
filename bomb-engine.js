@@ -169,14 +169,22 @@
     return m;
   }
   /* The list of puzzle kinds. Both teams in a pair of turns get the same list. */
-  function pickTypes(level, on) {
-    const kinds = TYPES.filter(t => on.includes(t)), want = LEVELS[level].count, list = [];
+  function pickTypes(level, on, want = LEVELS[level].count) {
+    const kinds = TYPES.filter(t => on.includes(t)), list = [];
     while (list.length < want) list.push(...shuffle(kinds).slice(0, want - list.length));
     return list;
   }
   function makeBomb(types, level) {
     const c = casing();
     return { case: c, modules: types.map(t => module(t, c, level)) };
+  }
+
+  /* ---------- the climb, for a squad of 2 or 3 ---------- */
+  const LADDER = [['easy', 2], ['easy', 3], ['normal', 3], ['normal', 4], ['hard', 4], ['hard', 5]];
+  /* What level n is like. secs is the timer at the start; past the top of the ladder it shrinks by 30s a level. */
+  function climb(n, secs) {
+    const [level, count] = LADDER[Math.min(n, LADDER.length) - 1], over = Math.max(0, n - LADDER.length);
+    return { level, count: over >= 3 ? 6 : count, secs: Math.max(120, secs - 30 * over) };
   }
 
   /* ---------- judging a move ----------
@@ -237,6 +245,6 @@
     return null;
   }
 
-  const api = { TYPES, LEVELS, INDICATORS, PORTS, WIRE_COLORS, COLUMNS, SIMON, SIMON_COLORS, VENN, MAZES, N, DIRS, makeBomb, pickTypes, play, wireAnswer, buttonTaps, releaseDigit, columnsWith, simonAnswer, memoryAnswer, vennCut, mazePath, mazeStep, hasVowel };
+  const api = { TYPES, LEVELS, INDICATORS, PORTS, WIRE_COLORS, COLUMNS, SIMON, SIMON_COLORS, VENN, MAZES, N, DIRS, makeBomb, pickTypes, climb, play, wireAnswer, buttonTaps, releaseDigit, columnsWith, simonAnswer, memoryAnswer, vennCut, mazePath, mazeStep, hasVowel };
   root.BombEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

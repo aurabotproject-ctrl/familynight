@@ -20,8 +20,8 @@ Cut wires together · 2–8 players|함께 선 자르기 · 2–8명
 Bomb Squad|폭탄 해체반
 BOMB|폭탄
 SQUAD|해체반
-Keep talking, or everybody explodes! 4–16 players.|계속 말해요, 안 그러면 펑! 4–16명.
-Talk fast, don’t explode · 4–16 players|빨리 말하고, 터지지 말기 · 4–16명
+Keep talking, or everybody explodes! 2–16 players.|계속 말해요, 안 그러면 펑! 2–16명.
+Talk fast, don’t explode · 2–16 players|빨리 말하고, 터지지 말기 · 2–16명
 Caveman Poets|원시인 시인
 CAVEMAN|원시인
 POETS|시인

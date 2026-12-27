@@ -149,3 +149,5 @@
 .bs-tv .bs-module.pressing [data-big],.bs-tv .bs-module.long [data-big]{box-shadow:0 2px 0 var(--edge),0 0 30px var(--gold)}
 @media (max-width:900px){.host.bomb .bs-live{grid-template-columns:1fr}.bs-tv{grid-template-columns:1fr}}
 .host.bomb .bs-away.strip{flex-direction:row;justify-content:center;gap:12px;font-size:1.7rem;padding:8px 16px}
+/* The 2–3 player climb */
+.squad-t{background:#17925a;color:#fff}.bs-mini .squad-t{width:auto;padding-inline:8px;border-radius:8px}.bs-lives{white-space:nowrap;font-size:.8em}

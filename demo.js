@@ -83,7 +83,7 @@
       phone: [join, R('[data-choose]', 2, { pick: 'any' }), R('[data-clue]', 4), R('[data-place]', 1), R('[data-map]', 1.5, { act: tapBoard, when: '[data-map] ~ .note, [data-map] ~ .hu-zoom', unless: '[data-place]' }), R('[data-next]', 8)]
     },
     bomb: {
-      name: 'Bomb Squad', min: 4, max: 16, bots: 4,
+      name: 'Bomb Squad', min: 2, max: 16, bots: 4,
       tv: [R('#host', 1), R('[data-bs=start]', 4), R('[data-bs=next]', 9)],
       phone: [join, R('[data-go]', 3),
         // Bots guess, so most of their bombs go off.
