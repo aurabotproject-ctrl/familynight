@@ -14,9 +14,9 @@ Open a game and press **Watch how to play** (or the yellow **❓ How to play** b
 6–20 players and two separate rooms (or two ends of the house). Put the TV where both rooms can hear it.
 
 1. Host on the TV. Players scan, take a face photo and join.
-2. Choose **On phones** or **Playing cards**, 3 or 5 rounds, and whether to use the Doctor, Engineer and Spies.
-3. **Deal roles**, send everyone to their room, then start the timer. The app picks a first leader for each room; a room can replace them by more than half pointing at someone else.
-4. To share cards, show each other your phone screens (or playing cards). **Show colour only** shows just your team colour. A Spy's colour lies.
+2. Choose **On phones** or **Playing cards**, 3 or 5 rounds (5 needs 11+ players), and whether to use the Doctor, Engineer (both off by default) and Spies.
+3. **Deal roles**, send everyone to their room, then start the timer. The app picks a first leader for each room; a room can replace them by more than half pointing at someone else. A leader can also offer the job to someone, who can accept or refuse.
+4. To share cards, show each other your phone screens (or playing cards). **Show colour only** shows just your team colour (11+ players only). A Spy's colour lies.
 5. When time is up, each leader sends hostages across.
 6. After the last swap, answer the Doctor and Engineer questions honestly, then **Reveal**.
 

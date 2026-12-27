@@ -171,12 +171,12 @@
         [() => holdPhone(36, `<span class="ht-inner" style="background:#1657b8"><span class="ht-emo" style="font-size:9em">🎩</span><b>${L('President', '대통령')}</b></span>`) + emo('🤫', 10, 22, 18, .8) + tag(L('Playing cards work too', '트럼프 카드도 가능'), 68, 30, 30, 1.6, 'gold'),
           'The app deals secret roles and sends you to a room. Hold the button to see your card. (You can also use real playing cards: the TV shows which ones.)',
           '앱이 비밀 역할을 나눠주고 방을 정해줘요. 버튼을 누르고 있으면 내 카드가 보여요. (진짜 트럼프 카드로도 할 수 있어요. TV가 어떤 카드인지 알려줘요.)'],
-        [() => who('boom', 1, 4, 4, 22) + tag(L('Doctor: must card share with the President, or Blue loses', '의사: 대통령과 카드 공유를 못 하면 파랑 패배'), 2, 36, 28, .5, 'blue') +
+        [() => who('boom', 1, 4, 4, 22) + tag(L('Optional Doctor: must card share with the President, or Blue loses', '선택 의사: 대통령과 카드 공유를 못 하면 파랑 패배'), 2, 36, 28, .5, 'blue') +
           who('boom', 5, 38, 4, 22, 1) + tag(L('Engineer: must card share with the Bomber, or Red loses', '기술자: 폭탄범과 카드 공유를 못 하면 빨강 패배'), 36, 36, 28, 1.5, 'red') +
           who('boom', 3, 74, 4, 22, 2) + tag(L('Gambler: guesses who wins', '도박사: 승자 맞히기'), 72, 36, 26, 2.5),
           'Special roles: the Doctor (Blue) and the Engineer (Red) must each find their leader character. The Gambler joins if the numbers are uneven. Everyone else is a team Agent who helps.',
           '특별 역할: 의사(파랑)는 대통령을, 기술자(빨강)는 폭탄범을 꼭 찾아야 해요. 인원이 안 맞으면 도박사가 들어와요. 나머지는 자기 팀을 돕는 요원이에요.'],
-        [() => who('boom', 2, 8, 12, 24) + who('boom', 6, 68, 12, 24, .3) + phone(36, 6, 13, '<span class="ht-inner" style="background:#1657b8">&nbsp;</span>', 1, 'slide-r') + phone(51, 6, 13, '<span class="ht-inner" style="background:#b01a45">&nbsp;</span>', 1, 'slide-l') + big('🤝', 38, 38, 24, 1.8) + tag(L('Show card, or colour only', '카드 전체 또는 색깔만'), 22, 62, 56, 2.4, 'gold'),
+        [() => who('boom', 2, 8, 12, 24) + who('boom', 6, 68, 12, 24, .3) + phone(36, 6, 13, '<span class="ht-inner" style="background:#1657b8">&nbsp;</span>', 1, 'slide-r') + phone(51, 6, 13, '<span class="ht-inner" style="background:#b01a45">&nbsp;</span>', 1, 'slide-l') + big('🤝', 38, 38, 24, 1.8) + tag(L('Show card (colour only: 11+ players)', '카드 공개 (색깔만은 11명 이상)'), 22, 62, 56, 2.4, 'gold'),
           'To “card share”, two players show each other their screens. Or show only your team colour. Talk, bluff and make friends!',
           '“카드 공유”는 두 사람이 서로 화면을 보여주는 거예요. 팀 색깔만 보여줄 수도 있어요. 대화하고, 속이고, 동맹을 맺으세요!'],
         [() => who('boom', 7, 36, 3, 28) + tag(L('Real team: BLUE', '진짜 팀: 파랑'), 4, 18, 30, .8, 'blue') + tag(L('Colour shows: RED', '보이는 색: 빨강'), 66, 18, 30, 1.4, 'red') + big('🥸', 40, 48, 20, 2),

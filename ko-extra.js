@@ -108,6 +108,12 @@ Rounds|라운드
 5 · 4 · 3 · 2 · 1 min|5 · 4 · 3 · 2 · 1분
 Doctor and Engineer|의사와 기술자
 Spies (10+ players)|스파이 (10명 이상)
+Five rounds need 11+ players. With fewer, the game uses three.|5라운드는 11명 이상이 필요해요. 더 적으면 3라운드로 해요.
+Offer your leader job|리더 자리 넘기기
+Offer sent. Waiting for an answer…|제안했어요. 대답을 기다리는 중…
+Your leader offers you the job|리더가 자리를 넘기려고 해요
+✔ Accept|✔ 수락
+✖ No thanks|✖ 거절
 On|켜기
 Off|끄기
 Pull these cards from a normal deck:|일반 트럼프에서 이 카드를 꺼내세요:
