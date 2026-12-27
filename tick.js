@@ -180,6 +180,7 @@ window.Tick = (function () {
     else if (m.type === 'reds') ok = E.reds(S(), me);
     else if (m.type === 'gear') ok = E.useGear(S(), me, m.slot, m.args || {});
     if (ok) changed();
+    else c.send({ type: 'nope' });
   }
 
   function start(advance) {
@@ -260,7 +261,7 @@ window.Tick = (function () {
   function lobby() {
     const url = `${location.origin}${location.pathname}?game=tick&join=${g.code}`, q = qrcode(0, 'M');
     q.addData(url); q.make();
-    const n = online().length, m = E.MISSIONS[g.opts.mission - 1];
+    const n = online().length, m = E.setup(E.MISSIONS[g.opts.mission - 1], n);
     const card = p => person(p, `data-tk="kick" data-v="${esc(p.pid)}"`, `<small>${costume(p)}${conns.has(p.pid) ? '' : ' 📵'}</small>`);
     const num = E.top(m.size, Math.max(MIN, n));
     const count = ([used, shown]) => used === shown ? used : L(`${used} of ${shown}`, `${shown}개 중 ${used}개`);
@@ -303,21 +304,23 @@ window.Tick = (function () {
     const s = S(), x = s.last;
     if (s.phase === 'tags') return `<div class="tk-say">🏷️ ${name(s.tagging)} ${L('is placing a number tag', '님이 숫자표를 붙이는 중')}</div>`;
     if (s.ask) return `<div class="tk-say ask">${name(s.ask.p)} → ${name(s.ask.q)}: <strong>${s.ask.picks.length > 1 ? L('Is one of these', '이 중에 하나가') : L('Is this', '이거')} ${keysText(s.ask.keys)}?</strong>${s.ask.use.length ? `<small>${s.ask.use.map(u => u === 'double' ? '👃×2' : E.gearById(u).icon).join(' ')}</small>` : ''}<span class="tk-ticking">${L('tick… tock…', '째깍… 째깍…')}</span></div>`;
-    if (s.choose) return `<div class="tk-say ask">${name(s.choose.ask.q)} ${s.choose.kind === 'cut' ? L('is choosing which wire to cut', '님이 자를 선을 고르는 중') : L('is choosing which wire gets the tag', '님이 숫자표 붙일 선을 고르는 중')}</div>`;
+    if (s.choose) return `<div class="tk-say ask">${name(s.choose.ask.q)} ${s.choose.kind === 'swap' ? L('is choosing a wire to hand over', '님이 건네줄 선을 고르는 중') : s.choose.kind === 'cut' ? L('is choosing which wire to cut', '님이 자를 선을 고르는 중') : L('is choosing which wire gets the tag', '님이 숫자표 붙일 선을 고르는 중')}</div>`;
     let text = '';
     if (!x || x.type === 'tag') text = `${L('No talking about your wires!', '내 선 이야기는 금지!')}`;
     else if (x.type === 'cut') text = `✂️ ${L('SNIP!', '싹둑!')} ${name(x.p)} + ${name(x.q)} ${L('cut', '자름')} ${chip(x.key)}`;
     else if (x.type === 'fail') text = `${x.safe ? '🫧' : '❌'} ${L('Nope.', '아니에요.')} ${name(x.p)} ${L('asked', '질문:')} ${keysText(x.keys)}. ${L('A tag went on', '숫자표:')} ${name(x.q)}`;
     else if (x.type === 'red') text = `🔴 ${name(x.p)} ${L('pointed at a RED wire of', '님이 빨간 선을 가리켰어요 →')} ${name(x.q)}`;
     else if (x.type === 'solo') text = `✂️ ${name(x.p)} ${L('solo cut', '혼자 자름:')} ${x.count} × ${chip(x.key)}`;
+    else if (x.type === 'swap') text = `📻 ${name(x.p)} ⇄ ${name(x.q)} ${L('swapped a wire', '선을 맞바꿨어요')}`;
     else if (x.type === 'reds') text = `🚩 ${name(x.p)} ${L('showed their red wires', '님이 빨간 선을 공개')}`;
     else if (x.type === 'gear') {
       const c = E.GEAR[x.num];
       text = `${c.icon} ${name(x.p)} ${L('used', '사용:')} ${L(c.en, c.ko)}`;
-      if (x.num === 10) text += `<br>🐶 ${x.who.length ? `${L('Woof! Still holding', '멍멍! 아직 가진 사람:')} ${x.num && chip('b' + x.num)} ${x.who.map(name).join(', ')}` : L('Silence. Nobody has it.', '조용… 아무도 없어요.')}`;
+      if (c.id === 'sniff') text += `<br>🐶 ${x.who.length ? `${L('Woof! Still holding', '멍멍! 아직 가진 사람:')} ${x.num && chip('b' + x.num)} ${x.who.map(name).join(', ')}` : L('Silence. Nobody has it.', '조용… 아무도 없어요.')}`;
       if (c.id === 'snack') text += ` → ${name(x.q)}`;
     }
-    return `<div class="tk-say">${text}</div>`;
+    const next = s.phase !== 'play' ? '' : `<div class="tk-say">📱 ${name(s.turn)}: ${L('your turn! Follow the steps on your phone', '님 차례! 휴대폰의 순서를 따라 하세요')}</div>`;
+    return `<div class="tk-say">${text}</div>${next}`;
   }
 
   function seat(i) {
@@ -427,6 +430,8 @@ window.Tick = (function () {
       conn = p.connect(pid_(code), { reliable: true });
       conn.on('open', () => { clearTimeout(retry); key = ''; conn.send({ type: 'hello', pid: me.pid, name: me.name, face: me.face }); });
       conn.on('data', m => {
+        clearTimeout(waiting);
+        if (m.type === 'nope') { UI.flash(say('That didn’t work', '안 됐어요'), say('Check the TV and try again', 'TV를 확인하고 다시 해 보세요'), 'blood'); key = ''; return v && show(); }
         if (m.type === 'refused') { refused = true; v = null; p.destroy(); return form(m.why); }
         if (m.type === 'roster') { people = m.roster; key = ''; return; }
         v = m.view; show();
@@ -435,7 +440,14 @@ window.Tick = (function () {
     });
     p.on('error', again);
   }
-  const send = m => conn && conn.open && conn.send({ ...m, n: v.n });
+  let waiting;
+  const reconnect = () => { UI.flash(say('Reconnecting…', '다시 연결 중…'), say('Then tap again', '연결되면 다시 누르세요'), 'blood'); connect(); };
+  /* The TV always answers a tap. Silence means the link has died. */
+  const send = m => {
+    if (!(conn && conn.open)) return reconnect();
+    conn.send({ ...m, n: v.n });
+    clearTimeout(waiting); waiting = setTimeout(reconnect, 5000);
+  };
   const who = id => people.find(p => p.pid === id) || { pid: id, name: '?', body: 0, face: '' };
   const pl = i => who(v.players[i].id);
   const pname = i => `<b class="nm">${esc(pl(i).name)}</b>`;
@@ -449,6 +461,12 @@ window.Tick = (function () {
     return sel.use.includes('mega') ? all : Math.min(limit(), all);
   };
 
+  /* Can the Twin or Not-Twins clip go on wire i and its right-hand neighbour? */
+  const pairOk = i => {
+    const t = v.players[v.seat].tiles, a = t[i], b = t[i + 1];
+    return !!b && a.s === b.s && !(a.cut && b.cut) && (E.keyOf(a) === E.keyOf(b)) === (E.GEAR[v.gear[sel.gear].n].id === 'same');
+  };
+
   /* My own wires, always on screen. */
   function hand(mode) {
     const x = v.players[v.seat];
@@ -456,17 +474,18 @@ window.Tick = (function () {
       const shown = hidden && !t.cut ? { s: t.s, cut: false, tag: t.tag } : t;
       let can = false;
       if (mode === 'tag') can = t.k === 'b' && !t.cut;
-      if (mode === 'cut') can = !t.cut && t.k !== 'r';
+      if (mode === 'cut') can = !t.cut && (sel.use.some(u => u !== 'bubble') ? t.k === 'b' : t.k !== 'r');
+      if (mode === 'swap') can = !t.cut;
       if (mode === 'label') can = !t.cut && !t.tag;
-      if (mode === 'pair') { const next = x.tiles[i + 1]; can = !!next && next.s === t.s && !(t.cut && next.cut); }
-      const picked = mode === 'cut' && sel.mine.includes(i) || mode === 'pair' && (sel.mine[0] === i || sel.mine[0] === i - 1) && sel.mine.length || mode === 'label' && sel.mine[0] === i;
+      if (mode === 'pair') can = pairOk(i);
+      const picked = mode === 'cut' && sel.mine.includes(i) || mode === 'pair' && (sel.mine[0] === i || sel.mine[0] === i - 1) && sel.mine.length || (mode === 'label' || mode === 'swap') && sel.mine[0] === i;
       return tile(shown, can ? `data-mine="${i}"` : '', `${picked ? 'picked' : ''} ${mode && !can ? 'dim' : ''}`);
     };
-    return `<div class="tk-hand"><div class="tk-handhead"><b>${L('Your wires', '내 선')}</b><button class="link" data-hide>${hidden ? '👁 ' + L('Show', '보기') : '🙈 ' + L('Hide', '가리기')}</button></div>${standsHtml(x, each)}</div>`;
+    return `<div class="tk-hand"><div class="tk-handhead"><b>${L('Your wires', '내 선')}</b><button class="link" data-hide>${hidden ? '👁 ' + L('Show', '보기') : '🙈 ' + L('Hide', '가리기')}</button></div><div class="tk-line1">${standsHtml(x, each)}</div></div>`;
   }
   /* A teammate's wires, backs only. */
   function theirs(q, pickable) {
-    return `<div class="tk-theirs">${standsHtml(v.players[q], (t, i) => tile(t.cut ? t : { s: t.s, tag: t.tag }, pickable(t, i) ? `data-their="${i}"` : '', sel.picks.includes(i) ? 'picked' : ''))}</div>`;
+    return `<div class="tk-theirs"><div class="tk-line1">${standsHtml(v.players[q], (t, i) => tile(t.cut ? t : { s: t.s, tag: t.tag }, pickable(t, i) ? `data-their="${i}"` : '', sel.picks.includes(i) ? 'picked' : ''))}</div></div>`;
   }
   const mates = (attr, ok = () => true) => `<div class="tk-mates">${v.players.map((x, i) => i !== v.seat && left(i).length && ok(i) ? `<button ${attr}="${i}" class="${sel.target === i ? 'on' : ''}">${look(pl(i))}<b class="nm">${esc(pl(i).name)}</b><small>${left(i).length} 🔌</small></button>` : '').join('')}</div>`;
 
@@ -483,7 +502,11 @@ window.Tick = (function () {
     } else if (card.need === 'mate') body = `<div class="tk-mates">${v.players.map((x, i) => left(i).length && i !== v.turn ? `<button data-turnto="${i}">${look(pl(i))}<b class="nm">${esc(pl(i).name)}</b></button>` : '').join('')}</div>`;
     else if (card.need === 'number') body = `<div class="tk-nums">${[...Array(v.M).keys()].map(i => `<button data-num="${i + 1}">${i + 1}</button>`).join('')}</div>`;
     else if (card.need === 'own') body = `<p class="note">👇 ${card.id === 'label' ? L('Tap one of your wires.', '내 선 하나를 누르세요.') : L('Tap the LEFT wire of the pair.', '두 선 중 왼쪽 선을 누르세요.')}</p>${hand(card.id === 'label' ? 'label' : 'pair')}<button class="btn" data-use ${sel.mine.length ? '' : 'disabled'}>${L('Clip it on', '붙이기')}</button>`;
+    else if (card.need === 'swap') body = `<p class="note">${L('1. Tap the wire you will give. 2. Choose who to swap with.', '1. 줄 선을 누르세요. 2. 바꿀 동료를 고르세요.')}</p>${hand('swap')}${mates('data-aim')}<button class="btn" data-use ${sel.mine.length && sel.target !== null ? '' : 'disabled'}>📻 ${L('Swap', '맞바꾸기')}</button>`;
     else if (card.need === 'their') body = `${mates('data-aim')}${sel.target === null ? '' : theirs(sel.target, t => !t.cut && !t.tag)}<button class="btn" data-use ${sel.picks.length ? '' : 'disabled'}>🔦 ${L('Shine!', '비추기!')}</button>`;
+    const none = card.need === 'own' ? !v.players[v.seat].tiles.some((t, i) => card.id === 'label' ? !t.cut && !t.tag : pairOk(i))
+      : card.need === 'their' && !v.players.some((x, i) => i !== v.seat && x.tiles.some(t => !t.cut && !t.tag));
+    if (none) body = `<p class="note">${L('There is no wire you can use this on right now. Press Cancel.', '지금은 쓸 수 있는 선이 없어요. 취소를 누르세요.')}</p>`;
     return head + body + foot;
   }
   function gearList() {
@@ -496,19 +519,32 @@ window.Tick = (function () {
     const solo = v.solo.map(k => `<button class="btn ghost" data-solo="${k}">✂️ ${L('Solo cut all my', '혼자 자르기:')} ${chip(k)}</button>`).join('');
     if (v.reds) return `<div class="tk-banner go">${L('YOUR TURN', '내 차례')}</div><p>${L('Only red wires left. Show them safely!', '빨간 선만 남았어요. 안전하게 공개!')}</p><button class="btn big" data-reds>🚩 ${L('Show my red wires', '빨간 선 공개')}</button>${hand('')}`;
     const me_ = v.players[v.seat];
+    const ids = v.players.map((_, i) => i).filter(i => i !== v.seat && left(i).length);
+    if (ids.length === 1) sel.target = ids[0];   // only one teammate, so no need to choose
     const mods = [me_.detector ? ['double', '👃', L('Double Sniffer', '더블 탐지기')] : null, ...['triple', 'mega', 'two', 'bubble'].filter(id => readyGear(id) >= 0).map(id => { const c = E.gearById(id); return [id, c.icon, L(c.en, c.ko)]; })].filter(Boolean);
     const two = sel.use.includes('two');
     const keys = sel.mine.map(i => E.keyOf(me_.tiles[i]));
     const haveMine = sel.mine.length === (two ? 2 : 1);
     const ready = haveMine && sel.picks.length && sel.picks.length === wanted();
-    const step1 = `<p class="tk-step">1️⃣ ${two ? L('Tap TWO different numbers of yours', '서로 다른 내 숫자 2개를 누르세요') : L('Tap one of your wires', '내 선 하나를 누르세요')}</p>${hand('cut')}`;
-    const step2 = !haveMine ? '' : `<p class="tk-step">2️⃣ ${L('Who has a', '누가 갖고 있을까요:')} ${keysText(keys)}?</p>${mates('data-aim')}`;
-    const many = sel.use.includes('mega') ? L('Tap any wire: you sniff that whole stand', '아무 선이나 누르면 받침대 전체를 탐지') : limit() > 1 ? L(`Tap ${limit()} wires`, `선 ${limit()}개를 누르세요`) : L('Tap one wire', '선 하나를 누르세요');
-    const step3 = !haveMine || sel.target === null ? '' : `<p class="tk-step">3️⃣ ${pname(sel.target)} · ${many}</p>${theirs(sel.target, t => !t.cut)}`;
-    return `<div class="tk-banner go">✂️ ${L('YOUR TURN', '내 차례')}</div>${solo}${step1}
-      ${mods.length ? `<div class="tk-mods">${mods.map(([id, icon, label]) => `<button data-mod="${id}" class="${sel.use.includes(id) ? 'on' : ''}">${icon} ${label}</button>`).join('')}</div>` : ''}
-      ${step2}${step3}
-      ${ready ? `<div class="tk-go"><button class="btn big" data-cut>✂️ ${sel.picks.length > 1 ? L('Is one of these', '이 중 하나가') : L('Is this', '이거')} ${keysText(keys)}?</button></div>` : ''}`;
+    const solos = solo ? `<p class="tk-banner">${L('You hold every one left of these. Cut them yourself:', '남은 선을 전부 갖고 있어요. 혼자 자르세요:')}</p>${solo}` : '';
+    const head = `<div class="tk-banner go">✂️ ${L('YOUR TURN', '내 차례')}</div>`;
+    // Nobody else has a wire left, so there is nobody to ask: only a solo cut can finish.
+    if (!ids.length) return `${head}${solos}${hand('')}`;
+    const need = sel.use.includes('mega') ? 1 : sel.target !== null && sel.picks.length ? wanted() : limit();
+    const steps = [two ? L('Tap 2 different numbers in YOUR wires', '내 선에서 서로 다른 숫자 2개를 누르세요') : L('Tap one of YOUR wires', '내 선 하나를 누르세요'),
+      ...(ids.length > 1 ? [L('Choose a teammate', '동료를 고르세요')] : []),
+      need > 1 ? L(`Tap ${need} of their wires (same row)`, `동료의 선 ${need}개를 누르세요 (같은 줄)`) : L('Tap the wire of theirs that you think matches', '같다고 생각하는 동료의 선을 누르세요')];
+    const at_ = !haveMine ? 0 : sel.target === null ? 1 : steps.length - 1;
+    const step = k => `<p class="tk-step" ${k === at_ ? 'id="tk-next"' : ''}>${k + 1}. ${steps[k]}</p>`;
+    const alone = keys.find(k => v.solo.includes(k));
+    const bar = ready ? `<button class="btn big" data-cut>✂️ ${sel.picks.length > 1 ? L('Is one of these', '이 중 하나가') : L('Is this', '이거')} ${keysText(keys)}?</button>`
+      : alone ? `<button class="btn big" data-solo="${alone}">✂️ ${L('Nobody else has it. Solo cut', '나만 갖고 있어요. 혼자 자르기')} ${chip(alone)}</button>`
+        : `<p class="tk-banner">👉 ${L('Step', '단계')} ${at_ + 1}/${steps.length}: ${steps[at_]}</p>`;
+    return `${head}${solos}${step(0)}${hand('cut')}
+      ${mods.length ? `<p class="note">${L('Optional power-ups (tap before pointing):', '선택 능력 (가리키기 전에 누르세요):')}</p><div class="tk-mods">${mods.map(([id, icon, label]) => `<button data-mod="${id}" class="${sel.use.includes(id) ? 'on' : ''}">${icon} ${label}</button>`).join('')}</div>` : ''}
+      ${haveMine && ids.length > 1 ? step(1) + mates('data-aim') : ''}
+      ${haveMine && sel.target !== null ? step(steps.length - 1) + theirs(sel.target, t => !t.cut) : ''}
+      <div class="tk-go">${bar}</div>`;
   }
 
   function phone() {
@@ -530,10 +566,10 @@ window.Tick = (function () {
     if (v.choose) {
       if (v.choose.q !== v.seat) return `${top}<div class="tk-banner">${pname(v.choose.q)} ${L('is choosing a wire', '님이 선을 고르는 중')}</div>${hand('')}`;
       const x = v.players[v.seat];
-      return `${top}<div class="tk-banner go">${v.choose.kind === 'cut' ? L('Both match! Which one gets cut?', '둘 다 맞아요! 어느 선을 자를까요?') : L('Wrong guess! Which wire gets the tag?', '틀렸어요! 어느 선에 숫자표를 붙일까요?')}</div><p class="note">${L('Don’t explain your choice!', '고른 이유는 말하지 마세요!')}</p>
-        <div class="tk-hand">${standsHtml(x, (t, i) => tile(t, v.choose.options.includes(i) ? `data-choose="${i}"` : '', v.choose.options.includes(i) ? 'aimed' : 'dim'))}</div>`;
+      return `${top}<div class="tk-banner go">${v.choose.kind === 'swap' ? `📻 ${L('Choose a wire to give to', '건네줄 선을 고르세요:')} ${pname(v.choose.p)}` : v.choose.kind === 'cut' ? L('Both match! Which one gets cut?', '둘 다 맞아요! 어느 선을 자를까요?') : L('Wrong guess! Which wire gets the tag?', '틀렸어요! 어느 선에 숫자표를 붙일까요?')}</div><p class="note">${L('Don’t explain your choice!', '고른 이유는 말하지 마세요!')}</p>
+        <div class="tk-hand"><div class="tk-line1">${standsHtml(x, (t, i) => tile(t, v.choose.options.includes(i) ? `data-choose="${i}"` : '', v.choose.options.includes(i) ? 'aimed' : 'dim'))}</div></div>`;
     }
-    const news = v.last?.type === 'gear' && v.last.num === 10 ? `<p class="tk-banner">🐶 ${v.last.who.length ? `${chip('b' + v.last.num)} → ${L('', '')}${v.last.who.map(pname).join(', ')}` : L('Nobody has it.', '아무도 없어요.')}</p>` : '';
+    const news = v.last?.type === 'gear' && v.last.num === 8 ? `<p class="tk-banner">🐶 ${v.last.who.length ? `${chip('b' + v.last.num)} → ${L('', '')}${v.last.who.map(pname).join(', ')}` : L('Nobody has it.', '아무도 없어요.')}</p>` : '';
     if (sel.gear !== null) return `${top}${gearPanel()}`;
     if (v.turn === v.seat) return `${top}${news}${turnScreen()}${gearList()}`;
     const done = !left(v.seat).length;
@@ -558,9 +594,10 @@ window.Tick = (function () {
     const html = phone();
     if (html === key) return;
     key = html;
-    const at_ = scrollY;
+    const at_ = scrollY, across = [...app().querySelectorAll('.tk-line1')].map(x => x.scrollLeft);
     app().innerHTML = `<header><span class="brand">TICK TOCK BOOM</span><span class="nm">${esc(who(v.me).name)}</span></header><main class="join">${html}</main>`;
     scrollTo(0, at_);
+    app().querySelectorAll('.tk-line1').forEach((x, i) => x.scrollLeft = across[i] || 0);
     const fix = app().querySelector('[data-face]');
     if (!fix) Face.close();
     else fix.onclick = () => Face.editor(app().querySelector('.sp-person > span'), me.face, face => {
@@ -597,7 +634,8 @@ window.Tick = (function () {
       const id = d.mod;
       if (sel.use.includes(id)) sel.use = sel.use.filter(u => u !== id);
       else sel.use = [...sel.use.filter(u => !['double', 'triple', 'mega'].includes(id) || !['double', 'triple', 'mega'].includes(u)), id];
-      sel.picks = []; if (!sel.use.includes('two')) sel.mine = sel.mine.slice(0, 1);
+      sel.picks = []; if (sel.use.some(u => u !== 'bubble')) sel.mine = sel.mine.filter(i => v.players[v.seat].tiles[i].k === 'b');
+      if (!sel.use.includes('two')) sel.mine = sel.mine.slice(0, 1);
     } else if ('cut' in d) { send({ type: 'cut', move: { mine: sel.mine, target: sel.target, picks: sel.picks, use: sel.use } }); clearSel(); navigator.vibrate?.(30); }
     else if ('solo' in d) send({ type: 'solo', key: d.solo });
     else if ('reds' in d) send({ type: 'reds' });
@@ -608,6 +646,7 @@ window.Tick = (function () {
     else if ('num' in d) gearSend({ num: +d.num });
     else if ('use' in d) gearSend({ i: sel.picks.length ? sel.picks[0] : sel.mine[0], q: sel.target });
     draw();
+    if ('mine' in d || 'aim' in d) document.getElementById('tk-next')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   function landing(el) {
     const s = el(); if (s) s.innerHTML = coverArt;
