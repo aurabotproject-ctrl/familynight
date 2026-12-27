@@ -145,6 +145,7 @@ window.Bomb = (function () {
 
   /* ---------- Host (TV) ---------- */
   let g, peer, status = 'Connecting…', last = '', lastSecond = 0;
+  let held = null;   // the Defuser's finger on the big button, for the TV
   const conns = new Map();
   const by = id => g.players.find(p => p.pid === id);
   const online = () => g.players.filter(p => conns.has(p.pid));
@@ -170,6 +171,8 @@ window.Bomb = (function () {
     loadArt(() => { last = ''; render(); });
     open(); update();
     setInterval(tick, 200);
+    setInterval(() => { if (g.phase === 'play' && !g.paused) blink(g.bomb.modules[g.cur], '.bs-tv'); }, 450);
+    window.addEventListener('resize', fit);
     window.addEventListener('beforeunload', () => { if (g.phase === 'play') { freeze(); store.set(KEY, g); } peer && peer.destroy(); });
   }
   function open() {
@@ -226,7 +229,8 @@ window.Bomb = (function () {
     // The bomb number stops a late tap from landing on the next bomb.
     if (!defuser || g.phase !== 'play' || g.paused || m.n !== g.serial) return;
     if (m.type === 'focus' && g.bomb.modules[m.i] && !g.bomb.modules[m.i].solved) { g.cur = m.i; update(); }
-    if (m.type === 'move') move(m.i, m.move);
+    if (m.type === 'hold') { held = m.on ? { long: !!m.long } : null; render(); }
+    if (m.type === 'move') { move(m.i, m.move); poke(m.i, m.move); }
   }
 
   /* ---------- turns ---------- */
@@ -257,12 +261,13 @@ window.Bomb = (function () {
     update();
   }
   function startTurn() {
-    g.serial++;
+    g.serial++; held = null; quietUntil = 0;
     Object.assign(g, { phase: 'play', bomb: E.makeBomb(g.types, g.opts.level), cur: 0, strikes: 0, paused: false, left: g.opts.mins * 60000, at: Date.now(), fx: { n: 0, kind: '' } });
     lastSecond = 0; SOUND.solved(); update();
   }
   function move(i, what) {
     if (i !== g.cur || !what) return;
+    if (what.c) quietUntil = Date.now() + 3000;   // Simon stops flashing while it's being pressed
     // The phone says what its timer showed when the button was let go. Trust it if it is close to ours.
     if (what.clock) {
       const [min, sec] = String(what.clock).split(':').map(Number);
@@ -336,12 +341,13 @@ window.Bomb = (function () {
   const scoreboard = () => `<div class="bs-scores">${[0, 1].map(t => `<div class="${g.side === t && g.phase !== 'over' ? 'turn' : ''}">${team(t)}<strong>${g.score[t]}</strong></div>`).join('')}</div>`;
   const RULES = [
     ['💣', 'Two teams take turns. One player is the Defuser and sees the bomb on their phone. Their team are the Experts and see only the manual.', '두 팀이 번갈아 해요. 한 명은 해체 담당으로 휴대폰에서 폭탄을 보고, 팀원은 전문가로 설명서만 봐요.'],
-    ['🙈', 'No peeking! Experts never look at the bomb, and the Defuser never looks at the manual.', '훔쳐보기 금지! 전문가는 폭탄을, 해체 담당은 설명서를 보면 안 돼요.'],
+    ['📺', 'The Defuser’s screen is shown live on the TV, so everyone watching can enjoy the panic.', '해체 담당의 화면이 TV에 생중계돼요. 구경하는 사람들도 함께 조마조마!'],
+    ['🙈', 'No peeking! Experts sit with their backs to the TV, and the Defuser never looks at the manual.', '훔쳐보기 금지! 전문가는 TV를 등지고 앉고, 해체 담당은 설명서를 보면 안 돼요.'],
     ['🗣️', 'Experts take turns: each puzzle’s page belongs to one person. Talk it out!', '전문가는 돌아가며 설명해요. 퍼즐마다 설명서를 가진 사람이 달라요. 말로 해결!'],
     ['🔋', 'The Defuser should start by reading out the serial number, batteries, lights and ports.', '해체 담당은 먼저 일련번호, 건전지, 표시등, 포트를 말해 주세요.'],
     ['✖', 'A wrong move is a strike and the timer runs faster. Three strikes, or no time: KABOOM.', '틀리면 실수 1번, 타이머가 빨라져요. 실수 3번이나 시간 초과면 펑!'],
     ['⭐', '1 point per puzzle solved. A defused bomb adds 3, plus 1 for every 30 seconds left. Most points wins.', '퍼즐 하나에 1점. 폭탄을 해체하면 3점, 남은 30초마다 1점 추가. 점수가 높은 팀이 승리!'],
-    ['🤫', 'The other team watches the TV and does not help.', '상대 팀은 TV를 보며 구경만! 도와주기 금지.']
+    ['🤫', 'The other team watches the TV and does not help or give anything away.', '상대 팀은 TV를 보며 구경만! 도와주거나 힌트 주기 금지.']
   ];
   function guide(html) {
     let box = document.getElementById('bs-guide');
@@ -383,19 +389,48 @@ window.Bomb = (function () {
     const d = by(g.defuser);
     const top = `${scoreboard()}<p class="bs-turn">${g.extra ? L('Tie-break', '연장전') : `${L('Bomb', '폭탄')} ${g.turn} / ${g.total}`}</p>${bombName(g.name)}`;
     if (g.phase === 'ready') return `${top}<div class="bs-row">${d ? person(d) : ''}${den(g.side)}</div><h2>${name(g.defuser)}: ${L('you’re the Defuser!', '당신이 해체 담당!')}</h2>
-      <p class="note">${L('Sit where nobody can see your screen. Experts, open your manual pages. Then press Start on the phone.', '화면이 안 보이게 앉으세요. 전문가는 설명서를 준비하고, 휴대폰에서 시작을 누르세요.')}</p>
+      <div class="bs-away big"><b>🙈 ${L('EXPERTS, TURN AROUND!', '전문가는 뒤로 도세요!')}</b><span>${experts().map(p => name(p.pid)).join(' · ')}</span>
+        <small>${L('Sit with your back to the TV. The bomb shows up on this screen, so looking is cheating.', 'TV를 등지고 앉으세요. 이 화면에 폭탄이 나오니까 보면 반칙이에요.')}</small></div>
+      <p class="note">${L('Once they are facing away, press Start on the Defuser’s phone.', '모두 뒤돌았으면 해체 담당 휴대폰에서 시작을 누르세요.')}</p>
       <div class="bs-row"><button class="btn small" data-bs="go">▶ ${L('Start the bomb', '폭탄 작동')}</button>${guideButton()}</div><button class="link" data-bs="other">${L('Choose a different Defuser', '다른 해체 담당 고르기')}</button>`;
     if (g.phase === 'play') {
       const who = speakers(), ms = timeLeft();
-      return `${top}<div class="bs-row">${d ? person(d, '', `<small>✂️ ${L('Defuser', '해체 담당')}${conns.has(d.pid) ? '' : ' 📵'}</small>`) : ''}<div><div class="bs-clock ${ms <= 30000 ? 'low' : ''}" data-clock>${clockText(ms)}</div><p class="bs-strikes">${[0, 1, 2].map(i => `<i class="${i < g.strikes ? 'on' : ''}">✖</i>`).join('')}</p></div>${mascot(g.strikes || ms <= 60000 ? 'sweat' : 'calm')}</div>
+      return `<div class="bs-away strip">🙈 <b>${L('Experts: backs to the TV! No peeking.', '전문가는 TV를 등지세요! 보면 반칙.')}</b></div>
+        <div class="bs-live"><div class="bs-side">${scoreboard()}<p class="bs-turn">${g.extra ? L('Tie-break', '연장전') : `${L('Bomb', '폭탄')} ${g.turn} / ${g.total}`}</p>${bombName(g.name)}
+        <div class="bs-row">${d ? person(d, '', `<small>✂️ ${L('Defuser', '해체 담당')}${conns.has(d.pid) ? '' : ' 📵'}</small>`) : ''}${mascot(g.strikes || ms <= 60000 ? 'sweat' : 'calm')}</div>
+        <div class="bs-clock ${ms <= 30000 ? 'low' : ''}" data-clock>${clockText(ms)}</div><p class="bs-strikes">${[0, 1, 2].map(i => `<i class="${i < g.strikes ? 'on' : ''}">✖</i>`).join('')}</p>
         <div class="bs-mods">${g.bomb.modules.map((m, i) => `<div class="${m.solved ? 'done' : i === g.cur ? 'now' : ''}"><b>${title(m.type)}</b><span>${m.solved ? '✔' : `🗣️ ${g.opts.share === 'turns' ? name(who[i]) : L('All experts', '전문가 모두')}`}</span></div>`).join('')}</div>
-        ${g.paused ? `<h2>${L('Paused', '일시정지')}</h2>` : ''}
-        <div class="bs-row"><button class="btn small" data-bs="pause">${g.paused ? '▶ ' + L('Resume', '계속') : '⏸ ' + L('Pause', '일시정지')}</button><button class="btn ghost small" data-bs="end">💥 ${L('Give up', '포기')}</button></div>`;
+        <div class="bs-row"><button class="btn small" data-bs="pause">${g.paused ? '▶ ' + L('Resume', '계속') : '⏸ ' + L('Pause', '일시정지')}</button><button class="btn ghost small" data-bs="end">💥 ${L('Give up', '포기')}</button></div></div>
+        ${mirror()}</div>`;
     }
     const r = g.result;
     return `${top}${ending(r.defused)}<h1>${r.defused ? L('Defused!', '해체 성공!') : L('KABOOM!', '펑!')}</h1>
       <p class="note">${r.solved} / ${g.types.length} ${L('puzzles', '퍼즐')}${r.defused ? ` · ${clockText(r.secs * 1000)} ${L('left', '남음')}` : ` · ${r.why === 'time' ? L('out of time', '시간 초과') : r.why === 'strikes' ? L('three strikes', '실수 세 번') : L('gave up', '포기')}`}</p>
       <h2>${team(g.side)} +${r.points}</h2><button class="btn big" data-bs="next">${g.turn >= g.total && (g.score[0] !== g.score[1] || g.saved[0] !== g.saved[1]) ? L('Final scores', '최종 점수') : L('Next bomb', '다음 폭탄')} ▶</button>`;
+  }
+  /* The Defuser's screen, copied live onto the TV for the audience. Nothing here can be tapped. */
+  function mirror() {
+    if (g.paused) return `<div class="bs-tv paused"><h1>⏸ ${L('Paused', '일시정지')}</h1></div>`;
+    const b = g.bomb, m = b.modules[g.cur];
+    return `<div class="bs-tv"><p class="bs-onair">🔴 ${L('LIVE from', '생중계:')} ${name(g.defuser)}</p><div class="bs-bombside">${casingHtml(b.case)}
+      <div class="bs-tabs">${b.modules.map((x, i) => `<button class="${i === g.cur ? 'on' : ''} ${x.solved ? 'done' : ''}">${x.solved ? '✔' : NAMES[x.type][2]}</button>`).join('')}</div></div>
+      <section class="bs-module ${held ? (held.long ? 'long' : 'pressing') : ''}"><h3>${title(m.type)}</h3>${PUZZLE[m.type](m)}</section></div>`;
+  }
+  /* Show the audience what was just tapped. */
+  function poke(i, what) {
+    if (!what || i !== g.cur) return;
+    const el = [...document.querySelectorAll('.bs-tv [data-move]')].find(x => x.dataset.move === JSON.stringify(what));
+    if (!el) return;
+    el.classList.add('poked'); setTimeout(() => el.classList.remove('poked'), 500);
+  }
+  /* Shrink the live screen to fit the TV. */
+  function fit() {
+    const main = app().querySelector('main');
+    if (!main) return;
+    main.style.zoom = 1;
+    if (!main.querySelector('.bs-live') || innerWidth <= innerHeight) return;
+    const need = main.scrollHeight - 30, room = innerHeight - main.offsetTop;
+    if (need > room) main.style.zoom = Math.max(.6, room / need);
   }
   function render() {
     if (!g) return;
@@ -405,6 +440,10 @@ window.Bomb = (function () {
     const key = html.replace(/data-clock>[^<]*/, '').replace(/bs-clock low/, 'bs-clock ');
     if (key === last) return;
     last = key; app().innerHTML = html;
+    // The big button on the TV follows the Defuser's finger.
+    const big = app().querySelector('.bs-tv [data-big]');
+    if (big && held) { big.classList.add('down'); if (held.long) big.parentElement.classList.add('holding'); }
+    fit();
   }
   function hostClick(e) {
     const el = e.target.closest('[data-bs]');
@@ -453,7 +492,7 @@ window.Bomb = (function () {
     document.addEventListener('pointercancel', () => letGo(true));
     document.addEventListener('contextmenu', e => { if (e.target.closest('[data-big]')) e.preventDefault(); });
     setInterval(() => { const el = document.querySelector('[data-clock]'); if (el && v?.phase === 'play' && !v.paused) el.textContent = now(); }, 100);
-    setInterval(blink, 450);
+    setInterval(() => blink(v?.bomb?.modules[v.cur], '.phone'), 450);
   }
   const now = () => clockText(v.paused ? v.left : Math.max(0, v.left - (Date.now() - ends) * v.rate));
   function form(problem = '') {
@@ -533,10 +572,11 @@ window.Bomb = (function () {
     if (stamp !== tabFor) { tabFor = stamp; tab = null; }
     if (!mine.includes(tab)) tab = mine.includes(v.cur) ? v.cur : mine.find(i => !v.solved[i]) ?? mine[0] ?? null;
     const myTurn = live && (!turns || v.speakers[v.cur] === v.me);
+    const away = `<div class="bs-away">🙈 <b>${L('Turn your back to the TV!', 'TV를 등지고 앉으세요!')}</b><small>${L('The bomb is shown there. No peeking.', '거기에 폭탄이 나와요. 보면 반칙!')}</small></div>`;
     const banner = !live ? `<div class="bs-banner">📖 ${L('Read your pages. The bomb starts soon.', '설명서를 미리 읽으세요. 곧 시작해요.')}</div>`
       : myTurn ? `<div class="bs-banner go">🗣️ ${L('YOUR TURN to explain', '당신이 설명할 차례')}: ${title(v.types[v.cur])}</div>`
         : `<div class="bs-banner">🤫 <b class="nm">${esc(who(v.speakers[v.cur]).name)}</b> ${L('is explaining', '님이 설명 중')}: ${title(v.types[v.cur])}${mine.length ? `<br><small>${L('Read ahead on your page.', '내 설명서를 미리 읽어 두세요.')}</small>` : ''}</div>`;
-    return `${live ? `<div class="bs-hud"><span class="bs-time" data-clock>${now()}</span><span class="bs-strikes">${[0, 1, 2].map(i => `<i class="${i < v.strikes ? 'on' : ''}">✖</i>`).join('')}</span></div>` : ''}${banner}
+    return `${live ? `<div class="bs-hud"><span class="bs-time" data-clock>${now()}</span><span class="bs-strikes">${[0, 1, 2].map(i => `<i class="${i < v.strikes ? 'on' : ''}">✖</i>`).join('')}</span></div>` : ''}${away}${banner}
       ${mine.length > 1 ? `<div class="bs-tabs">${mine.map(i => `<button data-tab="${i}" class="${i === tab ? 'on' : ''} ${v.solved[i] ? 'done' : ''}">${v.solved[i] ? '✔' : NAMES[v.types[i]][2]}</button>`).join('')}</div>` : ''}
       ${tab === null ? `<p class="note">${L('No page this time. Help your team remember and count!', '이번엔 설명서가 없어요. 팀이 기억하고 세는 걸 도와주세요!')}</p>` : page(v.types[tab])}`;
   }
@@ -553,7 +593,7 @@ window.Bomb = (function () {
     if (!mine) return `${top}${den(v.team)}<h2>${team(v.side)} ${L('is on the bomb', '팀이 해체 중')}</h2><p class="note">${L('Watch the TV. No helping!', 'TV를 보세요. 도와주기 금지!')}</p>${guideButton()}`;
     if (v.paused) return `${top}<h1>⏸ ${L('Paused', '일시정지')}</h1>`;
     if (defuser) {
-      if (v.phase === 'ready') return `${top}${scene('moments', 1)}<h1>✂️ ${L('You’re the Defuser!', '당신이 해체 담당!')}</h1>${bombName(v.name)}<p class="note">${L('Don’t show your screen. Start by reading out the serial number, batteries, lights and ports.', '화면을 보여주지 마세요. 먼저 일련번호, 건전지, 표시등, 포트를 말해 주세요.')}</p><button class="btn big" data-go>▶ ${L('Start the bomb!', '폭탄 작동!')}</button>${guideButton()}`;
+      if (v.phase === 'ready') return `${top}${scene('moments', 1)}<h1>✂️ ${L('You’re the Defuser!', '당신이 해체 담당!')}</h1>${bombName(v.name)}<p class="note">${L('Your screen will be shown on the TV. Start by reading out the serial number, batteries, lights and ports.', '내 화면이 TV에 나와요. 먼저 일련번호, 건전지, 표시등, 포트를 말해 주세요.')}</p><div class="bs-away">🙈 <b>${L('Check: are your Experts facing away from the TV?', '확인: 전문가들이 TV를 등지고 있나요?')}</b></div><button class="btn big" data-go>▶ ${L('Start the bomb!', '폭탄 작동!')}</button>${guideButton()}`;
       return v.bomb ? defuserScreen() : top;
     }
     return expertScreen();
@@ -582,12 +622,11 @@ window.Bomb = (function () {
     stage = moment;
   }
   /* Simon's buttons keep flashing the list so far. */
-  function blink() {
-    document.querySelectorAll('.bs-simon .lit').forEach(b => b.classList.remove('lit'));
-    const m = v?.bomb?.modules[v.cur];
+  function blink(m, root) {
+    document.querySelectorAll(`${root} .bs-simon .lit`).forEach(b => b.classList.remove('lit'));
     if (!m || m.type !== 'simon' || Date.now() < quietUntil) { flashes = 0; return; }
     const step = flashes++ % (m.stage + 3);
-    if (step < m.stage) setTimeout(() => document.querySelector(`[data-simon="${m.seq[step]}"]`)?.classList.add('lit'), 80);
+    if (step < m.stage) setTimeout(() => document.querySelector(`${root} [data-simon="${m.seq[step]}"]`)?.classList.add('lit'), 80);
   }
   const act = what => { navigator.vibrate?.(30); send({ type: 'move', n: v.n, i: v.cur, move: what }); };
   function press(e) {
@@ -595,12 +634,14 @@ window.Bomb = (function () {
     if (!el || !v?.bomb || hold) return;
     e.preventDefault();
     el.classList.add('down');
-    hold = { el, long: false, timer: setTimeout(() => { hold.long = true; el.parentElement.classList.add('holding'); navigator.vibrate?.(60); }, 500) };
+    send({ type: 'hold', n: v.n, on: true });
+    hold = { el, long: false, timer: setTimeout(() => { hold.long = true; el.parentElement.classList.add('holding'); navigator.vibrate?.(60); send({ type: 'hold', n: v.n, on: true, long: true }); }, 500) };
   }
   function letGo(cancel) {
     if (!hold) return;
     const { el, long, timer } = hold;
     clearTimeout(timer); hold = null;
+    send({ type: 'hold', n: v.n, on: false });
     el.classList.remove('down'); el.parentElement.classList.remove('holding');
     if (!cancel && v?.bomb) act(long ? { clock: document.querySelector('[data-clock]')?.textContent || now() } : { tap: true });
     key = ''; show();

@@ -128,3 +128,24 @@
 .bs-scene{display:block;width:min(560px,100%);aspect-ratio:4/3;border-radius:18px;border:4px solid var(--edge);background-size:100% 200%;font-style:normal;flex:none}
 .host.bomb .bs-scene{width:auto;height:min(260px,26vh)}
 .host.bomb .lobby .bs-scene{width:100%;height:auto}
+
+/* The Defuser's screen on the TV */
+.bs-away{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;background:#e5243b;color:#fff;border:4px solid var(--gold);border-radius:14px;padding:6px 12px;text-align:center}
+.bs-away b{font-weight:400}
+.bs-away.big{max-width:760px;padding:14px}.bs-away.big>b{font-size:clamp(2rem,6vh,3.6rem);color:var(--gold);animation:bs-beat 1s infinite}.bs-away.big>span{font-size:1.5rem}
+.host.bomb .bs-live{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.5fr);gap:14px;width:100%;align-items:start}
+.bs-side{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bs-side .bs-scores strong{font-size:1.8rem}.bs-side .sf{width:80px}.bs-side .bs-mascot{width:90px}
+.bs-side .bs-clock{font-size:clamp(3rem,10vh,6rem)}
+.bs-side .bs-mods>div{min-width:135px;padding:4px 8px;font-size:.9rem}
+.bs-tv{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;align-content:start;background:#0c0520cc;border:8px solid #05020c;border-radius:30px;padding:12px;pointer-events:none;box-shadow:0 0 24px #000a}
+.bs-tv.paused{display:flex;justify-content:center;align-items:center;min-height:420px}
+.bs-onair{grid-column:1/-1;color:var(--gold);font-size:1.3rem}
+.bs-bombside{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bs-tv .bs-module{justify-content:center;min-height:440px;min-width:0}
+.bs-tv .bs-module .note{display:none}
+.bs-tv .bs-maze.big{width:min(380px,100%)}
+.bs-tv .poked{outline:6px solid var(--gold);outline-offset:3px;filter:brightness(1.5)}
+.bs-tv .bs-module.pressing [data-big],.bs-tv .bs-module.long [data-big]{box-shadow:0 2px 0 var(--edge),0 0 30px var(--gold)}
+@media (max-width:900px){.host.bomb .bs-live{grid-template-columns:1fr}.bs-tv{grid-template-columns:1fr}}
+.host.bomb .bs-away.strip{flex-direction:row;justify-content:center;gap:12px;font-size:1.7rem;padding:8px 16px}

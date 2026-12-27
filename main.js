@@ -89,6 +89,36 @@
     const r = document.getElementById('resume'); if (r) r.onclick = () => Bomb.host(true);
     return wire();
   }
+  if (game === 'tick') {
+    document.title = 'Tick.. Tock.. Boom!!';
+    if (room) return Tick.join(room);
+    app().innerHTML = `<main class="home enter"><div id="art" class="spy-art"></div><h1 class="title">TICK.. TOCK..<br><span>BOOM!!</span></h1><p class="note">One team. Lots of wires. Don’t cut the red one! 2–8 players.</p>
+      <button class="btn big" id="host">⏰ Host a game</button>${howto}${Tick.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+    Tick.landing(() => document.getElementById('art'));
+    document.getElementById('host').onclick = () => { UI.stayAwake(); Tick.host(false); };
+    const r = document.getElementById('resume'); if (r) r.onclick = () => Tick.host(true);
+    return wire();
+  }
+  if (game === 'block') {
+    document.title = 'Block Rush';
+    if (room) return Block.join(room);
+    app().innerHTML = `<main class="home enter"><div id="art" class="spy-art"></div><h1 class="title">BLOCK<br><span>RUSH</span></h1><p class="note">Two teams, two boards, one big pile-up. 4–8 players.</p>
+      <button class="btn big" id="host">🧱 Host a game</button>${howto}${Block.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+    Block.landing(() => document.getElementById('art'));
+    document.getElementById('host').onclick = () => { UI.stayAwake(); Block.host(false); };
+    const r = document.getElementById('resume'); if (r) r.onclick = () => Block.host(true);
+    return wire();
+  }
+  if (game === 'maze') {
+    document.title = 'Coded Maze';
+    if (room) return Maze.join(room);
+    app().innerHTML = `<main class="home enter"><div id="art" class="spy-art"></div><h1 class="title">CODED<br><span>MAZE</span></h1><p class="note">Type the codes. Spring the traps. Escape first! 2–12 players.</p>
+      <button class="btn big" id="host">💾 Host a game</button>${howto}${Maze.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+    Maze.landing(() => document.getElementById('art'));
+    document.getElementById('host').onclick = () => { UI.stayAwake(); Maze.host(false); };
+    const r = document.getElementById('resume'); if (r) r.onclick = () => Maze.host(true);
+    return wire();
+  }
   if (game === 'mafia') {
     app().innerHTML = '<main class="splash"><p class="loading-text">Loading the town…</p><div class="bar"><i></i></div></main>';
     await Promise.race([Art.preload(), new Promise(r => setTimeout(r, 6000))]);
@@ -109,5 +139,9 @@
     <a class="game" href="?game=coyote"><i class="tile coyote-tile"></i><h2>Coyote Chaos</h2><p>Stomp, clap, remember · 3–10 players</p></a>
     <a class="game" href="?game=hues"><i class="tile hues-tile"></i><h2>Hues and Clues</h2><p>Guess the colour · 3–10 players</p></a>
     <a class="game" href="?game=cave"><i class="tile cave-tile"></i><h2>Caveman Poets</h2><p>Small words, big laughs · 4–12 players</p></a>
-    <a class="game" href="?game=bomb"><i class="tile bomb-tile"></i><h2>Bomb Squad</h2><p>Talk fast, don’t explode · 4–16 players</p></a></div></main>`;
+    <a class="game" href="?game=bomb"><i class="tile bomb-tile"></i><h2>Bomb Squad</h2><p>Talk fast, don’t explode · 4–16 players</p></a>
+    <a class="game" href="?game=tick"><i class="tile tick-tile"></i><h2>Tick.. Tock.. Boom!!</h2><p>Cut wires together · 2–8 players</p></a>
+    <a class="game" href="?game=block"><i class="tile block-tile"></i><h2>Block Rush</h2><p>Stack and shove · 4–8 players</p></a>
+
+    <a class="game" href="?game=maze"><i class="tile maze-tile"></i><h2>Coded Maze</h2><p>Team code race · 2–12 players</p></a></div></main>`;
 })();

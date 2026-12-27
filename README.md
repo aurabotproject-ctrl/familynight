@@ -1,6 +1,6 @@
 # Family Game Night
 
-Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em, Coyote Chaos, Hues and Clues, Caveman Poets and Bomb Squad, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
+Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em, Coyote Chaos, Hues and Clues, Caveman Poets, Bomb Squad, Tick.. Tock.. Boom!!, Block Rush and Coded Maze, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
 
 A phone-based Mafia party game. The narrator hosts on a computer; players scan a QR code. No server or accounts needed.
 
@@ -80,17 +80,61 @@ There are 550 cards (`cave-cards.js`), and one doesn’t come back until all in 
 
 1. Host on the TV (sound up). Players scan, take a face photo and join. Tap a player to change team. Each team needs 2 or more.
 2. Choose **Easy, Normal or Hard** (3, 4 or 5 puzzles), the timer, bombs per team, how the manual is shared and which puzzles. **Start the game**.
-3. The **Defuser** is the only one who sees the bomb. Their teammates are **Experts** and see only the manual. The other team watches the TV.
+3. The **Defuser** has the bomb on their phone, and the TV shows the same screen live (timer, casing, puzzle, cuts and button holds) so the others can watch. Their teammates are **Experts**: they see only the manual on their phones and **sit with their backs to the TV**. The other team watches the TV.
 4. With **Take turns**, each puzzle’s manual page goes to one Expert, and their phone says when it is their turn. **Everyone sees** gives all Experts every page.
 5. A wrong move is a strike and the clock speeds up. Three strikes or no time: KABOOM.
 6. 1 point per puzzle. A defused bomb adds 3, plus 1 for every 30 seconds left. A level score goes to the team that saved more time.
 
 Puzzles: wires, the big button, symbol keypads, Simon Says, memory, stripy wires and the invisible maze. The wire, button, Simon, memory and stripy-wire rules follow version 1 of the game’s manual. The symbol columns and mazes are made for this version, so use the pages in the app, not a printed manual. The rules are in `bomb-engine.js`, the screens in `bomb.js`. Pictures are in `images/bomb/`; see `BOMB-PROMPTS.md`.
 
+## Tick.. Tock.. Boom!!
+2–8 players, all on one team. A wire-cutting deduction game based on the rules of Bomb Busters (Hisashi Hayashi, Cocktail Games). This is an unofficial version for home play, with its own art, characters, missions and gadgets.
+
+1. Host on the TV (sound up). Players scan, take a face photo and join. Each person gets a costume.
+2. Choose a **mission** (1–8) and how many mistakes to allow. **Start the mission**.
+3. The TV is the board: the number track with yellow and red markers, the detonator spinner, the team gadgets and everyone’s wires face down. Each phone shows that player’s own wires.
+4. Everyone tags one blue wire. Then take turns: tap one of your wires, pick a teammate, tap one of the backs of their wires and press **Is this a …?**
+5. Right: both are cut. Wrong: the spinner moves and the wire is tagged. A red wire, or the skull, is BOOM.
+6. **Solo cut**, **Show my red wires**, the **Double Sniffer** and the team gadgets appear on the phone when they can be used.
+7. Win to unlock the next mission. The captain moves round each time.
+
+**2–8 players** (the boxed game stops at 5). 2 players have two stands each; with 3, only the captain has two; with 4 or more, one each. Easy missions use more numbers for bigger groups. Mistakes allowed before BOOM: one fewer than the number of players (**Relaxed** adds one, **Sweaty** removes one). The 6–8 player settings are new, so try **Relaxed** or **Sweaty** if they feel too hard or too easy.
+
+If a phone dies, rejoin on any phone with the same name to get the same wires back. The rules are in `tick-engine.js`, the screens in `tick.js`. The art is in `images/tick/`; see `TICK-PROMPTS.md`.
+
+## Block Rush
+4–8 players in two teams (2–4 each). Two boards, both playing at once.
+
+1. Host on the TV (sound up). Players scan, take a face photo and join. Each player has their own colour and symbol.
+2. In the lobby, **⇄** changes a player’s team and **🕹️** makes them the pusher. Pick the falling speed and **Start building**.
+3. **Droppers** move, turn and drop on their phones. Every dropper has a piece falling at once; falling pieces pass through each other. Shared squares merge on landing and take the colour of whoever landed first (random if at the same moment). A piece passing through squares that have just been filled sticks there too.
+4. Full rows stay. The **pusher** moves the arrow to a glowing row and taps its colours from left to right. A mistake means a one-second wait and starting the row again.
+5. The pushed row goes to the bottom of the other team’s board with one square missing.
+6. A team loses when its stack reaches the top. **Play again** passes the pusher job to the next person.
+
+The rules are in `block-engine.js`, the screens in `block.js`. The artwork is in `images/block/`; `BLOCK-PROMPTS.md` has the prompts it was made from.
+
+## Coded Maze
+2–12 players in two teams, Pixel and Glitch. A team coding race. The TV shows a 20×20 maze; each phone is an old green-screen computer.
+
+1. Host on the TV (sound up). Players scan, take a face photo, pick a team and choose who drives.
+2. Choose **Quick or Full** maze, puzzle level, dark rooms, hidden traps and whether an unlocked door counts for both teams. **RUN MAZE**.
+3. The **driver** moves the traveller: `forward.3`, `back.2`, `left`, `right`, `grab`, `drop`, `unlock.door`.
+4. The **coders** do the rest: `scan.door5` then `switch.red,green,red` or `code.42`, `open.door5`, `shut.door5`, `turn.light3`, `web.f7`, `defuse.g5`. A team of one can type everything.
+5. Hit a wall or shut door and wait 5 seconds for every square left over.
+6. Traps appear for 20 seconds. Walk over one to collect it. It only works on the other team.
+7. The first traveller to reach the other team's start wins. **Rematch** makes a new maze and passes the wheel to the next player.
+
+**📖 Cheat sheet** is on every phone and the TV. Codes also work in Korean (`앞.3`, `열기.문5`). Each team's half of the maze is a mirror of the other, so the race is fair.
+
+**Traps:** web (1 square for 5 moves), spikes (frozen 12 s), portal (back to start), ghost (invisible 60 s), banana (slide back), mirror (controls swapped 30 s), disco (spins 3 times), chicken (type `cluck` first), raccoon (steals an item), ufo (beamed back), ink (screen blacked out).
+
+The rules are in `maze-engine.js`, the screens in `maze.js`. Art is optional: see `MAZE-PROMPTS.md`.
+
 ## Test with bots
 Every game’s start page has a **🤖 Test with bots** button (or open `demo.html`). A pretend TV and pretend phones play the whole game on one screen, so you can check how it looks and plays without other people. Pick the game, number of bots, speed and language. **Pause bots** to tap the screens yourself, **One step** to move one action at a time, and tap a bot’s name to enlarge its phone. It uses its own temporary memory, so your saved rooms and photos aren’t touched, and it doesn’t use the internet connection between phones, so still try one round on real phones.
 
-The bots press buttons at random: they don’t talk, act out or think. The files are `demo.html`, `demo.js` and `demo-shim.js`.
+The bots press buttons at random: they don’t talk, act out or think. **📱 See on my phone** above a bot shows that bot’s screen on a real phone (scan the code; the page must be on GitHub Pages or another web address, not a file on your computer). The files are `demo.html`, `demo.js`, `demo-shim.js`, `demo-remote.js` and `demo-phone.html`.
 
 ## Put it on GitHub Pages
 1. On github.com create a new **public** repository, for example `mafia-night`.

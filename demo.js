@@ -89,6 +89,35 @@
         // Bots guess, so most of their bombs go off.
         R('[data-move]:not([disabled])', 3, { pick: 'any' }), R('[data-big]', 4, { act: hold })]
     },
+    tick: {
+      name: 'Tick.. Tock.. Boom!!', min: 2, max: 8, bots: 4,
+      tv: [R('#host', 1), R('[data-tk=start]', 4), R('[data-tk=again]', 10)],
+      // Bots guess: they pick a wire, a teammate and a wire of theirs, then cut.
+      phone: [join, R('[data-reds]', 1.5), R('[data-solo]', 1.5), R('[data-choose]', 2, { pick: 'any' }),
+        R('.tk-banner.go ~ .tk-hand [data-mine]', 1.5, { pick: 'any', when: '.tk-banner.go', unless: '.tk-tile.picked[data-mine]' }),
+        R('[data-aim]', 1.2, { pick: 'any', unless: '[data-aim].on' }),
+        R('[data-their]', 1.2, { pick: 'any', unless: '[data-cut]' }), R('[data-cut]', 1.5)]
+    },
+    block: {
+      name: 'Block Rush', min: 4, max: 8, bots: 4, parallel: true,
+      tv: [R('#host', 1), R('[data-bk=start]', 3), R('[data-bk=again]', 12)],
+      // The TV marks the next sensible button, and the bots press it. Every bot plays at once.
+      phone: [join, R('[data-hint]', .2)]
+    },
+    maze: {
+      name: 'Coded Maze', min: 2, max: 12, bots: 4,
+      tv: [R('#host', 1), R('[data-mz=start]', 4), R('[data-mz=again]', 10)],
+      // Bots type codes at random, so they bump into a lot of walls.
+      phone: [join, R('#mz-run', 1.6, { act: (el, win) => {
+        const input = win.document.getElementById('mz-in'), driver = !!win.document.querySelector('[data-chip="forward."]'), coder = !!win.document.querySelector('[data-chip="open.door"]');
+        const n = k => 1 + Math.floor(Math.random() * k), list = [];
+        if (driver) list.push('forward.1', 'forward.2', 'forward.3', 'forward.' + n(5), 'left', 'right', 'back.1', 'unlock.door', 'grab', 'cluck');
+        if (coder) list.push('open.door' + n(10), 'scan.door' + n(10), 'turn.light' + n(8), 'shut.door' + n(10));
+        for (const b of win.document.querySelectorAll('[data-chip]')) if (/^(web|spikes|portal|ghost|banana|mirror|disco|chicken|raccoon|ufo|ink)\.$/.test(b.dataset.chip)) list.push(b.dataset.chip + 'abcdefghijklmnopqrst'[n(20) - 1] + n(20));
+        input.value = rnd(list);
+        input.closest('form').requestSubmit();
+      } })]
+    },
     cave: {
       name: 'Caveman Poets', min: 4, max: 12, bots: 5,
       tv: [R('#host', 1), R('[data-cv=start]', 4), R('[data-cv=end]', 28), R('[data-cv=next]', 9)],

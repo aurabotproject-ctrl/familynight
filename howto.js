@@ -339,9 +339,9 @@
       [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('4–16 players, 2 teams', '4–16명, 2팀'), 12, 62, 46, 1.4, 'gold'),
         'Scan the code, put your face on a character and join. The TV splits you into Team Sparks and Team Noodles.',
         'QR 코드를 찍고 캐릭터에 얼굴을 넣고 참가하세요. TV가 번개 팀과 국수 팀으로 나눠요.'],
-      [() => phone(10, 3, 28, `<b>✂️ ${L('Defuser', '해체 담당')}</b><span class="ht-face">💣</span><b>2:41</b>`) + phone(62, 3, 28, `<b>📖 ${L('Expert', '전문가')}</b>${page(['1 …', L('cut the 2nd', '2번째 자르기'), '3 …'])}`, .6) + emo('🙈', 42, 26, 16, 1.1),
-        'One player sees the bomb. Teammates see only the manual. No peeking at each other’s screens!',
-        '한 명은 폭탄을 보고, 팀원들은 설명서만 봐요. 서로 화면 훔쳐보기 금지!'],
+      [() => phone(10, 3, 28, `<b>✂️ ${L('Defuser', '해체 담당')}</b><span class="ht-face">💣</span><b>2:41</b>`) + phone(62, 3, 28, `<b>📖 ${L('Expert', '전문가')}</b>${page(['1 …', L('cut the 2nd', '2번째 자르기'), '3 …'])}`, .6) + emo('🙈', 42, 26, 16, 1.1) + tag(L('Experts: back to the TV!', '전문가는 TV를 등지고!'), 14, 62, 72, 1.8, 'red'),
+        'The Defuser’s screen shows on the TV for everyone watching. Experts see only the manual and must face away from the TV. No peeking!',
+        '해체 담당의 화면은 TV에 나와서 모두가 구경해요. 전문가는 설명서만 보고 TV를 등지고 앉아요. 훔쳐보기 금지!'],
       [() => tag(L('“Three wires: blue, red, white!”', '“선 세 개: 파랑, 빨강, 하양!”'), 8, 8, 70, .2, 'bubble') + emo('😰', 10, 30, 20, .5, 'float') + tag(L('“Cut the last one!”', '“마지막 선 잘라!”'), 24, 52, 62, 1.6, 'bubble') + emo('🤓', 72, 28, 20, 1.3, 'float'),
         'The Defuser describes what is there, and the Experts find the rule. Start with the serial number, batteries, lights and ports.',
         '해체 담당은 보이는 것을 말하고, 전문가는 규칙을 찾아요. 일련번호, 건전지, 표시등, 포트부터!'],
@@ -354,6 +354,99 @@
       [() => emo('🎉', 10, 12, 24) + emo('🏆', 60, 8, 30, .8) + tag(L('+1 each puzzle', '퍼즐마다 +1'), 6, 56, 42, 1, 'blue') + tag(L('Defused: +3 and time bonus', '성공: +3, 시간 보너스'), 50, 56, 46, 1.6, 'gold'),
         'Solve puzzles for points, with a bonus for defusing fast. Teams take turns, and the most points wins. Good luck!',
         '퍼즐을 풀어 점수를 얻고, 빨리 해체하면 보너스! 팀이 번갈아 하고 점수가 높은 팀이 승리. 행운을 빌어요!']
+    ]
+  };
+
+  const wires = (list, y, d = 0) => at(4, y, 92, `<span style="display:flex;gap:.8em;justify-content:center">${list.split(' ').map(w => {
+    const bg = { '?': '#2c3355', Y: '#ffd21f', R: '#e5243b' }[w[0]] || '#eaf3ff', cutIt = w.endsWith('!');
+    return `<i style="font-style:normal;width:9em;height:15em;display:grid;place-items:center;border-radius:1.5em;border:.6em solid #0c0520;background:${bg};color:${w[0] === '?' || w[0] === 'R' ? '#fff' : '#1253b8'};${cutIt ? 'transform:translateY(2em) rotate(-8deg);box-shadow:0 0 0 .8em #3ddc97;' : ''}"><b style="font-size:5em">${w[0] === 'Y' || w[0] === 'R' ? '●' : w.replace('!', '')}</b></i>`;
+  }).join('')}</span>`, 'pop', d);
+  GAMES.tick = {
+    en: 'Tick.. Tock.. Boom!!', ko: '째깍.. 째깍.. 펑!!', scenes: [
+      [() => pic('tick/cover.webp', 22, 2, 56) + tag(L('Everyone is on ONE team', '모두가 한 팀'), 16, 62, 68, 1, 'gold'),
+        'You are one bomb squad. Cut every wire together and you all win.',
+        '여러분은 하나의 해체반이에요. 선을 모두 자르면 다 같이 승리!'],
+      [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('2–8 players', '2–8명'), 12, 62, 46, 1.4, 'gold'),
+        'Scan the code, put your face on a character and join. The TV is the board. Your phone holds your wires.',
+        'QR 코드를 찍고 캐릭터에 얼굴을 넣고 참가하세요. TV는 게임판, 휴대폰은 내 선이에요.'],
+      [() => wires('1 3 4 4 7 9 11', 14) + tag(L('Only you can see these', '나만 볼 수 있어요'), 18, 46, 64, .8, 'blue') + tag(L('Small → big', '작은 수 → 큰 수'), 26, 60, 48, 1.4, 'gold'),
+        'Your wires are sorted from small to big. That order is your biggest clue. First, everyone tags one blue wire so the team can see its number.',
+        '선은 작은 수부터 순서대로 놓여요. 이 순서가 가장 큰 힌트! 먼저 모두가 파란 선 하나에 숫자표를 붙여요.'],
+      [() => wires('? ? ? ? ? ?', 10) + emo('👉', 44, 34, 14, .8, 'nudge') + tag(L('“Is this a 7?”', '“이거 7이야?”'), 20, 56, 60, 1.4, 'bubble'),
+        'On your turn, pick one of your wires, pick a teammate, tap one of their wires and ask: is this the same number?',
+        '내 차례에는 내 선 하나를 고르고, 동료를 고른 뒤, 동료의 선을 눌러 같은 숫자인지 물어봐요.'],
+      [() => wires('7! 7!', 6) + tag(L('Right: both are cut', '맞음: 둘 다 싹둑'), 8, 30, 84, .6, 'green') + tag(L('Wrong: the dial moves and a tag appears', '틀림: 다이얼 전진, 숫자표 공개'), 8, 46, 84, 1.3, 'gold') + tag(L('Red wire: BOOM!', '빨간 선: 펑!'), 8, 62, 84, 2, 'red'),
+        'If you are right, both wires are cut. If you are wrong, the dial moves one step. Point at a red wire and it blows up at once.',
+        '맞으면 두 선이 잘려요. 틀리면 다이얼이 한 칸 움직여요. 빨간 선을 가리키면 바로 펑!'],
+      [() => wires('9! 9! Y! Y! R', 12) + tag(L('All yellows match each other', '노란 선끼리는 모두 같음'), 12, 46, 76, .8, 'gold') + tag(L('Hold all that are left? Cut alone', '남은 걸 다 가졌다면 혼자 자르기'), 8, 61, 84, 1.5, 'blue'),
+        'Yellow wires all count as the same. If you hold every wire left of a number, cut them by yourself. If only red wires are left, just show them.',
+        '노란 선은 모두 같은 것으로 쳐요. 남은 같은 숫자를 전부 가졌다면 혼자 잘라요. 빨간 선만 남으면 공개하세요.'],
+      [() => emo('👃', 10, 10, 24) + emo('🧰', 62, 10, 24, .6) + tag(L('Double Sniffer: 2 wires, once', '더블 탐지기: 선 2개, 1번'), 8, 46, 84, 1, 'blue') + tag(L('Gadgets unlock as you cut', '자를수록 도구가 열려요'), 12, 61, 76, 1.6, 'gold'),
+        'Everyone has one Double Sniffer. Team gadgets on the board unlock when two wires with their number have been cut.',
+        '모두에게 더블 탐지기가 하나씩 있어요. 게임판의 도구는 그 숫자의 선 2개가 잘리면 열려요.'],
+      [() => emo('🤫', 36, 6, 28) + tag(L('No talking about your wires!', '내 선 이야기 금지!'), 10, 48, 80, .8, 'red') + tag(L('8 missions to master', '미션 8개에 도전'), 22, 63, 56, 1.5, 'gold'),
+        'No hints and no talking about your wires. Beat mission 1, then work up to the Grand Kaboom Exam. Good luck!',
+        '힌트 금지, 내 선 이야기 금지! 미션 1부터 대폭발 졸업 시험까지 도전하세요. 행운을 빌어요!']
+    ]
+  };
+
+  const sq = (c, x, y, w, d = 0, cls = 'pop') => at(x, y, w, `<i style="display:block;width:100%;aspect-ratio:1;border-radius:18%;background:${c}"></i>`, cls, d);
+  const row = (colors, y, x = 10, w = 10, d = 0) => colors.map((c, i) => sq(c, x + i * w, y, w - 1, d + i * .08)).join('');
+  const R_ = '#ff4d5e', O_ = '#ff9326', Y_ = '#ffe234', G_ = '#35d46a', C_ = '#2fd8ff';
+  GAMES.block = {
+    en: 'Block Rush', ko: '블록 러시', scenes: [
+      [() => big('BLOCK RUSH', 8, 10, 84) + row([R_, R_, Y_, Y_, G_, G_, C_, C_], 46, 10, 10, .5) + tag(L('2 teams, 2 boards, all at once', '2팀, 게임판 2개, 동시에'), 14, 68, 72, 1.4, 'gold'),
+        'Block Rush is a team stacking game. Two teams play on two boards at the same time.',
+        '블록 러시는 팀 블록 쌓기 게임이에요. 두 팀이 두 게임판에서 동시에 해요.'],
+      [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('4–8 players, 2 teams', '4–8명, 2팀'), 12, 62, 46, 1.4, 'gold'),
+        'Scan the code, put your face on a character and join. Each player gets their own colour. Each team has one pusher. Everyone else drops blocks.',
+        'QR 코드를 찍고 캐릭터에 얼굴을 넣고 참가하세요. 모두 자기 색이 있어요. 팀마다 밀기 담당 1명, 나머지는 블록 담당이에요.'],
+      [() => phone(36, 3, 28, `<b>${L('Next piece', '다음 블록')}</b><div class="ht-row">⟳</div><div class="ht-row">◀ ▶</div><div class="ht-row">▼ ⤓</div>`) + tag(L('Droppers: one piece each, all falling together', '블록 담당: 한 사람당 하나씩, 동시에 낙하'), 10, 70, 80, 1, 'blue'),
+        'Droppers move, turn and drop their own piece. Every dropper has one falling at the same time, and falling pieces pass through each other.',
+        '블록 담당은 자기 블록을 옮기고, 돌리고, 내려놓아요. 모두의 블록이 동시에 떨어지고, 떨어지는 동안에는 서로 통과해요.'],
+      [() => row([R_, R_], 26, 26, 12) + row([R_, R_, Y_], 38.5, 26, 12, .6) + tag(L('First to land keeps the colour', '먼저 착지한 색이 남아요'), 14, 62, 72, 1.2, 'gold'),
+        'If two pieces land on the same squares, the squares melt together. The first one there keeps its colour. At the very same moment, the colour is random.',
+        '두 블록이 같은 칸에 착지하면 하나로 합쳐져요. 먼저 온 사람의 색이 남고, 정확히 동시라면 무작위예요.'],
+      [() => row([R_, R_, Y_, Y_, Y_, G_, R_, R_], 30, 10, 10) + big('✨', 40, 48, 20, 1) + tag(L('Full rows stay put!', '꽉 찬 줄은 안 사라져요!'), 18, 70, 64, 1.4, 'red'),
+        'A full row does not disappear. It glows and stays there, taking up space, until the pusher gets rid of it.',
+        '꽉 찬 줄은 사라지지 않아요. 밀기 담당이 치울 때까지 빛나면서 자리를 차지해요.'],
+      [() => emo('▶️', 4, 22, 12, 0, 'nudge') + row([R_, R_, Y_, G_], 22, 20, 12) + row([R_, R_, Y_, G_], 50, 20, 12, 1) + tag(L('Tap the colours, left to right', '왼쪽부터 색 누르기'), 16, 70, 68, 1.8, 'gold'),
+        'Pushers move an arrow up or down to the glowing row, then tap its colours from left to right. One mistake and you start again.',
+        '밀기 담당은 화살표를 빛나는 줄로 옮긴 뒤, 왼쪽부터 색을 눌러요. 하나라도 틀리면 처음부터!'],
+      [() => row([R_, Y_, G_], 28, 4, 9) + emo('➡️', 40, 26, 16, .8, 'nudge') + row([R_, Y_, G_], 28, 62, 9, 1.4) + tag(L('1 row pushed = 1 row for them', '1줄 밀면 상대에게 1줄'), 12, 52, 76, 1.8, 'red') + tag(L('Stack hits the top = you lose', '천장에 닿으면 패배'), 16, 68, 68, 2.4, 'blue'),
+        'The pushed row lands at the bottom of the other team’s board, with one square missing. If your stack reaches the top, your team loses. Start building!',
+        '밀어낸 줄은 상대 게임판 맨 아래로 가요. 한 칸은 비어 있어요. 블록이 천장에 닿으면 패배! 이제 공사를 시작하세요!']
+    ]
+  };
+
+  /* Coded Maze */
+  const term = (lines, x, y, w, d = 0) => at(x, y, w, `<div style="background:#06140d;border:.8em solid #1f7a4a;border-radius:3em;padding:3em 4em;color:#5cff9d;font:5.5em/1.35 VT323,'Nanum Gothic Coding',monospace;text-align:left;white-space:nowrap;font-size:3.6em">${lines.map(l => `<div>&gt; ${l}</div>`).join('')}</div>`, 'pop', d);
+  GAMES.maze = {
+    en: 'Coded Maze', ko: '코딩 미로', scenes: [
+      [() => pic('maze/cover.webp', 22, 2, 56) + tag(L('Two teams, one maze, opposite ends', '두 팀, 한 미로, 양쪽 끝에서 출발'), 8, 62, 84, 1, 'gold'),
+        'Two teams race through the same maze from opposite ends. The first traveller to reach the other side wins.',
+        '두 팀이 같은 미로를 양쪽 끝에서 달려요. 반대편에 먼저 도착하면 승리!'],
+      [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('2–12 players', '2–12명'), 12, 62, 46, 1.4, 'gold'),
+        'Scan the code, put your face on a character and pick a team. The TV shows the maze. Your phone is your computer.',
+        'QR을 찍고 캐릭터에 얼굴을 넣고 팀을 고르세요. TV에는 미로, 휴대폰은 내 컴퓨터예요.'],
+      [() => term(['forward.3', 'left', 'forward.5', 'back.2'], 20, 6, 60) + tag(L('Driver: move the traveller', '운전자: 말 움직이기'), 16, 60, 68, 1.2, 'blue'),
+        'One player on each team is the driver. Type how far to walk, and turn left or right.',
+        '팀마다 한 명이 운전자예요. 몇 칸 갈지 입력하고 왼쪽, 오른쪽으로 돌아요.'],
+      [() => emo('💥', 38, 8, 24) + tag(L('2 squares too far = wait 10 seconds', '2칸 초과 = 10초 대기'), 10, 48, 80, .8, 'red'),
+        'Careful! If you hit a wall or a shut door, you wait five seconds for every square you still had left.',
+        '조심! 벽이나 닫힌 문에 부딪히면 남은 칸마다 5초씩 기다려야 해요.'],
+      [() => term(['scan.door5', 'switch.red,green,red', 'open.door5', 'turn.light3'], 14, 6, 72) + tag(L('Coders: doors and lights', '코더: 문과 전등'), 18, 60, 64, 1.2, 'green'),
+        'Everyone else is a coder. Scan a lock to see its puzzle, type the answer, open the door and switch on the lights.',
+        '나머지는 코더예요. 자물쇠를 스캔해 문제를 풀고, 문을 열고, 불을 켜세요.'],
+      [() => emo('🔑', 10, 14, 22) + emo('👉', 40, 18, 16, .5, 'nudge') + emo('🚪', 64, 14, 22, .8) + tag(L('Driver: unlock.door', '운전자: unlock.door'), 8, 46, 84, 1.2, 'gold') + tag(L('Coder: open.door', '코더: open.door'), 16, 61, 68, 1.8, 'blue'),
+        'Colour doors need the matching key. Walk over the key, stand next to the door and unlock it. Then a teammate opens it.',
+        '색깔 문은 같은 색 열쇠가 필요해요. 열쇠를 줍고 문 옆에서 잠금을 풀면, 팀원이 문을 열어요.'],
+      [() => ['🕸️', '🍌', '👻', '🐔', '🌀', '🦝'].map((e, i) => emo(e, 6 + i * 15, 8, 14, i * .25)).join('') + term(['web.f7', 'defuse.g5'], 26, 28, 48, 1.6) + tag(L('Traps only hit the other team', '함정은 상대 팀에게만'), 12, 62, 76, 2, 'red'),
+        'Traps pop up for twenty seconds. Walk over one, then your coders can hide it anywhere. Solve a puzzle to delete an enemy trap.',
+        '함정 아이템은 20초 동안 나타나요. 지나가서 주우면 코더가 원하는 칸에 설치해요. 상대 함정은 문제를 풀어 삭제!'],
+      [() => emo('🦆', 16, 12, 24) + emo('🎒', 58, 12, 24, .5) + tag(L('grab … then drop behind you', '줍고 … 내 뒤에 놓기'), 12, 46, 76, 1, 'gold') + tag(L('Backpack holds 5', '가방은 5칸'), 24, 61, 52, 1.6, 'blue'),
+        'Grab an obstacle to get past it, then drop it behind you to block the others. Open the cheat sheet any time. Happy hacking!',
+        '장애물을 주워 지나간 뒤, 내 뒤에 놓아 상대를 막으세요. 치트시트는 언제든 볼 수 있어요. 즐거운 해킹!']
     ]
   };
 

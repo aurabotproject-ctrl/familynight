@@ -1,5 +1,23 @@
 /* Korean text for Two Rooms and a Boom and Mafia. English on the left, Korean on the right. */
-window.KO_EXTRA = Object.fromEntries(`Bomb Squad|폭탄 해체반
+window.KO_EXTRA = Object.fromEntries(`Block Rush|블록 러시
+BLOCK|블록
+RUSH|러시
+Stack and shove · 4–8 players|쌓고 밀어내기 · 4~8명
+Two teams, two boards, one big pile-up. 4–8 players.|두 팀, 두 게임판, 와르르 대소동. 4~8명.
+🧱 Host a game|🧱 게임 만들기
+Coded Maze|코딩 미로
+CODED|코딩
+MAZE|미로
+Type the codes. Spring the traps. Escape first! 2–12 players.|코드를 치고, 함정을 놓고, 먼저 탈출하기! 2–12명.
+Team code race · 2–12 players|팀 코딩 경주 · 2–12명
+💾 Host a game|💾 방 만들기
+Tick.. Tock.. Boom!!|째깍.. 째깍.. 펑!!
+TICK.. TOCK..|째깍.. 째깍..
+BOOM!!|펑!!
+One team. Lots of wires. Don’t cut the red one! 2–8 players.|모두 한 팀! 선은 잔뜩, 빨간 선은 조심! 2–8명.
+Cut wires together · 2–8 players|함께 선 자르기 · 2–8명
+⏰ Host a game|⏰ 방 만들기
+Bomb Squad|폭탄 해체반
 BOMB|폭탄
 SQUAD|해체반
 Keep talking, or everybody explodes! 4–16 players.|계속 말해요, 안 그러면 펑! 4–16명.

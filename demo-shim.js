@@ -37,6 +37,8 @@
       destroy: () => { peer.destroyed = true; links.forEach(c => c.close()); hub.remove(peer); },
       reconnect: () => { }
     };
+    // So the test page knows which pretend screen this connection belongs to.
+    peer.owner = window.frameElement;
     hub.add(peer, typeof id === 'string');
     setTimeout(() => peer.emit('open', peer.id), 60);
     return peer;

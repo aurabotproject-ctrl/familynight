@@ -1,0 +1,138 @@
+/* Tick.. Tock.. Boom!! */
+.game i.tile.tick-tile{display:grid;place-items:center;aspect-ratio:4/3;border-radius:12px;font-style:normal;background:url(images/tick/cover.webp) center/cover,linear-gradient(160deg,#ffcf3f,#ff3d6e 55%,#5b2d91)}
+.tk-mascot{width:clamp(100px,17vh,170px);height:auto;flex:none;animation:float 3s ease-in-out infinite}
+.tk-mascot.sweat{animation:wiggle .5s infinite}
+.tk-mascot.boom{animation:shake .8s 2}
+.tk-line{stroke:#0c0520;stroke-width:5;stroke-linecap:round;fill:none}
+.tick .btn.small{font-size:1rem;padding:8px 14px;width:auto}
+.tick .sp-person:disabled{color:inherit}
+.tk-name{color:var(--gold);font-size:1.2rem}
+.tk-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;width:100%}
+
+/* ---------- wires ---------- */
+.tk-stand{display:flex;justify-content:center;align-items:flex-end;gap:2px;padding:12px 4px 5px;border-bottom:7px solid #6b4a2f;border-radius:0 0 8px 8px;width:100%}
+.tk-tile{position:relative;flex:1 1 0;min-width:0;max-width:34px;aspect-ratio:3/5;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--edge);border-radius:6px;font-family:var(--font);color:#111;background:#f7efdb;padding:0;line-height:1;container-type:inline-size}
+button.tk-tile{cursor:pointer;touch-action:manipulation}
+.tk-tile b{font-size:62cqw}
+.tk-tile small{font-size:max(7px,30cqw)}
+.tk-tile.b{background:linear-gradient(#f7fbff,#cfe4ff);color:#1253b8;border-bottom:6px solid #1d6fe0}
+.tk-tile.y{background:#ffd21f}.tk-tile.r{background:#e5243b;color:#fff}
+.tk-tile.y b,.tk-tile.r b{display:flex;justify-content:center;width:100%}
+.tk-tile.y i,.tk-tile.r i{display:block;width:50%;aspect-ratio:1;border-radius:50%;background:#fff;margin-bottom:8%}
+.tk-tile.back{background:linear-gradient(90deg,#0000 42%,#8fa0d8 42% 58%,#0000 58%),#2c3355}
+.tk-tile.back em{width:74%;height:30%;border-radius:4px;background:#12162c;border:2px solid #8fa0d8}
+.tk-tile.cut{transform:translateY(8px) rotate(-5deg);box-shadow:0 0 0 2px var(--green);opacity:.9}
+.tk-tile.cut::after{content:"✂";position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:max(9px,48cqw);color:var(--green);text-shadow:0 0 3px #000}
+.tk-tile.dim{opacity:.35}
+.tk-tile.picked{transform:translateY(-10px);box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold);z-index:1}
+.tk-tile.aimed{box-shadow:0 0 0 3px var(--pink),0 0 16px var(--pink);animation:tk-aim .5s infinite alternate;z-index:1}
+.tk-tile.fresh{animation:stamp .7s}
+.tk-tile.leftover{opacity:.75}
+@keyframes tk-aim{to{transform:translateY(-8px)}}
+.tk-tag{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);min-width:max(14px,78cqw);padding:1px 2px;border-radius:3px 3px 8px 8px;border:2px solid var(--edge);background:#fff;color:#111;font-size:max(10px,46cqw);z-index:2}
+.tk-tag.y{background:#ffd21f}.tk-tag.r{background:#e5243b;color:#fff}
+.tk-link{align-self:flex-end;margin:0 -7px -8px;z-index:3;background:#ffcf3f;color:#111;border:2px solid var(--edge);border-radius:5px;font:700 .8rem system-ui,sans-serif;padding:0 3px}
+.tk-link.same{background:#41c7ff}
+.tk-chip{display:inline-block;min-width:1.7em;padding:0 5px;border-radius:6px;border:2px solid var(--edge);background:#cfe4ff;color:#1253b8;text-align:center}
+.tk-chip.y{background:#ffd21f;color:#8a6200}.tk-chip.r{background:#e5243b;color:#fff}
+
+/* ---------- TV ---------- */
+.host.tick main{max-width:1500px;gap:8px;padding:8px 12px 56px}
+.host.tick header{padding:5px 16px}
+.host.tick .lobby{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.tk-cover{display:block;margin:0 auto;width:min(420px,100%);height:auto;border-radius:18px;border:4px solid var(--edge)}
+.spy-art .tk-cover{width:min(420px,90vw)}
+.host.tick .lobby .tk-cover{width:min(320px,100%)}
+.host.tick .lobby .sp-people{justify-content:center}
+.host.tick .lobby .sp-person{width:96px}.host.tick .lobby .sf{width:80px}
+.host.tick .lobby small{color:var(--muted);font-size:.8rem}
+.tk-missions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tk-missions button{position:relative;font:400 1.5rem var(--font);padding:6px;border-radius:12px;border:4px solid var(--edge);background:#160b2e;color:#fff;cursor:pointer}
+.tk-missions button.on{background:var(--gold);color:var(--edge)}
+.tk-missions i{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:.9rem;color:var(--green);text-shadow:0 0 3px #000}
+.tk-seg button{font-size:1rem}
+.tk-table{width:100%;display:flex;flex-direction:column;gap:8px}
+.tk-side{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.tk-seat{min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:5px 6px 8px;border-radius:16px;border:4px solid var(--edge);background:linear-gradient(color-mix(in srgb,var(--team) 34%,#1c1038),#1c1038)}
+.tk-seat.active{border-color:var(--gold);box-shadow:0 0 18px var(--gold)}
+.tk-seat.clear{opacity:.65}
+.tk-seat .tk-stand{padding-top:10px;margin-bottom:6px}
+.tk-seat .tk-tile{max-width:36px}
+.tk-stands{display:flex;flex-direction:column}
+.tk-table.n2 .tk-stands{flex-direction:row;gap:18px}
+.tk-who{display:flex;align-items:center;gap:8px;text-align:left}
+.tk-who .sf{width:clamp(40px,6.5vh,70px);flex:none}
+.tk-who>div{display:flex;flex-direction:column;min-width:0}
+.tk-who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.1rem}
+.tk-who small{color:var(--muted);font-size:.8rem}
+.tk-det{margin-left:auto;font-size:.85rem;background:var(--gold);color:var(--edge);border-radius:8px;padding:0 5px;white-space:nowrap}
+.tk-det.used{background:#0006;color:var(--muted);text-decoration:line-through}
+.tk-board{display:flex;gap:14px;align-items:center;padding:8px 14px;border-radius:22px;border:5px solid var(--edge);background:repeating-linear-gradient(45deg,#2f6f7a 0 14px,#2a6570 14px 28px);box-shadow:inset 0 0 30px #0007}
+.tk-mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tk-spin{display:flex;align-items:center;gap:6px}
+.tk-spin .tk-mascot{width:clamp(80px,13vh,140px)}
+.tk-ruler{display:flex;width:100%;max-width:760px;background:#f3ead2;color:#111;border:4px solid var(--edge);border-radius:10px;padding:2px}
+.tk-ruler>div{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;border-right:2px solid #0002;padding-bottom:12px}
+.tk-ruler>div:last-child{border:0}
+.tk-ruler b{font-size:1.4rem;line-height:1.2}
+.tk-ruler>div.done{background:#3ddc97}
+.tk-ruler span{display:flex;gap:2px}.tk-ruler em{width:6px;height:6px;border-radius:50%;background:#0003}.tk-ruler em.on{background:#1d6fe0}
+.tk-mark{position:absolute;bottom:-9px;width:16px;height:20px;border:2px solid var(--edge);border-radius:5px;font:700 .8rem system-ui,sans-serif;text-align:center;line-height:16px}
+.tk-mark.y{left:10%;background:#ffd21f}.tk-mark.r{right:10%;background:#e5243b;color:#fff}
+.tk-say{min-height:2.6em;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:center;background:#0c0520cc;border-radius:14px;padding:6px 16px;font-size:clamp(1rem,2.4vh,1.5rem)}
+.tk-say.ask{background:#8e1038;animation:pop .3s}
+.tk-say strong{font-weight:400;color:var(--gold);font-size:1.35em}
+.tk-ticking{animation:float .5s infinite;color:var(--gold)}
+.tk-end{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center;background:#0c0520dd;border-radius:14px;padding:6px 16px}
+.tk-end h1{color:var(--gold);font-size:2rem}.tk-end .tk-row{width:auto}
+.tk-gears{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;width:100%}
+.tk-gear{position:relative;display:flex;flex-direction:column;align-items:center;width:88px;padding:4px;border-radius:10px;border:3px solid var(--edge);background:#ff9f43;color:#1c1038;font-family:var(--font);line-height:1.15}
+button.tk-gear{cursor:pointer}
+.tk-gear .num{position:absolute;top:-7px;left:-5px;background:#111;color:#fff;border-radius:6px;padding:0 6px;font-size:.85rem}
+.tk-gear em{font-style:normal;font-size:1.3rem}.tk-gear b{font-size:.72rem;text-align:center}.tk-gear small{font-size:.62rem}
+.tk-gear.locked{filter:grayscale(.85) brightness(.85)}
+.tk-gear.ready{background:#ffcf3f;box-shadow:0 0 14px var(--gold);animation:wiggle 1.4s infinite}
+.tk-gear.used{filter:grayscale(1) brightness(.55)}
+.tk-dial{display:flex;flex-direction:column;align-items:center;width:clamp(130px,21vh,230px);flex:none}
+.tk-dial svg{width:100%;height:auto;filter:drop-shadow(0 5px 0 #0c0520)}
+.tk-dial text{font-size:17px;text-anchor:middle;dominant-baseline:central;fill:#fff;stroke:#0c0520;stroke-width:3px;paint-order:stroke;font-family:var(--font)}
+.tk-dial p{font-size:.85rem;background:#0c0520cc;border-radius:99px;padding:0 8px;white-space:nowrap}
+.tk-needle{transform-origin:100px 100px;transition:transform .9s cubic-bezier(.3,2,.4,1)}
+.tk-dial.danger svg{animation:tk-beat .8s infinite}
+@keyframes tk-beat{50%{transform:scale(1.07)}}
+.tools .link{font-size:.9rem}
+/* Big teams: smaller heads so all eight fit on one screen. */
+.tk-table.n7 .tk-who b,.tk-table.n8 .tk-who b{font-size:.95rem}
+.tk-table.n7 .tk-det,.tk-table.n8 .tk-det{font-size:.7rem}
+.tk-table.n2 .tk-seat .tk-tile,.tk-table.n3 .tk-seat .tk-tile{max-width:40px}
+@media (max-width:900px){.tk-board{flex-direction:column}.tk-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- phone ---------- */
+.phone.tick main{padding-bottom:110px;gap:10px}
+.tk-me{display:flex;align-items:center;gap:10px;width:100%}.tk-me .sf{width:56px}
+.tk-me>div{display:flex;flex-direction:column;align-items:flex-start}.tk-me small{color:var(--muted)}
+.tk-lives{margin-left:auto;background:#100;color:#ff6b6b;border:4px solid var(--edge);border-radius:12px;padding:2px 12px;font-size:1.4rem}
+.tk-banner{width:100%;background:var(--panel);border:4px solid var(--edge);border-radius:16px;padding:10px}
+.tk-banner.go{background:var(--gold);color:var(--edge)}
+.tk-step{width:100%;text-align:left;color:var(--gold)}
+.tk-hand,.tk-theirs{width:100%;background:#0c052088;border-radius:14px;padding:6px 4px 10px}
+.tk-theirs{background:#3b1650aa;border:3px dashed var(--pink)}
+.tk-handhead{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.phone .tk-stand{padding-top:14px;margin-bottom:8px;gap:2px}
+/* Long stands wrap onto a second row so every wire stays big enough to tap. */
+.phone .tk-stand{flex-wrap:wrap;row-gap:18px}
+.phone .tk-tile{flex:0 0 calc((100% - 16px)/8);max-width:48px}
+.tk-mates{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.tk-mates button{width:78px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:14px;border:4px solid var(--edge);background:var(--panel);color:#fff;font-family:var(--font);cursor:pointer}
+.tk-mates button.on{border-color:var(--gold);background:#5b2d91}
+.tk-mates .sf{width:52px}.tk-mates b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem}.tk-mates small{font-size:.75rem;color:var(--muted)}
+.tk-mods{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tk-mods button{font:400 .95rem var(--font);padding:7px 12px;border-radius:99px;border:3px solid var(--edge);background:#160b2e;color:var(--muted);cursor:pointer}
+.tk-mods button.on{background:var(--gold);color:var(--edge)}
+.tk-go{position:sticky;bottom:66px;width:100%;z-index:5;display:flex;justify-content:center}
+.tk-panel{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border:4px solid var(--gold);border-radius:18px;padding:12px}
+.tk-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.tk-nums button{font:400 1.6rem var(--font);padding:8px;border-radius:12px;border:4px solid var(--edge);background:#f7efdb;cursor:pointer}
+#tk-guide{position:fixed;inset:0;z-index:60;background:#0c0520ee;overflow:auto;padding:12px}
+.tk-sheet{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.tk-rule{display:flex;gap:10px;text-align:left}.tk-rule em{font-style:normal}

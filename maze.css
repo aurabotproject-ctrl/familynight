@@ -1,0 +1,141 @@
+/* Coded Maze: an old green-screen computer. */
+@font-face{font-family:"VT323";src:url(vendor/vt323-latin-400-normal.woff2) format("woff2");font-display:swap}
+.game i.tile.maze-tile{display:block;aspect-ratio:4/3;border-radius:12px;background:url(images/maze/cover.webp) center/cover,#06140d}
+body.maze{--crt:"VT323","Nanum Gothic Coding",monospace;--g:#5cff9d;--dg:#1f7a4a;--scr:#06140d;font-family:var(--crt);background:#020a06}
+body.maze.host{background:radial-gradient(circle at 50% 0,#0d3a23,#020a06 70%) fixed}
+body.maze::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000026 2px 3px)}
+.maze h1,.maze h2,.maze h3,.maze .brand,.maze .btn,.maze .code,.maze button,.maze input,.maze .flash p{font-family:var(--crt)}
+.maze h2{color:var(--g);font-size:2rem}.maze h3{font-size:1.4rem}
+.maze .brand{color:var(--g);font-size:1.9rem;text-shadow:0 0 8px var(--g)}
+.maze header{background:#000a;border-bottom:2px solid var(--dg)}
+.maze .note{color:#9fe8bd;font-size:1.15rem}
+.maze .btn{border-radius:6px;font-size:1.7rem}
+.mz-btn{font:400 1.25rem var(--crt);color:var(--g);background:#0a2416;border:2px solid var(--g);border-radius:6px;padding:6px 12px;cursor:pointer;box-shadow:0 3px 0 #000;touch-action:manipulation}
+.mz-btn:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.mz-btn.big{font-size:1.9rem;background:var(--g);color:#03120a;padding:8px 18px}
+.mz-btn:disabled{opacity:.45;cursor:default}
+.mz-link{background:none;border:0;color:var(--g);font:400 1.2rem var(--crt);text-decoration:underline;cursor:pointer;padding:2px 8px}
+.mz-cover{display:block;width:min(420px,100%);height:auto;border-radius:10px;border:3px solid var(--dg)}
+.spy-art .mz-cover{width:min(420px,90vw)}
+.mz-cursor{display:inline-block;width:.55em;height:1em;background:currentColor;vertical-align:-.15em;margin-left:2px;animation:mz-blink 1s steps(1) infinite}
+@keyframes mz-blink{50%{opacity:0}}
+.mz-logo{color:var(--g);text-shadow:0 0 10px var(--g);font-size:3.2rem}
+.mz-fig{display:block;width:100%}.mz-fig svg{display:block;width:100%;height:auto;overflow:visible}
+.mz-name{font-size:1.5rem;color:#ffd23f}
+
+/* ---------- TV lobby ---------- */
+.host.maze main{max-width:1600px;padding:10px 14px 52px;gap:6px}
+.mz-lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;width:100%;align-items:start;text-align:left}
+.mz-box{background:#06140de6;border:3px solid var(--dg);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 18px #0d3a23}
+.mz-box.center{align-items:center;text-align:center}
+.mz-box .mz-cover{width:min(300px,100%)}
+.mz-box .qr{width:min(280px,100%)}
+.mz-squad{border:2px dashed var(--team);border-radius:8px;padding:8px}
+.mz-squad h3{color:var(--team)}
+.mz-people{display:flex;flex-wrap:wrap;gap:8px;min-height:40px}
+.mz-person{width:96px;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.1}
+.mz-person .sf{width:72px}
+.mz-person small{color:#9fe8bd;font-size:.95rem}
+.mz-person span button{background:#0a2416;border:1px solid var(--dg);color:#fff;border-radius:4px;margin:2px 1px;padding:1px 5px;cursor:pointer}
+.mz-seg{display:flex;gap:8px;width:100%}
+.mz-seg button{flex:1;font:400 1.35rem var(--crt);padding:5px;border-radius:6px;border:2px solid var(--team,var(--dg));background:#0a2416;color:var(--team,var(--g));cursor:pointer}
+.mz-seg button.on{background:var(--team,var(--g));color:#03120a}
+.mz-seg small{display:block;font-size:.9rem}
+
+/* ---------- TV race ---------- */
+.mz-table{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;width:100%;align-items:stretch}
+.mz-board{position:relative;width:min(calc(100vh - 128px),calc(100vw - 420px));min-width:320px;aspect-ratio:1}
+.mz-board svg{display:block;width:100%;height:100%;background:#020a06;border:3px solid var(--dg);border-radius:8px;box-shadow:0 0 24px #1f7a4a88}
+.mz-floor{fill:#082317}
+.mz-axis text{fill:#9fe8bd;font:13px var(--crt);text-anchor:middle;dominant-baseline:central}
+.mz-walls{stroke:var(--g);stroke-width:3.2;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 2px #2bd673)}
+.mz-emo{text-anchor:middle;dominant-baseline:central}
+.mz-door path{stroke-width:7;stroke-linecap:butt;fill:none}
+.mz-door text{fill:#fff;font:15px var(--crt);text-anchor:middle;dominant-baseline:central}
+.mz-door.open{opacity:.75}
+.mz-dark rect{fill:#000;stroke:#34503f;stroke-width:2;stroke-dasharray:6 5}
+.mz-dark text{fill:#ffd23f;font:28px var(--crt);text-anchor:middle;dominant-baseline:central}
+.mz-lit rect{fill:#ffd23f18;stroke:#ffd23f88;stroke-width:2;stroke-dasharray:6 5}
+.mz-lit text{fill:#ffd23f;font:13px var(--crt);text-anchor:middle;dominant-baseline:central}
+.mz-lit.going{animation:mz-blink .6s steps(1) infinite}
+.mz-ink circle{fill:#050208;opacity:.97}.mz-ink text{font-size:30px;text-anchor:middle}
+.mz-gift rect{fill:#ffd23f33;stroke:#ffd23f;stroke-width:2;stroke-dasharray:5 3;animation:mz-march .6s linear infinite}
+.mz-gift.going{animation:mz-blink .5s steps(1) infinite}
+@keyframes mz-march{to{stroke-dashoffset:-16}}
+.mz-man{transition:transform .35s ease-out}
+#mz-pops{position:absolute;left:0;right:0;top:6px;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+.mz-pop{background:#000e;border:3px solid var(--team);border-radius:8px;padding:3px 14px;font-size:clamp(1.1rem,3vh,1.9rem);animation:stamp .4s;max-width:94%;text-align:center}
+.mz-pop small{display:block;font-size:.65em;color:#cfe}
+.mz-end{position:absolute;inset:8%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#021008f2;border:4px double var(--g);border-radius:10px;font-size:clamp(1rem,2.6vh,1.6rem);text-align:center;padding:10px}
+.maze .mz-end h1{font-size:clamp(2rem,7vh,4.2rem)}
+.mz-end div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.mz-team{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;background:#06140dcc;border:2px solid var(--dg);border-radius:8px;padding:8px}
+.mz-head{width:100%;border-bottom:3px solid var(--team);line-height:1.1}
+.maze .mz-head h2{color:var(--team);font-size:clamp(1.4rem,4vh,2.2rem)}
+.mz-driver{display:flex;align-items:center;gap:8px;font-size:1.3rem;text-align:left}
+.mz-driver .sf{width:clamp(56px,12vh,100px);flex:none}
+.mz-driver div{display:flex;flex-direction:column;line-height:1.1}
+.mz-fx{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:1.6em}
+.mz-fx em{font-style:normal;background:#000;border:1px solid var(--g);border-radius:4px;padding:0 6px;font-size:1.2rem}
+.mz-fx em.bad{border-color:#ff5c6c;color:#ff9aa4}
+.mz-bag{display:flex;gap:4px;justify-content:center;width:100%}
+.mz-bag i{flex:1;max-width:46px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed var(--dg);border-radius:6px;font-style:normal;font-size:1.3rem;line-height:1;overflow:hidden}
+.mz-bag i.has{border-style:solid;border-color:var(--g);background:#0f3521}
+.mz-bag small{font-size:.65rem;color:#cfe}
+.mz-coders{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.mz-coders li{display:flex;flex-direction:column;align-items:center;font-size:1rem;width:58px;line-height:1.1;overflow:hidden}
+.mz-coders .sf{width:44px}
+.mz-stats{margin-top:auto;font-size:1.2rem;color:#9fe8bd}
+.mz-tools{display:flex;gap:10px;align-items:center;justify-content:center;font-size:1.5rem;color:var(--g)}
+.mz-tools .mz-btn{font-size:1rem;padding:2px 10px}
+@media (orientation:portrait){
+  .mz-table{grid-template-columns:1fr 1fr}
+  .mz-mid{grid-column:1/-1;order:-1;display:flex;justify-content:center}
+  .mz-board{width:calc(100vw - 30px);min-width:0}
+}
+
+/* ---------- phone terminal ---------- */
+/* The floating buttons would sit on top of RUN; language is in the cheat sheet. */
+body.mz-playing #lang,body.mz-playing #ht-pill{display:none!important}
+body.mz-playing{overflow:hidden}
+.phone.maze main.mz-phone{max-width:560px;height:100vh;height:100dvh;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;align-items:stretch;overflow:hidden}
+.mz-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:1.3rem;color:var(--team)}
+.mz-top .mz-btn{font-size:1.1rem;padding:3px 8px}
+#mz-stat{display:flex;flex-direction:column;gap:4px;flex:none}
+.mz-facing{display:flex;justify-content:center;align-items:center;gap:8px;font-size:1.2rem;color:var(--g)}
+.mz-facing b{display:inline-block;font-size:1.5rem;color:var(--team);transition:transform .2s}
+.mz-facing small{margin-left:8px;color:#9fe8bd}
+#mz-stat .mz-bag i{max-width:44px;cursor:pointer}
+#mz-stat .mz-fx{min-height:0}
+.mz-fx em.mine{border-style:dashed}
+.mz-who{font-size:1rem;color:#9fe8bd}
+.mz-term{flex:1;min-height:110px;display:flex;flex-direction:column;background:var(--scr);border:3px solid var(--dg);border-radius:12px;box-shadow:inset 0 0 30px #000,0 0 12px #1f7a4a66;padding:8px 10px;text-align:left;color:var(--g);text-shadow:0 0 5px #2bd67388;font-size:1.25rem;line-height:1.15}
+#mz-log{flex:1;min-height:0;overflow-y:auto}
+#mz-log p{white-space:pre-wrap;overflow-wrap:anywhere}
+#mz-log .you{color:#fff;margin-top:5px}
+#mz-log .bad{color:#ff7b88}
+#mz-log .good{color:var(--g)}
+#mz-log .dim{opacity:.6}
+#mz-log .puz{color:#ffd23f}
+#mz-log .big{font-size:1.7rem}
+#mz-form{max-width:none;display:block;flex:none;border-top:1px dashed var(--dg);padding-top:4px}
+.mz-line{position:relative;display:block;font-size:1.5rem;color:#fff;overflow-wrap:anywhere;min-height:1.3em;cursor:text}
+.mz-prompt{color:var(--team);margin-right:6px}
+#mz-echo{white-space:pre-wrap}
+/* The real box is see-through and lies on top, so the keyboard opens and the blinking block shows. */
+.mz-line input#mz-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0}
+#mz-chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;flex:none}
+#mz-chips button{font:400 1.2rem var(--crt);color:var(--g);background:#0a2416;border:1px solid var(--dg);border-radius:5px;padding:5px 9px;touch-action:manipulation}
+.mz-mine{width:130px}
+
+/* ---------- cheat sheet ---------- */
+#mz-sheet{position:fixed;inset:0;z-index:30;background:#000c;overflow:auto;padding:10px}
+.mz-paper{max-width:600px;margin:0 auto;background:var(--scr);border:3px solid var(--g);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-family:var(--crt);color:#d9ffe8;font-size:1.15rem;line-height:1.2}
+.mz-bar{display:flex;justify-content:space-between;position:sticky;top:0;background:var(--scr);padding-bottom:4px}
+.mz-bar .mz-btn{font-size:1rem;margin-left:4px}
+.mz-paper h3{color:#ffd23f;margin-top:8px}
+.mz-code{display:flex;gap:10px;align-items:center;text-align:left;background:#0a2416;border:1px solid var(--dg);border-radius:6px;padding:5px 8px;color:#d9ffe8;font:inherit;cursor:pointer}
+.mz-code code{flex:0 0 42%;font:400 1.3rem var(--crt);color:var(--g);overflow-wrap:anywhere}
+.mz-code small{display:block;opacity:.65;font-size:.9rem}
+.mz-rule{display:flex;gap:8px;text-align:left}.mz-rule em{font-style:normal;font-size:1.3rem}
+.mz-tip{color:#9fe8bd}

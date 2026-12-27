@@ -22,12 +22,14 @@ window.Sprites = (function () {
     if (w < W * .3 || w > W * .75 || w / h < .75 || w / h > 1.3) return { x: 50, y: 35, w: 50, behind: clear };
     return { x: (x0 + x1 + 1) / 2 / W * 100, y: (y0 + y1 + 1) / 2 / H * 100, w: (w + h) / 2 / W * 100 * (clear ? 1.08 : 1.02), behind: clear };
   }
-  async function add(key, name, cols = 4, rows = 2) {
+  /* `fixed` places a face by hand, for a costume whose hole isn't a closed ring: { index: { x, y, w, behind } }. */
+  async function add(key, name, cols = 4, rows = 2, fixed = {}) {
     const found = await first(name);
     if (!found) return;
     let holes = [];
     try { for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) holes.push(hole(found.img, c, r, cols, rows)); }
     catch { holes = Array(cols * rows).fill({ x: 50, y: 35, w: 50, behind: false }); }
+    for (const [i, h] of Object.entries(fixed)) holes[i] = h;
     sheets[key] = { url: found.url, holes, cols, rows };
     listeners.forEach(f => f());
   }
