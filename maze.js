@@ -81,6 +81,7 @@ window.Maze = (function () {
   const sheetRow = ([cmd, en, ko, kc]) => `<button class="mz-code" data-ins="${cmd}"><code class="nm">${cmd}</code><span>${L(en, ko)}<small class="nm">${kc}</small></span></button>`;
   function sheetHtml(opts) {
     return `<h2>${L('CHEAT SHEET', '치트시트')}</h2><p>${L('Tap a code to copy it to your command line.', '코드를 누르면 입력창에 들어가요.')}</p>
+      <p class="mz-tip">${L('Change the numbers to suit: tap a code, then the number buttons. forward.8, back.5, open.door2, turn.light3.', '숫자는 바꿔 쓰세요: 코드를 누른 다음 숫자 버튼을 누르면 돼요. forward.8, back.5, open.door2, turn.light3.')}</p>
       <h3>🎮 ${L('Driver (moves the traveller)', '운전자 (말을 움직여요)')}</h3>${SHEET.driver.map(sheetRow).join('')}
       <h3>💻 ${L('Coders (everyone else)', '코더 (나머지 팀원)')}</h3>${SHEET.coder.map(sheetRow).join('')}${opts?.sneaky ? sheetRow(['scan.traps', 'Find hidden enemy traps near your traveller', '내 말 근처의 숨은 함정 찾기', '스캔.함정']) : ''}
       <h3>🎒 ${L('Anyone', '누구나')}</h3>${SHEET.both.map(sheetRow).join('')}
@@ -572,6 +573,7 @@ window.Maze = (function () {
         <form id="mz-form" autocomplete="off"><label class="mz-line"><span class="mz-prompt nm" id="mz-prompt"></span><span class="nm" id="mz-echo"></span><i class="mz-cursor"></i>
           <input id="mz-in" maxlength="60" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Command"></label></form></div>
       <div id="mz-chips"></div>
+      <div id="mz-nums">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button type="button" class="nm" data-num="${n}">${n}</button>`).join('')}<button type="button" class="nm" data-num="del" aria-label="${say('Delete', '지우기')}">⌫</button></div>
       <button class="mz-btn big" id="mz-run">⏎ ${L('RUN', '실행')}</button></main>`;
     const input = document.getElementById('mz-in'), form_ = document.getElementById('mz-form'), run = document.getElementById('mz-run');
     input.oninput = typed;
@@ -592,7 +594,7 @@ window.Maze = (function () {
       input.value = ''; typed();
     };
     // Tapping the buttons must not close the keyboard.
-    for (const el of [run, document.getElementById('mz-chips')]) el.addEventListener('pointerdown', e => e.preventDefault());
+    for (const el of [run, document.getElementById('mz-chips'), document.getElementById('mz-nums')]) el.addEventListener('pointerdown', e => e.preventDefault());
     run.onclick = () => form_.requestSubmit();
     screenLog(); size();
   }
@@ -644,7 +646,7 @@ window.Maze = (function () {
         { en: `Time: ${v.secs}s`, ko: `시간: ${v.secs}초` });
       const form_ = document.getElementById('mz-chips');
       form_.insertAdjacentHTML('beforebegin', `<button class="mz-btn big" data-again>▶ ${L('REMATCH', '재대결')}</button>`);
-      form_.style.display = document.getElementById('mz-run').style.display = 'none';
+      form_.style.display = document.getElementById('mz-nums').style.display = document.getElementById('mz-run').style.display = 'none';
       screenLog();
       document.getElementById('mz-in').blur();
       if (won) { confetti(); navigator.vibrate?.([100, 60, 100, 60, 300]); }
@@ -656,7 +658,7 @@ window.Maze = (function () {
   }
   function phoneClick(e) {
     if (!v || e.target.closest('#mz-sheet')) return;
-    const el = e.target.closest('[data-sheet],[data-team],[data-drive],[data-chip],[data-again],.mz-bag [data-n]');
+    const el = e.target.closest('[data-sheet],[data-team],[data-drive],[data-chip],[data-num],[data-again],.mz-bag [data-n]');
     if (!el) return;
     const d = el.dataset, input = document.getElementById('mz-in');
     if ('sheet' in d) return overlay(sheetHtml(v.opts));
@@ -668,9 +670,12 @@ window.Maze = (function () {
       const now = input.value.trim();
       input.value = /^(switch|스위치)/i.test(now) && E.COLOURS[d.chip] ? now + (/[.,]$/.test(now) ? '' : /^(switch|스위치)$/i.test(now) ? '.' : ',') + d.chip : d.chip;
     }
+    else if ('num' in d) input.value = d.num === 'del' ? input.value.slice(0, -1) : (input.value + d.num).slice(0, input.maxLength);
     else if ('n' in d && v.bag[d.n - 1]) input.value = 'toss.' + d.n;
     else return;
-    typed(); input.focus();
+    typed();
+    // Only squares (defuse.g5, web.f7) need letters next, so only they bring up the keyboard.
+    if (d.chip?.endsWith('.') && !/^(forward|back)\.$/.test(d.chip)) input.focus();
   }
   function landing(el) { const s = el(); if (s) s.innerHTML = cover; }
   return { host, join, landing, hasSaved: () => !!store.get(KEY) };

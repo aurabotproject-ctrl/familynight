@@ -126,6 +126,8 @@ body.mz-playing{overflow:hidden}
 .mz-line input#mz-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0}
 #mz-chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;flex:none}
 #mz-chips button{font:400 1.2rem var(--crt);color:var(--g);background:#0a2416;border:1px solid var(--dg);border-radius:5px;padding:5px 9px;touch-action:manipulation}
+#mz-nums{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;flex:none}
+#mz-nums button{font:400 1.4rem var(--crt);color:var(--g);background:#0a2416;border:1px solid var(--dg);border-radius:5px;padding:8px 0;min-width:0;touch-action:manipulation}
 .mz-mine{width:130px}
 
 /* ---------- cheat sheet ---------- */
