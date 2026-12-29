@@ -3,7 +3,7 @@ POLICE DESCRIPTION: IMAGE PROMPTS
 HOW TO USE
 1. Paste ONE prompt into ChatGPT (image creation). Keep them all in the same chat so the style stays matching, or start each with: 'Same style as the earlier ones.'
 2. Suspects 1-40 are cartoon style, 41-80 anime style, 81-120 realistic police-sketch style, so start a NEW chat at 41 and another at 81 and keep each set together.
-3. Save each picture with the file name shown into the images/police folder (.webp, .png and .jpg all work). You already have 01 to 40, so start at 41.
+3. Save each picture with the file name shown into the images/police folder (.webp, .png and .jpg all work). You already have 01 to 100, so start at 101.
 4. Upload and reload the TV page. The game uses whichever suspects exist.
 
 The banner, badge and scenery prompts are in POLICE-PROMPTS.md.
