@@ -1,6 +1,6 @@
 # Family Game Night
 
-Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em, Coyote Chaos, Hues and Clues, Caveman Poets, Bomb Squad, Tick.. Tock.. Boom!!, Block Rush and Coded Maze, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
+Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em, Coyote Chaos, Hues and Clues, Caveman Poets, Chain Reaction, Bomb Squad, Tick.. Tock.. Boom!!, Block Rush and Coded Maze, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
 
 A phone-based Mafia party game. The narrator hosts on a computer; players scan a QR code. No server or accounts needed.
 
@@ -74,6 +74,24 @@ Pictures go in `images/hues/`; see `HUES-PROMPTS.md`. It plays fine with emoji u
 6. After the timer, check the cards on the TV. Tap one to change its result, then **Next turn**.
 
 There are 550 cards (`cave-cards.js`), and one doesn’t come back until all in the chosen packs have been used on that TV’s browser. Add family cards in the lobby as `word | phrase`. Cards are English and Korean. Pictures are in `images/cave/`; `CAVE-PROMPTS.md` has the prompts if you want to replace any.
+
+## Chain Reaction
+4–12 players in two teams, Spark and Comet (2 or more each). A colour-memory game where nobody knows which step they will be asked for.
+
+1. Host on the TV (sound up). Players scan, take a face photo, choose a character and join. Tap a player to change team. There are 104 characters, from every game in the app, and 🎲 **Surprise me** picks one. **Change character** is on the waiting screen until the game starts.
+2. Choose the first pattern length (3, 4 or 5) and the time to answer (6, 10, 15 s or no limit). **Start the game**.
+3. The team that is up presses **We’re ready** (or **Play the pattern** on the TV). The pattern plays once.
+4. A spotlight spins and lands on one player for each link. They enter that colour on their phone. No helping.
+5. A wrong colour or no time: SNAP, and the team loses a life (2 or 3 each).
+- **Suspense:** a drone that rises with each link, a slow-motion last link (dimmed screen, slow heartbeat, one second of silence), links flying apart on a snap, and a spark along a finished chain. The chosen player’s phone buzzes (not on iPhones).
+- **Game length:** Short (2 lives, about 8 minutes) or Normal (3 lives, about 12). The times are estimates.
+- **Awards** on the winner screen: Steel Nerves, Snapper and Lightning (two or more right answers needed).
+
+6. Both teams play each level. Levels go **Echo, Shuffle** (phone buttons move), **Liar** (remember the ink colour), **Mirror** (asked backwards), **Ghost** (one step is sound only; Echo if the TV is muted), **Trap** (a white flash means skip the next colour), **Disguise** (remember the shape, not the colour it is painted; no words), **Blackout** (colours with unusual shapes; each link asks for one or the other), then round again, one colour longer each level.
+7. A complete chain wins a card (a team holds up to 2). From the next level, the waiting team can play one on their phones before the pattern: **Speed Up**, **Pick the Victim**, **Fog** (one step blurred) or **Decoy** (a striped flash to ignore). A **Shield** blocks the next card played on its team, by itself.
+8. The game ends after a level in which a team runs out of lives: the other team wins. If both run out, most links wins, and if links are level too, each gets one life back and plays on.
+
+Pictures are in `images/chain/`: `cover.webp`, `mascot.webp` (2×2), `moments.jpg` (2 stacked), `bg.jpg`, `cards.webp` (3×2), `levels.webp` (4×2) and `disguise.webp` (3:4 badge). The game still works without them. The rules are in `chain-engine.js`, the screens in `chain.js`. The characters are listed in `characters.js`; add new sheets only at the end.
 
 ## Bomb Squad
 2–16 players: one squad with 2 or 3, two teams (Sparks and Noodles) from 4. A talk-fast defusing game, inspired by Keep Talking and Nobody Explodes (Steel Crate Games). This is an unofficial version for home play.

@@ -87,6 +87,7 @@
   }
 
   const bots = [], peers = new Map();
+  window.DEMO_WANTED = () => bots.find(b => b.index < 0)?.frame?.contentWindow?.Chain?.wanted();
   let room = '', paused = false, clock = 0, lastTick = 0, busyUntil = 0;
   const note = (id, text) => { const d = document.createElement('div'); d.textContent = text; $(id).prepend(d); while ($(id).childNodes.length > 80) $(id).lastChild.remove(); };
 

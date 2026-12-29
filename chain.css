@@ -1,0 +1,151 @@
+/* Chain Reaction */
+.chain-tile{background:url(images/chain/cover.webp) center/cover,radial-gradient(circle at 25% 30%,#ff3d6e,transparent 45%),radial-gradient(circle at 75% 30%,#3d8bff,transparent 45%),radial-gradient(circle at 30% 80%,#2fbf71,transparent 45%),radial-gradient(circle at 75% 75%,#ffcf3f,transparent 45%),#160b2e}
+.game i.tile.chain-tile{display:block;aspect-ratio:4/3;border-radius:12px;font-style:normal;font-size:5rem}
+.cr-hero{display:grid;place-items:center;width:min(300px,100%);aspect-ratio:4/3;border-radius:18px;font-style:normal;font-size:7rem}
+.chain .c0{--c:#e5243b}.chain .c1{--c:#1d6fe0}.chain .c2{--c:#1a9e55}.chain .c3{--c:#f2b705}
+.chain .btn.small{font-size:1rem;padding:8px 14px;width:auto}
+.cr-team{display:inline-block;padding:2px 12px;border-radius:99px;border:3px solid var(--edge);white-space:nowrap;color:#fff;text-shadow:1px 1px 0 var(--edge)}
+.cr-team.spark{background:#d9620a}.cr-team.comet{background:#6b3fd4}
+/* Characters: the span sets the size, the sprite fills it. */
+.cr-char{display:block;width:84px;flex:none}.cr-char .sf{width:100%}
+.cr-mine{display:block}.cr-char.big{width:min(190px,48vw)}
+.cr-char.huge{width:min(300px,23vh)}
+.cr-col .cr-char,.host .cr-people .cr-char{width:64px}
+.cr-char.huge .sf{border:6px solid var(--edge);border-radius:24px;box-sizing:content-box}
+.cr-people{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
+.cr-person{display:flex;flex-direction:column;align-items:center;gap:2px;width:92px;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.cr-person:disabled{cursor:default;color:inherit;opacity:1}
+.cr-person small{color:var(--muted);padding:2px 10px}
+.cr-col{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;border-radius:16px;background:#0c052066}
+.cr-seg button{font-size:1.1rem}
+.cr-lives{letter-spacing:2px}
+.cr-chip{display:inline-flex;gap:6px;align-items:center;font-style:normal;background:var(--c);border:3px solid var(--edge);border-radius:99px;padding:0 12px;vertical-align:middle}
+.cr-chip small{font-size:.8em}
+
+/* TV */
+.host.chain main{max-width:1200px;gap:10px}
+.host.chain .lobby{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.cr-scores{display:flex;gap:16px;justify-content:center;width:100%}
+.cr-scores>div{flex:1;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:18px;background:#0c0520aa;border:4px solid var(--edge)}
+.cr-scores>div.turn{border-color:var(--gold);box-shadow:0 0 18px var(--gold)}
+.cr-level{color:var(--gold);font-size:1.4rem}
+.cr-how{font-size:clamp(1.1rem,3vh,1.8rem);text-align:center}
+.cr-pads{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(520px,80vw,46vh)}
+.cr-pad{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:28px;border:6px solid var(--edge);background:var(--c);color:#fff;font:400 clamp(3rem,8vh,5rem) var(--font);opacity:.28}
+.cr-pad.lit{opacity:1;transform:scale(1.07);box-shadow:0 0 60px 12px var(--c)}
+.cr-liar{display:grid;place-items:center;width:min(720px,90vw);height:min(330px,40vh);border-radius:28px;background:#fff8e6;border:6px solid var(--edge)}
+.cr-liar b{font-weight:400;font-size:min(22vw,17vh);color:#998}
+.cr-liar b.t0{color:#e5243b}.cr-liar b.t1{color:#1d6fe0}.cr-liar b.t2{color:#1a9e55}.cr-liar b.t3{color:#e0a100}
+.cr-chain{display:flex;flex-wrap:wrap;justify-content:center;row-gap:8px}
+.cr-link{display:grid;place-items:center;width:clamp(48px,7.5vh,84px);height:clamp(34px,5.5vh,60px);margin:0 -4px;border-radius:99px;border:7px solid #776a99;background:#0c0520;color:#c9b6ee;font-style:normal;font-size:clamp(1rem,2.6vh,1.6rem)}
+.cr-link.on{border-color:#fff;background:var(--c);color:#fff;box-shadow:0 0 16px var(--c);position:relative}
+.cr-link.now{border-color:var(--gold);color:var(--gold);animation:cr-beat .8s infinite}
+.cr-link.miss{border-color:var(--c);color:#fff;opacity:.75}
+.cr-link.broke{opacity:1;transform:rotate(-18deg) translateY(10px);border-style:dashed}
+.cr-spot{display:flex;flex-direction:column;align-items:center;min-height:min(380px,42vh);justify-content:center}
+.cr-spot h1{font-size:clamp(2.2rem,7vh,4.5rem);line-height:1.1}
+.cr-spot.settled .cr-char .sf{border-color:var(--gold);box-shadow:0 0 50px var(--gold);animation:cr-beat .8s infinite}
+.cr-bar{width:min(520px,100%);height:16px;border-radius:99px;background:#0c0520;border:3px solid var(--edge);overflow:hidden;flex:none}
+.cr-bar i{display:block;height:100%;background:var(--gold);transform-origin:left;animation:cr-drain linear forwards}
+@keyframes cr-drain{to{transform:scaleX(0)}}
+@keyframes cr-beat{15%{transform:scale(1.1)}30%{transform:scale(1)}45%{transform:scale(1.06)}}
+body.chain.cr-tense::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 18vmax #d8244baa;animation:cr-throb .9s infinite}
+@keyframes cr-throb{50%{opacity:.35}}
+
+/* Phone */
+.phone.chain main{max-width:520px;gap:12px}
+.cr-me{display:flex;align-items:center;gap:10px;width:100%}.cr-char.mini{width:52px}.cr-char.mini .sf{border-radius:10px}
+.cr-me div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:.95rem}
+.cr-me .cr-lives{margin-left:auto}
+.cr-pads.phone-pads{width:min(420px,100%,52vh);gap:10px}
+.phone-pads .cr-pad{opacity:1;font-size:3.4rem;cursor:pointer;touch-action:manipulation;box-shadow:0 7px 0 var(--edge)}
+.phone-pads .cr-pad small{font-size:1.1rem}
+.phone-pads .cr-pad:active{transform:translateY(5px);box-shadow:0 2px 0 var(--edge)}
+.cr-card{width:100%;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;font:400 1.3rem var(--font);color:#fff;background:#7a1f35;border:4px solid var(--edge);border-radius:18px;padding:10px 14px;cursor:pointer}
+.cr-card .cr-cardart{grid-row:span 2;width:84px}.cr-card small{font-size:.95rem;opacity:.85}
+.cr-hero{margin:0 auto}
+
+/* Choosing a character */
+.phone.chain main.ch-screen{gap:8px}
+.ch-screen h2{font-size:1.25rem}
+.ch-preview .sf{width:min(120px,15vh);background:#0c052066;border:4px solid var(--gold);box-sizing:content-box}
+.ch-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%}
+.ch-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40px;padding:2px;font:inherit;font-size:.72rem;line-height:1.15;color:#fff;background:#0c0520aa;border:3px solid var(--edge);border-radius:12px;cursor:pointer}
+.ch-tabs em{font-style:normal;font-size:1.2rem}
+.ch-tabs button[aria-pressed=true]{background:#7a3fd4;border-color:var(--gold)}
+.ch-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.ch-grid button{padding:0;border:4px solid transparent;border-radius:16px;background:#0c052066;cursor:pointer}
+.ch-grid button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
+.ch-grid .sf{width:100%;border-radius:12px}
+/* The buttons stay on screen, leaving the corner free for the language button. */
+.phone.chain main.join{padding-bottom:72px}
+.phone.chain main.ch-screen{padding-top:8px}
+.ch-actions{position:sticky;bottom:env(safe-area-inset-bottom);display:flex;gap:8px;width:calc(100% + 24px);padding:8px 104px 8px 8px;z-index:2;background:#160b2ee6}
+.ch-actions .btn{flex:1;font-size:1rem;margin:0;padding:8px 4px;min-width:0}
+/* With a full room the lobby is taller than the TV: keep Start in reach. */
+.host.chain .lobby [data-cr=start]{position:sticky;bottom:10px;z-index:2}
+/* "How to play" would cover Surprise me. It is still on the screens before and after. */
+body.chain:has(.ch-screen) #ht-pill{display:none}
+
+/* Pictures. Each falls back to an emoji (.stand) until its file is there. */
+.cr-cover{display:block;width:min(420px,100%);border-radius:18px;margin:0 auto}
+.cr-mascot,.cr-moment,.cr-cardart,.cr-badge{display:inline-block;flex:none;background-repeat:no-repeat;font-style:normal;text-align:center;vertical-align:middle}
+.cr-mascot{width:min(170px,40vw);aspect-ratio:1}
+.cr-moment{width:min(400px,100%,38vh);aspect-ratio:4/3;border-radius:18px;border:4px solid var(--edge);box-sizing:border-box}
+.cr-cardart{width:64px;aspect-ratio:1;border-radius:14px}
+.cr-badge{width:48px;aspect-ratio:3/4;border-radius:10px}
+.cr-mascot.stand,.cr-moment.stand,.cr-cardart.stand,.cr-badge.stand{display:inline-grid;place-items:center}
+.cr-mascot.stand{font-size:5rem}.cr-moment.stand{font-size:5rem;background:linear-gradient(135deg,#5b2d91,#ff3d6e)}.cr-cardart.stand{font-size:2.4rem}.cr-badge.stand{font-size:1.8rem}
+.cr-level .cr-badge{width:30px;border-radius:7px;margin-right:6px}
+.cr-level .cr-badge.stand{font-size:1.1rem}
+.cr-stage{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.cr-spot{position:relative;width:100%}
+.cr-side{position:absolute;right:2%;top:50%;transform:translateY(-50%);pointer-events:none}
+.cr-mascot.cr-side{width:min(240px,32vh,20vw)}
+.cr-side.left{left:2%;right:auto;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:1.5rem}
+.cr-side.left .cr-cardart{width:min(200px,26vh,17vw)}
+.lobby-mascot{display:block;width:min(200px,24vh);margin:4px auto 0}
+.lobby-mascot.stand{display:grid}
+@media(max-width:999px){.cr-side{display:none}}
+.host.chain .cr-moment{width:min(440px,90vw,40vh)}
+.flash .cr-badge{position:relative;width:min(150px,22vh);border-radius:22px;border:5px solid #fff}
+.flash .cr-cardart{position:relative;width:min(220px,32vh);border-radius:26px;border:5px solid #fff}
+/* The laboratory behind the game, darkened so text stays readable. */
+body.host.chain.cr-playing{background:linear-gradient(#160b2e55,#160b2e99) fixed,url(images/chain/bg.jpg) center/cover fixed,url(images/bg-host.jpg) center/cover fixed var(--bg)}
+/* Winner screen: keep both buttons on the TV. */
+.host.chain .headline~.cr-moment{width:min(380px,90vw,31vh)}
+
+/* Suspense: the last link */
+.host.chain main>*{transition:opacity .8s}
+body.host.chain.cr-slow main>:is(.cr-scores,.cr-level,.cr-chain),body.host.chain.cr-slow header{opacity:.08}
+body.chain.cr-slow::after{box-shadow:inset 0 0 26vmax #000;animation-duration:1.5s}
+/* The chain flies apart (then lands again, so the answer can be read), or a spark runs along it. */
+body.cr-fx-snap main{animation:cr-shake .6s}
+body.cr-fx-snap .cr-chain .cr-link{animation:cr-fly 1.6s cubic-bezier(.2,.8,.3,1)}
+body.cr-fx-clear .cr-chain .cr-link{animation:cr-spark .5s calc(var(--i)*90ms)}
+@keyframes cr-shake{10%,50%{transform:translate(-18px,8px)}30%,70%{transform:translate(16px,-10px)}85%{transform:translate(-6px,3px)}}
+@keyframes cr-fly{35%,55%{transform:translate(calc((var(--i) - 3)*5vw),calc((var(--i)*37px) - 14vh)) rotate(calc(var(--i)*97deg))}}
+@keyframes cr-spark{50%{transform:scale(1.45);filter:brightness(2);box-shadow:0 0 36px 12px #fff6a8}}
+@media(prefers-reduced-motion:reduce){body.cr-fx-snap main,body.cr-fx-snap .cr-link,body.cr-fx-clear .cr-link{animation:none}}
+/* Awards */
+.cr-awards{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cr-awards>div{display:grid;grid-template-columns:auto auto;gap:0 8px;align-items:center;padding:6px 14px;border-radius:16px;border:4px solid var(--edge);background:#0c0520cc}
+.cr-awards .cr-char{width:52px}
+.cr-awards small{color:var(--muted)}
+.cr-awards b{color:var(--gold);font-weight:400}
+.cr-awards>div{grid-template-areas:"face title" "face name" "face why"}
+.cr-awards .cr-char{grid-area:face}.cr-awards b{grid-area:title}.cr-awards strong{grid-area:name}.cr-awards small{grid-area:why}
+.host.chain .headline~.cr-moment{width:min(300px,90vw,22vh)}
+.host.chain .headline~.cr-moment{width:min(240px,90vw,16vh)}.host.chain .headline~.cr-people .cr-char{width:48px}
+
+/* Stage 4: what the TV flashes */
+.cr-play{position:relative;display:flex;justify-content:center;padding:10px;border-radius:36px;border:8px solid transparent}
+.cr-play.white>*{filter:brightness(0) invert(1)}.cr-play.white .cr-pad{opacity:1}
+.cr-play.fog>*{filter:blur(3vmin) saturate(.5)}
+.cr-play.fog::after{content:"🌫️";position:absolute;inset:0;display:grid;place-items:center;font-size:18vh;opacity:.8}
+.cr-play.decoy{border:14px solid;border-image:repeating-linear-gradient(45deg,#fff 0 14px,#111 14px 28px) 14}
+.cr-play.mute::after{content:"👻";position:absolute;inset:0;display:grid;place-items:center;font-size:18vh}
+.cr-shape{display:grid;place-items:center;width:min(520px,80vw,46vh);aspect-ratio:1;border-radius:28px;background:#05020d;border:6px solid var(--edge)}
+.cr-shape b{font:400 34vh/1 var(--font)}
+.cr-shape b.t0{color:#e5243b}.cr-shape b.t1{color:#1d6fe0}.cr-shape b.t2{color:#1a9e55}.cr-shape b.t3{color:#f2b705}
+.chain .sh{--c:#3d3357}

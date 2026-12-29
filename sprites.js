@@ -32,6 +32,7 @@ window.Sprites = (function () {
     for (const [i, h] of Object.entries(fixed)) holes[i] = h;
     sheets[key] = { url: found.url, holes, cols, rows };
     listeners.forEach(f => f());
+    return true;
   }
   const safe = f => /^data:image\/jpeg;base64,[\w+/=]+$/.test(f) ? f : '';
   /* One character: body from the sheet (or an emoji stand-in) with the player's face in the hole. */

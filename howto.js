@@ -303,6 +303,29 @@
   /* Art is optional: until you add it, the emoji underneath shows instead. */
   const caveArt = (x, y, w, d = 0) => emo('🗿', x + w * .2, y + 4, w * .6, d) + at(x, y, w, '<img class="ht-cut" src="images/cave/mascot.webp" alt="" onload="this.parentElement.previousElementSibling.style.display=\'none\'" onerror="this.remove()">', 'rise', d);
   const mini = (got) => `<div class="ht-row ${got ? 'ht-pick' : ''}">1 · ${L('dog', '개')}</div><div class="ht-row">3 · ${L('hot dog stand', '개 산책')}</div>`;
+  const pads = lit => `<span style="display:grid;grid-template-columns:1fr 1fr;gap:.6em;width:100%">${['#e5243b', '#1d6fe0', '#1a9e55', '#f2b705'].map((c, i) => `<i style="aspect-ratio:1;border-radius:1.2em;background:${c};opacity:${i === lit ? 1 : .35}"></i>`).join('')}</span>`;
+  GAMES.chain = {
+    en: 'Chain Reaction', ko: '연쇄 반응', scenes: [
+      [() => scanScene('📸 + 🎭') + tag(L('4–12 players, 2 teams', '4–12명, 2팀'), 12, 62, 46, 1.4, 'gold'),
+        'Scan the code, take a face photo, pick a character and join. The TV puts you in Team Spark or Team Comet.',
+        'QR 코드를 찍고 얼굴 사진을 찍은 뒤 캐릭터를 골라 참가하세요. 번개 팀이나 혜성 팀이 돼요.'],
+      [() => at(30, 3, 40, pads(0)) + emo('👀', 8, 22, 18, .4) + tag(L('Remember it ALL', '전부 기억하기'), 22, 62, 56, 1, 'gold'),
+        'The TV plays a colour pattern once. Everyone on the team has to remember the whole thing.',
+        'TV가 색깔 패턴을 한 번 보여줘요. 팀 모두가 전부 기억해야 해요.'],
+      [() => emo('😱', 36, 6, 28, .2, 'float') + tag(L('Grandma! Colour number 4?', '할머니! 4번째 색은?'), 14, 50, 72, 1, 'red'),
+        'Then a random player is picked for each colour. Nobody knows which one will be theirs. No helping!',
+        '그다음 색마다 누가 답할지 무작위로 골라요. 어떤 색이 내 차례인지 아무도 몰라요. 도와주기 금지!'],
+      [() => tag('❤️❤️❤️', 28, 10, 44, .2, 'gold') + tag(L('Right: the link lights up', '정답: 고리에 불!'), 16, 34, 68, .8, 'green') + tag(L('Wrong: SNAP!', '오답: 끊어졌다!'), 24, 56, 52, 1.6, 'red'),
+        'Light every link to complete the chain. One wrong colour snaps it and costs a life. Each team has two or three.',
+        '모든 고리에 불을 켜면 성공! 한 번 틀리면 사슬이 끊기고 목숨을 잃어요. 팀마다 목숨은 두 개나 세 개.'],
+      [() => tag('⏩', 8, 10, 40, 0.3, 'red') + tag('🎯', 52, 10, 40, 0.6, 'red') + tag('🌫️', 8, 30, 40, 0.9, 'red') + tag('👻', 52, 30, 40, 1.2, 'red') + tag('🛡️', 30, 50, 40, 1.5, 'green'),
+        'Complete a chain to win a card: Speed Up, Pick the Victim, Fog or Decoy to use on the other team, or a Shield that protects you.',
+        '사슬을 완성하면 카드를 얻어요. 빨리 감기, 지목하기, 안개, 미끼는 상대 팀에게 쓰고, 방패는 우리 팀을 지켜줘요.'],
+      [() => tag(L('1 Echo', '1 메아리'), 6, 4, 40, 0.2, 'blue') + tag(L('2 Shuffle', '2 뒤섞기'), 54, 4, 40, 0.5, 'blue') + tag(L('3 Liar', '3 거짓말쟁이'), 6, 20, 40, 0.8, 'blue') + tag(L('4 Mirror', '4 거울'), 54, 20, 40, 1.1, 'blue') + tag(L('5 Ghost', '5 유령'), 6, 36, 40, 1.4, 'blue') + tag(L('6 Trap', '6 함정'), 54, 36, 40, 1.7, 'blue') + tag(L('7 Disguise', '7 변장'), 6, 52, 40, 2.0, 'blue') + tag(L('8 Blackout', '8 정전'), 54, 52, 40, 2.3, 'blue'),
+        'Each level adds a colour and a new twist. When a team has no lives left at the end of a level, the other team wins.',
+        '단계마다 색이 하나 늘고 새 규칙이 나와요. 한 단계가 끝났을 때 목숨이 없는 팀이 지고 상대 팀이 이겨요.']
+    ]
+  };
   GAMES.cave = {
     en: 'Caveman Poets', ko: '원시인 시인', scenes: [
       [() => caveArt(32, 2, 36) + emo('🦣', 6, 24, 20, .5, 'float') + emo('🔥', 76, 26, 18, .8) + tag(L('Me talk small. You guess big.', '말은 짧게, 정답은 크게!'), 14, 62, 72, 1.3, 'gold'),

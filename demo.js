@@ -118,6 +118,13 @@
         input.closest('form').requestSubmit();
       } })]
     },
+    chain: {
+      name: 'Chain Reaction', min: 4, max: 12, bots: 4,
+      tv: [R('#host', 1), R('[data-cr=start]', 4), R('[data-cr=play]', 6), R('[data-cr=next]', 6)],
+      // Bots peek at the pretend TV so most of them get it right.
+      phone: [join, R('[data-pick=surprise]', 1, { once: true, chance: .5 }), R('[data-pick=ok]', 2), R('[data-p=card]', 2, { pick: 'any', chance: .5 }), R('[data-p=victim]', 1.5, { pick: 'any' }),
+        R('[data-p=colour]', 2, { pick: list => Math.random() < .9 ? list.find(e => +e.dataset.v === window.DEMO_WANTED?.()) || list[0] : rnd(list) })]
+    },
     cave: {
       name: 'Caveman Poets', min: 4, max: 12, bots: 5,
       tv: [R('#host', 1), R('[data-cv=start]', 4), R('[data-cv=end]', 28), R('[data-cv=next]', 9)],

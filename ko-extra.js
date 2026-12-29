@@ -23,6 +23,11 @@ SQUAD|해체반
 Keep talking, or everybody explodes! 2–16 players.|계속 말해요, 안 그러면 펑! 2–16명.
 Talk fast, don’t explode · 2–16 players|빨리 말하고, 터지지 말기 · 2–16명
 Caveman Poets|원시인 시인
+Chain Reaction|연쇄 반응
+CHAIN|연쇄
+REACTION|반응
+Remember it all. You don’t know which colour is yours. 4–12 players.|전부 기억하세요. 어떤 색이 내 차례인지 몰라요. 4–12명.
+Colour memory under pressure · 4–12 players|긴장감 넘치는 색깔 기억 · 4–12명
 CAVEMAN|원시인
 POETS|시인
 Me talk small. You guess big. 4–12 players.|말은 짧게, 정답은 크게! 4–12명.
