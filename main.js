@@ -129,6 +129,17 @@
     const r = document.getElementById('resume'); if (r) r.onclick = () => Maze.host(true);
     return wire();
   }
+  if (game === 'police') {
+    document.title = 'Police Description';
+    if (room) return Police.join(room);
+    document.body.classList.add('police-title');
+    app().innerHTML = `<main class="home enter"><div id="art" class="spy-art"></div><h1 class="title">POLICE<br><span>DESCRIPTION</span></h1><p class="note">One describes. Everyone draws. Who caught the likeness? 2–12 players.</p>
+      <button class="btn big" id="host">🚓 Host a game</button>${howto}${Police.hasSaved() ? '<button class="btn ghost" id="resume">Resume my last room</button>' : ''}${joinForm()}</main>`;
+    Police.landing(() => document.getElementById('art'));
+    document.getElementById('host').onclick = () => { UI.stayAwake(); Police.host(false); };
+    const r = document.getElementById('resume'); if (r) r.onclick = () => Police.host(true);
+    return wire();
+  }
   if (game === 'mafia') {
     app().innerHTML = '<main class="splash"><p class="loading-text">Loading the town…</p><div class="bar"><i></i></div></main>';
     await Promise.race([Art.preload(), new Promise(r => setTimeout(r, 6000))]);
@@ -154,5 +165,6 @@
     <a class="game" href="?game=tick"><i class="tile tick-tile"></i><h2>Tick.. Tock.. Boom!!</h2><p>Cut wires together · 2–8 players</p></a>
     <a class="game" href="?game=block"><i class="tile block-tile"></i><h2>Block Rush</h2><p>Stack and shove · 2 or 4–8 players</p></a>
 
-    <a class="game" href="?game=maze"><i class="tile maze-tile"></i><h2>Coded Maze</h2><p>Team code race · 2–12 players</p></a></div></main>`;
+    <a class="game" href="?game=maze"><i class="tile maze-tile"></i><h2>Coded Maze</h2><p>Team code race · 2–12 players</p></a>
+    <a class="game" href="?game=police"><i class="tile police-tile"></i><h2>Police Description</h2><p>Describe and draw · 2–12 players</p></a></div></main>`;
 })();

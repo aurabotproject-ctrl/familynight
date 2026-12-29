@@ -1,10 +1,24 @@
-#cam{cursor:grab}
-#facefix{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#5b2d91,#160b2e 70%);text-align:center;overflow:auto}
+/* The drawing pad (profile pictures and police sketches). */
+.sk{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:420px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sk-canvas{display:block;width:min(100%,52vh);aspect-ratio:1;border:5px solid var(--edge);border-radius:18px;touch-action:none;cursor:crosshair;box-shadow:0 6px 0 var(--edge)}
+.sk-canvas.round{width:min(86%,38vh);border-radius:50%;border:5px dashed var(--gold);box-shadow:none}
+.sk-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;width:100%}
+.sk-row button{width:34px;height:34px;flex:none;border-radius:50%;border:3px solid var(--edge);cursor:pointer;display:grid;place-items:center;padding:0}
+.sk-row button.sk-tool{width:44px;height:40px;border-radius:12px;background:var(--panel);font-size:1.2rem}
+.sk-tool i{display:block;aspect-ratio:1;border-radius:50%;background:#fff}
+.sk-row button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold);transform:scale(1.08)}
+.sk-bgs span{font-size:.9rem;color:var(--muted);width:100%}
+.sk-bgs button{width:28px;height:28px}
+.sk.locked{opacity:.6;pointer-events:none}
+.sk-art{display:block;width:100%;aspect-ratio:1;border-radius:10px}
+#cam{margin:0 auto}
+
+/* "Redraw my face" */
+#facefix{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#5b2d91,#160b2e 70%);text-align:center;overflow:auto}
 #facefix h2{font-size:1.5rem}
-.ff-stage{display:flex;justify-content:center;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.ff-stage *{pointer-events:none}
-/* The same character, just bigger. */
-#facefix .ff-stage>*{width:min(84vw,40vh);height:auto;flex:none}
-#facefix input[type=range]{width:min(84vw,360px)}
-.ff-buttons{display:flex;gap:10px;width:100%;max-width:420px}
+.ff-stage{display:flex;justify-content:center;flex:none;pointer-events:none}
+#facefix .ff-stage>*{width:min(30vw,18vh);height:auto;flex:none}
+.ff-pad{display:flex;justify-content:center;width:100%;flex:none}
+#facefix .sk-canvas{width:min(74vw,32vh)}
+.ff-buttons{display:flex;gap:10px;width:100%;max-width:420px;flex:none}
 .ff-buttons .btn{flex:1;font-size:1.2rem}

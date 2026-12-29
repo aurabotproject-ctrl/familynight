@@ -1,19 +1,33 @@
 # Family Game Night
 
-Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em, Coyote Chaos, Hues and Clues, Caveman Poets, Chain Reaction, Bomb Squad, Tick.. Tock.. Boom!!, Block Rush and Coded Maze, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
+Mafia, Spyfall, Fake Artist, Two Rooms and a Boom, Texas Hold’em, Coyote Chaos, Hues and Clues, Caveman Poets, Chain Reaction, Bomb Squad, Tick.. Tock.. Boom!!, Block Rush, Coded Maze and Police Description, in English or Korean (pick on the first screen, or with the button in the corner). Upload everything to GitHub Pages as before. Spyfall art goes in `images/spy/`: `bodies.jpg` (one 1536x1024 sheet, 4 across and 2 down) and `loc-pirate-ship.jpg` style names.
 
 A phone-based Mafia party game. The narrator hosts on a computer; players scan a QR code. No server or accounts needed.
+
+## Police Description
+2–12 players. One player sees a suspect on their own phone and describes the face out loud. Everyone else draws it, and the drawings build up live on the TV.
+
+1. Host on the TV. Players scan, **draw their own face** and join.
+2. Choose the drawing time (60, 90, 120 or 180 s) and how many turns each person gets as describer. **Start the case**.
+3. The describer presses **Finished describing** when done. Drawing also ends when time runs out or every artist taps **I’m done**.
+4. The describer picks 1st, 2nd and 3rd on their phone: 3, 2 and 1 points. With fewer than three drawings there are fewer places.
+5. After everyone’s turns, the top score is the winner.
+
+Suspect pictures go in `images/police/`, named `01` to `120` (`.webp`, `.png` or `.jpg`). Add them a few at a time; the game finds them by itself. A suspect doesn’t come back until all have been used on that TV’s browser. The prompts are in `POLICE-PROMPTS.md` and `SUSPECT-PROMPTS.txt`.
+
+## Profile pictures
+Every game with a face now asks players to **draw** it (no camera). The drawing is remembered on that phone and reused in the other games. **✏️ Redraw my face** is on the waiting screen.
 
 ## How to play animations
 Open a game and press **Watch how to play** (or the yellow **❓ How to play** button once you are in a room, on the TV or a phone). It follows the English / Korean switch, and 🔇 turns on a read-aloud voice if the device has one. It only plays when someone presses the button. To change the wording, edit `howto.js`.
 
 ## Fake Artist Goes to New York
-3–12 players, one colour each. No paper: each player draws on their phone and the picture builds up on the TV. Host on the TV, scan to join, take a face photo. Hold the button to see the word; the Fake Artist sees only the category. Each player adds one line, twice round (**Redo line** tries again before **Done**). Vote on phones. A caught Fake can still win by guessing the word. There are over 500 words (in `words.js`), and a word doesn’t come back until all have been used on that TV’s browser. Paste your own `Category: Word` lines in the lobby. Art: see `FAKE-ARTIST-PROMPTS.md` (pictures go in `images/fake/`).
+3–12 players, one colour each. No paper: each player draws on their phone and the picture builds up on the TV. Host on the TV, scan to join, draw their face. Hold the button to see the word; the Fake Artist sees only the category. Each player adds one line, twice round (**Redo line** tries again before **Done**). Vote on phones. A caught Fake can still win by guessing the word. There are over 500 words (in `words.js`), and a word doesn’t come back until all have been used on that TV’s browser. Paste your own `Category: Word` lines in the lobby. Art: see `FAKE-ARTIST-PROMPTS.md` (pictures go in `images/fake/`).
 
 ## Two Rooms and a Boom
 6–20 players and two separate rooms (or two ends of the house). Put the TV where both rooms can hear it.
 
-1. Host on the TV. Players scan, take a face photo and join.
+1. Host on the TV. Players scan, draw their face and join.
 2. Choose **On phones** or **Playing cards**, 3 or 5 rounds (5 needs 11+ players), and whether to use the Doctor, Engineer (both off by default) and Spies.
 3. **Deal roles**, send everyone to their room, then start the timer. The app picks a first leader for each room; a room can replace them by more than half pointing at someone else. A leader can also offer the job to someone, who can accept or refuse.
 4. To share cards, show each other your phone screens (or playing cards). **Show colour only** shows just your team colour (11+ players only). A Spy's colour lies.
@@ -27,7 +41,7 @@ Based on the game by Alan Gerding and Sean McCoy (Tuesday Knight Games). This is
 ## Texas Hold’em
 2–10 players. The TV is the table and the dealer; each phone is a player’s hand. **Play chips only.**
 
-1. Host on the TV. Players scan, take a face photo and join.
+1. Host on the TV. Players scan, draw their face and join.
 2. Choose starting chips, blinds, how often the blinds double, a turn timer and whether players can buy back in.
 3. **Deal the cards.** Phones: hold your cards to peek (or tap **Keep cards face up**). On your turn, Fold, Check, Call, Bet, Raise or All in.
 4. After a hand, press **Next hand** on the TV or on any player’s phone. Winners of a folded pot can choose to show their cards.
@@ -40,7 +54,7 @@ Pictures go in `images/poker/`; see `POKER-PROMPTS.md`. The game plays fine with
 ## Coyote Chaos
 3–10 players. A stomp-stomp-clap memory game, inspired by Coyote (Exploding Kittens). This is an unofficial version for home play.
 
-1. Host on the TV (turn the sound up). Players scan, take a face photo and join.
+1. Host on the TV (turn the sound up). Players scan, draw their face and join.
 2. Choose **Last one standing** or **Team play**, the card packs (Party, Gen Z, K-fun), blank cards, and the beat speed. **Start the game**.
 3. The TV shows the cards, the playing order, who starts and everyone's lives. Players take turns in their own time. **Start the beat** adds the stomp-stomp-clap drums if you want them (60–180 BPM, starting at 120). The game waits for you.
 4. Someone got it wrong? Tap their name on the TV, then **Lose a life and replay**. Three lives each.
@@ -52,7 +66,7 @@ Card words are in `coyote-cards.js`. Pictures go in `images/coyote/`; see `COYOT
 ## Hues and Clues
 3–10 players. A colour-guessing game, inspired by Hues and Cues (The Op). This is an unofficial version for home play.
 
-1. Host on the TV. Players scan, take a face photo and join. Their face becomes their marker.
+1. Host on the TV. Players scan, draw their face and join. Their face becomes their marker.
 2. Choose **Take turns** or **All at once**, and who goes first. **Start the game**.
 3. The clue giver picks 1 of 4 secret colours on their phone, then says **one word** out loud (typing it shows it on the TV).
 4. Everyone else taps the small board on their phone, picks a square in the zoomed view and places a marker.
@@ -66,7 +80,7 @@ Pictures go in `images/hues/`; see `HUES-PROMPTS.md`. It plays fine with emoji u
 ## Caveman Poets
 4–12 players in two teams, Glad and MAD. A talk-in-tiny-words game, inspired by Poetry for Neanderthals (Exploding Kittens). This is an unofficial version for home play.
 
-1. Host on the TV (sound up). Players scan, take a face photo and join. Tap a player to move them between Glad, MAD and Judge.
+1. Host on the TV (sound up). Players scan, draw their face and join. Tap a player to move them between Glad, MAD and Judge.
 2. Choose the timer (60, 90 or 120 s), how many times each player is Poet, **1 syllable** or **2 (easy)**, and the card packs. **Start the game**.
 3. The Poet presses **Start** on their phone. Only the Poet and the Judge see the card.
 4. Poet: **Got the word +1**, then **Keep 1 point** or **Got the phrase +3**. **Skip** gives the other team 1.
@@ -78,7 +92,7 @@ There are 550 cards (`cave-cards.js`), and one doesn’t come back until all in 
 ## Chain Reaction
 4–12 players in two teams, Spark and Comet (2 or more each). A colour-memory game where nobody knows which step they will be asked for.
 
-1. Host on the TV (sound up). Players scan, take a face photo, choose a character and join. Tap a player to change team. There are 104 characters, from every game in the app, and 🎲 **Surprise me** picks one. **Change character** is on the waiting screen until the game starts.
+1. Host on the TV (sound up). Players scan, draw their face, choose a character and join. Tap a player to change team. There are 112 characters, from every game in the app, and 🎲 **Surprise me** picks one. **Change character** is on the waiting screen until the game starts.
 2. Choose the first pattern length (3, 4 or 5) and the time to answer (6, 10, 15 s or no limit). **Start the game**.
 3. The team that is up presses **We’re ready** (or **Play the pattern** on the TV). The pattern plays once.
 4. A spotlight spins and lands on one player for each link. They enter that colour on their phone. No helping.
@@ -96,7 +110,7 @@ Pictures are in `images/chain/`: `cover.webp`, `mascot.webp` (2×2), `moments.jp
 ## Bomb Squad
 2–16 players: one squad with 2 or 3, two teams (Sparks and Noodles) from 4. A talk-fast defusing game, inspired by Keep Talking and Nobody Explodes (Steel Crate Games). This is an unofficial version for home play.
 
-1. Host on the TV (sound up). Players scan, take a face photo and join. With 4 or more, tap a player to change team; each team needs 2 or more.
+1. Host on the TV (sound up). Players scan, draw their face and join. With 4 or more, tap a player to change team; each team needs 2 or more.
 2. Choose **Easy, Normal or Hard** (3, 4 or 5 puzzles), the timer, bombs per team, how the manual is shared and which puzzles. **Start the game**.
 3. The **Defuser** has the bomb on their phone, and the TV shows the same screen live (timer, casing, puzzle, cuts and button holds) so the others can watch. Their teammates are **Experts**: they see only the manual on their phones and **sit with their backs to the TV**. The other team watches the TV.
 4. With **Take turns**, each puzzle’s manual page goes to one Expert, and their phone says when it is their turn. **Everyone sees** gives all Experts every page.
@@ -109,7 +123,7 @@ Puzzles: wires, the big button, symbol keypads, Simon Says, memory, stripy wires
 ## Tick.. Tock.. Boom!!
 2–8 players, all on one team. A wire-cutting deduction game based on the rules of Bomb Busters (Hisashi Hayashi, Cocktail Games). This is an unofficial version for home play, with its own art, characters, missions and gadgets.
 
-1. Host on the TV (sound up). Players scan, take a face photo and join. Each person gets a costume.
+1. Host on the TV (sound up). Players scan, draw their face and join. Each person gets a costume.
 2. Choose a **mission** (1–8) and how many mistakes to allow. **Start the mission**.
 3. The TV is the board: the number track with yellow and red markers, the detonator spinner, the team gadgets and everyone’s wires face down. Each phone shows that player’s own wires.
 4. Everyone tags one blue wire. Then take turns: tap one of your wires, pick a teammate, tap one of the backs of their wires and press **Is this a …?**
@@ -126,7 +140,7 @@ If a phone dies, rejoin on any phone with the same name to get the same wires ba
 
 With **2 players** there are no pushers: each has their own board, and a full row moves to the bottom of the other board by itself (with one square missing). The steps about pushers below are for team games.
 
-1. Host on the TV (sound up). Players scan, take a face photo and join. Each shape has its own colour and symbol.
+1. Host on the TV (sound up). Players scan, draw their face and join. Each shape has its own colour and symbol.
 2. In the lobby, **⇄** changes a player’s team and **🕹️** makes them the pusher. Pick the falling speed and **Start building**.
 3. **Droppers** take turns. One piece falls on each team’s board; its owner moves, turns and drops it on their phone, and when it lands the next dropper gets the next piece. The TV highlights whose turn it is.
 4. Full rows stay. The **pusher** moves the arrow to a glowing row and taps its colours from left to right. A mistake means a one-second wait and starting the row again.
@@ -138,7 +152,7 @@ The rules are in `block-engine.js`, the screens in `block.js`. The artwork is in
 ## Coded Maze
 2–12 players in two teams, Pixel and Glitch. A team coding race. The TV shows a 20×20 maze; each phone is an old green-screen computer.
 
-1. Host on the TV (sound up). Players scan, take a face photo, pick a team and choose who drives.
+1. Host on the TV (sound up). Players scan, draw their face, pick a team and choose who drives.
 2. Choose **Quick or Full** maze, puzzle level, dark rooms, hidden traps and whether an unlocked door counts for both teams. **RUN MAZE**.
 3. The **driver** moves the traveller: `forward.3`, `back.2`, `left`, `right`, `grab`, `drop`, `unlock.door`.
 4. The **coders** do the rest: `scan.door5` then `switch.red,green,red` or `code.42`, `open.door5`, `shut.door5`, `turn.light3`, `web.f7`, `defuse.g5`. A team of one can type everything.

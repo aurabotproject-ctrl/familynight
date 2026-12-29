@@ -22,7 +22,8 @@ window.Characters = (function () {
     ['boom', 'images/boom/lobby', '💥', 'Boom', '붐'],
     ['boom2', 'images/boom/roles', '🎭', 'Boom roles', '붐 역할', placed(BOOM_ROLES, true)],
     ['fake', 'images/fake/bodies', '🖌️', 'Artist', '화가', placed(FAKE, true)],
-    ['spy', 'images/spy/bodies', '🕵️', 'Spy', '스파이', placed(SPY, false)]  // solid background: the face goes on top
+    ['spy', 'images/spy/bodies', '🕵️', 'Spy', '스파이', placed(SPY, false)],  // solid background: the face goes on top
+    ['police', 'images/police/lobby', '🚓', 'Police', '수사대']
   ].map(([key, src, icon, en, ko, fixed]) => ({ key: 'all-' + key, src, icon, en, ko, fixed }));
   const COUNT = SHEETS.length * 8;
   const valid = n => Number.isInteger(n) && n >= 0 && n < COUNT;

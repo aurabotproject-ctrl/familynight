@@ -1,5 +1,11 @@
 /* Korean text for Two Rooms and a Boom and Mafia. English on the left, Korean on the right. */
-window.KO_EXTRA = Object.fromEntries(`Block Rush|블록 러시
+window.KO_EXTRA = Object.fromEntries(`Police Description|몽타주 수사대
+POLICE|몽타주
+DESCRIPTION|수사대
+One describes. Everyone draws. Who caught the likeness? 2–12 players.|한 명은 설명하고 모두가 그려요. 누가 가장 닮게 그릴까? 2–12명.
+Describe and draw · 2–12 players|설명하고 그리기 · 2–12명
+🚓 Host a game|🚓 방 만들기
+Block Rush|블록 러시
 BLOCK|블록
 RUSH|러시
 Stack and shove · 2 or 4–8 players|쌓고 밀어내기 · 2명 또는 4~8명

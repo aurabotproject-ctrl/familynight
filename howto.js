@@ -39,7 +39,7 @@
 
   const scanScene = url => tv(6, 6, 52, `<b>${L('Scan to join', 'QR을 찍고 참가')}</b>${qr()}`) +
     phone(68, 12, 24, `<span class="ht-scan">${qr()}<i></i></span><b>${url}</b>`, .5) + emo('👉', 56, 34, 11, 1, 'nudge');
-  const photoScene = () => phone(36, 3, 28, `<span class="ht-face">😄</span><b>📸</b><div class="ht-input">${L('Grandma', '할머니')}</div><div class="ht-btn">${L('Join game', '게임 참가')}</div>`) +
+  const photoScene = () => phone(36, 3, 28, `<span class="ht-face">😄</span><b>✏️</b><div class="ht-input">${L('Grandma', '할머니')}</div><div class="ht-btn">${L('Join game', '게임 참가')}</div>`) +
     at(33, 8, 34, '<div class="ht-flash"></div>', 'flash', 1) + emo('✅', 68, 48, 13, 1.8);
   /* A phone whose secret appears only while the button is held. */
   const holdPhone = (x, secret, d = 0) => phone(x, 3, 28,
@@ -102,9 +102,9 @@
         [() => pic('spy/landing.jpg', 8, 4, 84) + big('🕵️ ❓', 30, 62, 40, 1),
           'Everyone knows where you are… except one person: the Spy! Find the Spy before the Spy finds out the place.',
           '모두가 장소를 알아요… 딱 한 명, 스파이만 빼고! 스파이가 장소를 알아내기 전에 스파이를 찾으세요.'],
-        [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('3–12 players', '3–12명'), 12, 62, 40, 1.4, 'gold'),
-          '3 to 12 players. Scan the code, take a face photo and type your name. The host picks a round of 6, 8 or 10 minutes, and can add family places.',
-          '3명에서 12명까지. QR 코드를 찍고 얼굴 사진과 이름을 넣으세요. 방장은 라운드 시간(6, 8, 10분)을 고르고, 우리 가족 장소를 추가할 수도 있어요.'],
+        [() => scanScene('✏️ + ' + L('name', '이름')) + tag(L('3–12 players', '3–12명'), 12, 62, 40, 1.4, 'gold'),
+          '3 to 12 players. Scan the code, draw your face and type your name. The host picks a round of 6, 8 or 10 minutes, and can add family places.',
+          '3명에서 12명까지. QR 코드를 찍고 얼굴을 그리고 이름을 넣으세요. 방장은 라운드 시간(6, 8, 10분)을 고르고, 우리 가족 장소를 추가할 수도 있어요.'],
         [() => holdPhone(8, `<i class="ht-half" style="background-image:url(images/spy/locs-1.jpg);background-position:0 0"></i><b>${L('Pirate Ship', '해적선')}</b>`) +
           holdPhone(64, `<span class="ht-emo" style="font-size:12em">🕵️</span><b>${L('You are the SPY', '당신은 스파이')}</b>`, .6),
           'Hold to peek. Everyone sees the same place. One player only sees “You are the SPY”. Keep it secret!',
@@ -136,8 +136,8 @@
           'Everyone draws one picture together. But one of you is a Fake Artist who doesn’t know what it is!',
           '모두 함께 그림 하나를 그려요. 그런데 한 명은 무엇을 그리는지 모르는 가짜 화가예요!'],
         [() => scanScene('📸 + ' + L('name', '이름')) + emo('📱', 8, 58, 13, 1.2) + emo('🖍️', 24, 58, 13, 1.5) + tag(L('3–12 players', '3–12명'), 40, 61, 30, 1.8, 'gold'),
-          '3 to 12 players. Scan and join with a face photo. No paper needed: you draw on your phone in your own colour, and the picture builds up on the TV.',
-          '3명에서 12명까지. QR 코드를 찍고 얼굴 사진과 함께 참가하세요. 종이는 필요 없어요. 휴대폰에 내 색으로 그리면 TV에 그림이 쌓여요.'],
+          '3 to 12 players. Scan, draw your face and join. No paper needed: you draw on your phone in your own colour, and the picture builds up on the TV.',
+          '3명에서 12명까지. QR 코드를 찍고 얼굴을 그리고 참가하세요. 종이는 필요 없어요. 휴대폰에 내 색으로 그리면 TV에 그림이 쌓여요.'],
         [() => holdPhone(8, `<span class="ht-emo" style="font-size:10em">🐌</span><b>${L('Snail', '달팽이')}</b>`) + holdPhone(64, `<span class="ht-emo" style="font-size:10em">🤫</span><b>${L('You are the Fake', '당신은 가짜')}</b>`, .6) + tag(L('Category: Animals', '주제: 동물'), 37, 24, 26, 1.2, 'gold'),
           'Everyone sees the category. Hold the button to see the secret word. The Fake Artist sees no word, only the category.',
           '주제는 모두에게 보여요. 버튼을 누르고 있으면 비밀 단어가 보여요. 가짜 화가는 단어 없이 주제만 알아요.'],
@@ -166,8 +166,8 @@
           'Two teams, two rooms! Red wins if the Bomber ends the game in the same room as the President. Blue wins if they are kept apart.',
           '두 팀, 두 방! 게임이 끝날 때 폭탄범이 대통령과 같은 방에 있으면 빨강 팀 승리, 떨어져 있으면 파랑 팀 승리예요.'],
         [() => half('boom/rooms.jpg', 0, 3, 6, 44) + half('boom/rooms.jpg', 1, 53, 6, 44, .4) + tag(L('Room A', '방 A'), 10, 42, 30, .8, 'gold') + tag(L('Room B', '방 B'), 60, 42, 30, 1, 'blue') + emo('📺', 43, 52, 14, 1.4) + tag(L('6–20 players', '6–20명'), 30, 67, 40, 1.8),
-          '6 to 20 players in two separate rooms (or two ends of the house). Put the TV where both rooms can hear it. Scan, take a photo and join.',
-          '6명에서 20명까지, 방 두 개(또는 집의 양쪽 끝)로 나눠요. TV는 두 방에서 모두 들리는 곳에 두세요. QR 코드를 찍고 사진과 함께 참가하세요.'],
+          '6 to 20 players in two separate rooms (or two ends of the house). Put the TV where both rooms can hear it. Scan, draw your face and join.',
+          '6명에서 20명까지, 방 두 개(또는 집의 양쪽 끝)로 나눠요. TV는 두 방에서 모두 들리는 곳에 두세요. QR 코드를 찍고 얼굴을 그려 참가하세요.'],
         [() => holdPhone(36, `<span class="ht-inner" style="background:#1657b8"><span class="ht-emo" style="font-size:9em">🎩</span><b>${L('President', '대통령')}</b></span>`) + emo('🤫', 10, 22, 18, .8) + tag(L('Playing cards work too', '트럼프 카드도 가능'), 68, 30, 30, 1.6, 'gold'),
           'The app deals secret roles and sends you to a room. Hold the button to see your card. (You can also use real playing cards: the TV shows which ones.)',
           '앱이 비밀 역할을 나눠주고 방을 정해줘요. 버튼을 누르고 있으면 내 카드가 보여요. (진짜 트럼프 카드로도 할 수 있어요. TV가 어떤 카드인지 알려줘요.)'],
@@ -203,7 +203,7 @@
           'Win chips! Have the best five cards at the end, or make everyone else give up.',
           '칩을 따세요! 마지막에 가장 좋은 카드 5장을 갖거나, 다른 사람을 모두 포기시키면 이겨요.'],
         [() => scanScene('📸 + ' + L('name', '이름')) + tag(L('2–10 players', '2–10명'), 12, 62, 40, 1.4, 'gold'),
-          '2 to 10 players. The TV is the table. Scan the code, put your face on a character and join. Your phone holds your cards and chips.',
+          '2 to 10 players. The TV is the table. Scan the code, draw your face onto a character and join. Your phone holds your cards and chips.',
           '2명에서 10명까지. TV가 포커 테이블이에요. QR 코드를 찍고 캐릭터에 내 얼굴을 넣고 참가하세요. 휴대폰에 내 카드와 칩이 있어요.'],
         [() => holdPhone(36, `<span class="ht-hand"><i>A<u>♠</u></i><i>K<u>♠</u></i></span><b>${L('Ace and King', '에이스와 킹')}</b>`) + emo('🤫', 10, 24, 18, .8) + emo('🙈', 72, 24, 18, 1.1),
           'You get 2 secret cards. Hold them to peek and let go to hide. The phone also tells you what hand you have.',
@@ -300,6 +300,26 @@
     ]
   };
 
+  GAMES.police = {
+    en: 'Police Description', ko: '몽타주 수사대', scenes: [
+      [() => pic('police/title.webp', 10, 2, 80).replace('ht-card', 'ht-cut') + pic('police/01.webp', 34, 34, 32, .6, 'rise') + emo('🚓', 6, 46, 18, .9) + emo('✏️', 76, 46, 18, 1.1),
+        'One player describes a suspect. Everyone else draws the face.',
+        '한 사람이 용의자를 설명하고, 나머지는 얼굴을 그려요.'],
+      [() => scanScene('✏️ + ' + L('name', '이름')) + tag(L('2–12 players', '2–12명'), 12, 62, 40, 1.4, 'gold'),
+        '2 to 12 players. Scan the code, draw your own face, type your name and join.',
+        '2명에서 12명까지. QR 코드를 찍고 내 얼굴을 그린 뒤 이름을 넣고 참가하세요.'],
+      [() => phone(36, 3, 28, '<img class="ht-card" src="images/police/04.webp" alt="">') + emo('🤫', 10, 24, 18, .8) + emo('🙈', 72, 24, 18, 1.1),
+        'Only the describer’s phone shows the suspect. Don’t let anyone see it!',
+        '설명하는 사람의 휴대폰에만 용의자가 보여요. 아무에게도 보여주지 마세요!'],
+      [() => tag(L('“A big orange moustache!”', '“커다란 주황색 콧수염!”'), 10, 4, 80, .2, 'bubble') + emo('🗣️', 8, 34, 20, .6) + emo('✏️', 40, 34, 20, 1.1, 'float') + emo('👂', 72, 34, 20, 1.6),
+        'Describe the face out loud. Everyone else draws on their phone, and the drawings appear on the TV.',
+        '얼굴을 말로 설명해요. 나머지는 휴대폰에 그리고, 그림은 TV에 나와요.'],
+      [() => emo('🥈', 10, 22, 22, .6) + emo('🥇', 37, 8, 28, 1.2) + emo('🥉', 70, 28, 20, .2) + tag(L('1st: 3 points · 2nd: 2 · 3rd: 1', '1등 3점 · 2등 2점 · 3등 1점'), 12, 60, 76, 1.8, 'gold'),
+        'The describer picks the closest drawings. Then someone else describes. Most points wins!',
+        '설명한 사람이 가장 닮은 그림을 골라요. 다음엔 다른 사람이 설명해요. 점수가 가장 높으면 승리!']
+    ]
+  };
+
   /* Art is optional: until you add it, the emoji underneath shows instead. */
   const caveArt = (x, y, w, d = 0) => emo('🗿', x + w * .2, y + 4, w * .6, d) + at(x, y, w, '<img class="ht-cut" src="images/cave/mascot.webp" alt="" onload="this.parentElement.previousElementSibling.style.display=\'none\'" onerror="this.remove()">', 'rise', d);
   const mini = (got) => `<div class="ht-row ${got ? 'ht-pick' : ''}">1 · ${L('dog', '개')}</div><div class="ht-row">3 · ${L('hot dog stand', '개 산책')}</div>`;
@@ -307,8 +327,8 @@
   GAMES.chain = {
     en: 'Chain Reaction', ko: '연쇄 반응', scenes: [
       [() => scanScene('📸 + 🎭') + tag(L('4–12 players, 2 teams', '4–12명, 2팀'), 12, 62, 46, 1.4, 'gold'),
-        'Scan the code, take a face photo, pick a character and join. The TV puts you in Team Spark or Team Comet.',
-        'QR 코드를 찍고 얼굴 사진을 찍은 뒤 캐릭터를 골라 참가하세요. 번개 팀이나 혜성 팀이 돼요.'],
+        'Scan the code, draw your face, pick a character and join. The TV puts you in Team Spark or Team Comet.',
+        'QR 코드를 찍고 얼굴을 그린 뒤 캐릭터를 골라 참가하세요. 번개 팀이나 혜성 팀이 돼요.'],
       [() => at(30, 3, 40, pads(0)) + emo('👀', 8, 22, 18, .4) + tag(L('Remember it ALL', '전부 기억하기'), 22, 62, 56, 1, 'gold'),
         'The TV plays a colour pattern once. Everyone on the team has to remember the whole thing.',
         'TV가 색깔 패턴을 한 번 보여줘요. 팀 모두가 전부 기억해야 해요.'],

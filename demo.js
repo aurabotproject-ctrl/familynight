@@ -82,6 +82,12 @@
       tv: [R('#host', 1), R('[data-hu=start]', 4), R('[data-hu=next]', 9)],
       phone: [join, R('[data-choose]', 2, { pick: 'any' }), R('[data-clue]', 4), R('[data-place]', 1), R('[data-map]', 1.5, { act: tapBoard, when: '[data-map] ~ .note, [data-map] ~ .hu-zoom', unless: '[data-place]' }), R('[data-next]', 8)]
     },
+    police: {
+      name: 'Police Description', min: 2, max: 12, bots: 4,
+      tv: [R('#host', 1), R('[data-po=start]', 4), R('[data-po=next]', 9)],
+      phone: [join, R('#po-pad:not(.locked) .sk-canvas', 1.5, { act: draw, once: true }), R('[data-done=""]:not([disabled])', 6),
+        R('[data-medal][aria-pressed=false]', 1, { pick: 'any', when: '[data-confirm][disabled]' }), R('[data-confirm]:not([disabled])', 1.5)]
+    },
     bomb: {
       name: 'Bomb Squad', min: 2, max: 16, bots: 4,
       tv: [R('#host', 1), R('[data-bs=start]', 4), R('[data-bs=next]', 9)],

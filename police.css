@@ -1,0 +1,77 @@
+/* Police Description */
+.police-tile{background:url(images/police/cover.webp) center/cover,url(images/police/cover.jpg) center/cover,url(images/police/cover.png) center/cover,url(images/police/badge.webp) center/70% no-repeat,linear-gradient(135deg,#123a8c,#0c0520 55%,#8e1038)}
+.game i.tile.police-tile{display:block;aspect-ratio:4/3;border-radius:12px}
+.police .title,.police-title .title{font-size:clamp(2.2rem,11vw,4.6rem)}
+.police .sp-person:disabled{color:inherit}
+body.host.police{background:linear-gradient(#160b2eb0,#160b2ee0) fixed,var(--po-backdrop,none) center/cover fixed,var(--bg)}
+.po-title{display:block;max-width:min(520px,90%);max-height:18vh;object-fit:contain;filter:drop-shadow(0 6px 10px #0008)}
+.po-scene{display:block;width:min(520px,100%);aspect-ratio:4/3;border-radius:18px;background-size:100% 200%}
+.po-scene-img{display:block;width:min(420px,100%);border-radius:18px;border:4px solid var(--edge)}
+.po-mascot{display:block;width:min(170px,45%);animation:float 3s ease-in-out infinite}
+.po-seg button{font-size:1.3rem}
+.po-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* The wanted poster */
+.po-wanted{position:relative;width:min(380px,100%);background:#f4e4b8;color:#3a2200;border:6px solid #3a2200;border-radius:10px;padding:8px 12px 12px;box-shadow:0 10px 30px #0008;transform:rotate(-1.2deg)}
+.po-wanted figcaption{font-size:1.8rem;letter-spacing:.2em;color:#8a1010;line-height:1.3}
+.po-wanted>img:not(.po-stamp){display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#c8c8c8;border:3px solid #3a2200}
+.po-stamp{position:absolute;left:50%;top:91%;width:58%;transform:translate(-50%,-50%) rotate(-14deg);pointer-events:none;animation:po-slam .5s 1.2s cubic-bezier(.2,1.4,.4,1) both}
+b.po-stamp{width:auto;white-space:nowrap;font-size:2rem;color:#d01818;border:6px solid #d01818;border-radius:12px;padding:.1em .4em;background:#fffa}
+@keyframes po-slam{from{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(3)}}
+
+/* Drawings */
+.po-grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:12px;width:100%;max-width:calc(var(--cols,4) * min(34vh,340px))}
+.po-tile{min-width:0;background:var(--panel);border:4px solid var(--edge);border-radius:18px;padding:6px;box-shadow:0 5px 0 var(--edge)}
+.po-tile.done,.po-tile.picked{border-color:var(--gold)}
+.po-paper{position:relative;aspect-ratio:1;background:#fff;border-radius:10px;overflow:hidden}
+.po-tile p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-tile em{font-style:normal;color:var(--green)}
+
+/* TV */
+.host.police main{max-width:1600px}
+.po-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px;width:100%}
+.po-bar .sp-person{width:96px}.po-bar .sf{width:84px}
+.po-time h1{font-size:clamp(2.6rem,7vh,4.6rem);line-height:1;color:var(--gold)}
+h1.low,h2.low{color:var(--pink)!important;animation:wiggle .5s infinite}
+.po-turn{color:var(--muted)}
+.po-reveal{display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:center;width:100%}
+.host .po-reveal .po-wanted{width:min(360px,46vh)}
+.po-podium{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-end}
+.po-podium .po-tile{width:min(250px,30vh);animation:pop .5s both cubic-bezier(.2,1.6,.4,1)}
+.po-podium .place1{order:2;width:min(320px,40vh);border-color:var(--gold);animation-delay:2.4s}
+.po-podium .place2{order:1;animation-delay:1.9s}
+.po-podium .place3{order:3;animation-delay:1.4s}
+.po-rest{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.po-rest .po-tile{width:150px}
+.po-scores{list-style:none;width:100%;max-width:520px;display:flex;flex-direction:column;gap:4px}
+.po-scores li{display:flex;align-items:center;gap:8px;padding:3px 12px 3px 4px;border-radius:12px;background:#0c052099;text-align:left}
+.po-scores li.me{background:#5b2d91}
+.host .po-scores{flex-direction:row;flex-wrap:wrap;justify-content:center;max-width:none}.host .po-scores b{flex:none;max-width:10em}
+.po-scores .sf{width:34px;border-radius:8px}
+.po-scores b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.po-scores em{font-style:normal;color:var(--green)}
+.po-scores span{font-size:1.3rem;color:var(--gold);min-width:2ch;text-align:right}
+.po-winners .sf{width:170px}.po-winners .sp-person{width:190px;font-size:1.6rem}
+
+/* Phone */
+.phone.police main{max-width:520px}
+.po-me{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}.po-me .sf{width:52px;border-radius:10px}.po-me span{color:var(--gold);font-size:1.4rem}
+.po-drawhead{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:420px}
+.phone.police #po-pad{width:100%;display:flex;justify-content:center}
+.po-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.po-meds{display:flex;gap:4px}
+.po-meds button{flex:1;font-size:1.4rem;padding:4px 0;border-radius:10px;border:3px solid var(--edge);background:#160b2e;cursor:pointer}
+.po-meds button[aria-pressed=true]{background:var(--gold)}
+.po-medal{position:absolute;right:4px;top:0;font-size:2.4rem}
+.po-pinned{position:sticky;top:6px;z-index:5}
+.po-pinned .po-wanted{width:min(150px,20vh);padding:2px 6px 6px;border-width:3px}
+.po-pinned figcaption{font-size:.9rem}
+#po-judge{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.po-confirm{position:sticky;bottom:10px;z-index:5}
+.po-own{width:60%}
+.phone.police main>.po-wanted{width:min(300px,38vh)}
+
+#po-guide{position:fixed;inset:0;z-index:60;background:#0c0520e6;display:grid;place-items:center;padding:16px;overflow:auto}
+.po-sheet{width:min(520px,100%);background:var(--panel);border:4px solid var(--edge);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.po-sheet p{display:flex;gap:10px}.po-sheet em{font-style:normal}
+.po-sheet [data-close]{align-self:flex-end}

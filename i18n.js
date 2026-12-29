@@ -53,11 +53,8 @@ But can they guess the word?|과연 단어를 맞힐까요?
 The Fake wins!|가짜의 승리!
 Artists win!|화가들 승리!
 Pens up!|펜 내려놓기!
-Put your face in the circle. Drag to move, pinch to resize.|원 안에 얼굴을 맞추세요. 끌어서 옮기고 두 손가락으로 크기를 바꿔요.
-📸 Take photo|📸 사진 찍기
 Your name|이름
 Join game|게임 참가
-Take a photo first!|먼저 사진을 찍으세요!
 Connecting… keep the TV screen open.|연결 중… TV 화면을 켜 두세요.
 Connecting…|연결 중…
 You’re in!|참가 완료!

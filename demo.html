@@ -47,7 +47,7 @@
 </nav>
 <div id="intro">
   <h1>🤖 Test with bots</h1>
-  <p>A pretend TV and pretend phones play the game by themselves. Nobody else needs to join, and your saved rooms and photos aren’t touched.</p>
+  <p>A pretend TV and pretend phones play the game by themselves. Nobody else needs to join, and your saved rooms and drawings aren’t touched.</p>
   <p>Pause the bots at any time and tap the screens yourself. Tap a bot’s name to make its phone bigger.</p>
   <p>To see it on a real phone, press <b>📱 See on my phone</b> above any bot and scan the code.</p>
   <button class="go" id="start">▶ Start the bots</button>
@@ -86,6 +86,12 @@
     return c.toDataURL('image/jpeg', .8);
   }
 
+  function smiley(i) {
+    const ring = (cx, cy, r, from = 0, to = 6.3) => { const p = []; for (let a = from; a <= to; a += .3) p.push(Math.round(cx + r * Math.cos(a)), Math.round(cy + r * Math.sin(a))); return p; };
+    const s = (p, c = 0, w = 1) => ({ c, w, p });
+    return { bg: ['#fde4c2', '#f2c9a0', '#bfe3ff', '#d5f5c4'][i % 4], strokes: [s(ring(350, 410, 30), 0, 2), s(ring(650, 410, 30), 0, 2), s(ring(500, 520, 230, .5, 2.7), 2, 2), s(ring(500, 420, 370, 3.6, 5.8), [3, 7, 9, 6, 5][i % 5], 2)] };
+  }
+
   const bots = [], peers = new Map();
   window.DEMO_WANTED = () => bots.find(b => b.index < 0)?.frame?.contentWindow?.Chain?.wanted();
   let room = '', paused = false, clock = 0, lastTick = 0, busyUntil = 0;
@@ -96,6 +102,7 @@
     all: new Set(),
     seed(frame) {
       const bot = bots.find(b => b.frame === frame), mem = { lang: $('lang').value };
+      if (bot?.index >= 0 && game !== 'mafia') mem['face-drawing'] = JSON.stringify(smiley(bot.index));
       if (bot?.index >= 0 && game !== 'mafia') mem[(game === 'spyfall' ? 'spy' : game) + '-player'] = JSON.stringify({ pid: 'demobot' + String(bot.index).padStart(13, '0'), name: bot.name, face: face(bot.index) });
       return mem;
     },

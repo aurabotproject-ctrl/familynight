@@ -413,14 +413,12 @@ window.Cave = (function () {
   function form(problem = '') {
     key = '';
     app().innerHTML = `<main class="join"><h2>Caveman Poets · ${esc(code)}</h2>${problem ? `<div class="warn">${esc(problem)}</div>` : ''}
-      <p class="note">${L('Put your face in the circle. Drag to move, pinch to resize.', '원 안에 얼굴을 맞추세요. 끌어서 옮기고 두 손가락으로 크기를 바꿔요.')}</p><canvas id="cam" width="240" height="240"></canvas>
-      <input id="zoom" type="range" min="1" max="4" step="0.05" value="1" aria-label="Zoom">
-      <label class="btn ghost">📸 ${L('Take photo', '사진 찍기')}<input id="file" type="file" accept="image/*" capture="user" hidden></label>
+      ${Face.pad}
       <form id="f"><input id="name" maxlength="14" placeholder="${say('Your name', '이름')}" required value="${esc(me.name)}"><button class="btn big">${L('Join game', '게임 참가')}</button></form></main>`;
-    const $ = id => document.getElementById(id), pic = Face.picker($('cam'), $('zoom'), $('file'), me.face);
+    const $ = id => document.getElementById(id), pic = Face.picker($('cam'));
     $('f').onsubmit = e => {
       e.preventDefault();
-      if (!pic.ready()) return alert(say('Take a photo first!', '먼저 사진을 찍으세요!'));
+      if (!pic.ready()) return alert(Face.need());
       me.name = $('name').value.trim(); me.face = pic.save(); store.set('cave-player', me);
       refused = false; UI.stayAwake(); app().innerHTML = `<main><p class="note">${L('Connecting… keep the TV screen open.', '연결 중… TV 화면을 켜 두세요.')}</p></main>`; connect();
     };

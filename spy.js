@@ -158,14 +158,12 @@ window.Spy = (function () {
   const hide = () => document.querySelector('.sp-secret')?.classList.remove('show');
   function form(problem = '') {
     app().innerHTML = `<main class="join"><h2>Spyfall · room ${esc(code)}</h2>${problem ? `<div class="warn">${esc(problem)}</div>` : ''}
-      <p class="note">Put your face in the circle. Drag to move, pinch to resize.</p><canvas id="cam" width="240" height="240"></canvas>
-      <input id="zoom" type="range" min="1" max="4" step="0.05" value="1" aria-label="Zoom">
-      <label class="btn ghost">📸 Take photo<input id="file" type="file" accept="image/*" capture="user" hidden></label>
+      ${Face.pad}
       <form id="f"><input id="name" maxlength="14" placeholder="Your name" required value="${esc(me.name)}"><button class="btn big">Join game</button></form></main>`;
-    const $ = id => document.getElementById(id), pic = Face.picker($('cam'), $('zoom'), $('file'), me.face);
+    const $ = id => document.getElementById(id), pic = Face.picker($('cam'));
     $('f').onsubmit = e => {
       e.preventDefault();
-      if (!pic.ready()) return alert('Take a photo first!');
+      if (!pic.ready()) return alert(Face.need());
       me.name = $('name').value.trim(); me.face = pic.save(); store.set('spy-player', me);
       refused = false; UI.stayAwake(); app().innerHTML = '<main><p class="note">Connecting… keep the TV screen open.</p></main>'; connect();
     };
